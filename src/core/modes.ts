@@ -5,6 +5,7 @@ export const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: 'in', label: 'Lista para IN' },
   { value: 'update', label: 'UPDATE por código' },
   { value: 'format', label: 'Formatar SQL' },
+  { value: 'compare', label: 'Comparar listas' },
 ]
 
 export interface InputGuide {
@@ -14,6 +15,20 @@ export interface InputGuide {
   example: string
   /** Texto de fundo da área vazia, quando difere do exemplo. */
   placeholder?: string
+}
+
+/** Textos das duas listas da aba "Comparar listas". */
+export const COMPARE_GUIDES: Record<'a' | 'b', InputGuide> = {
+  a: {
+    title: 'Lista A',
+    description: 'Cole os códigos da primeira lista.',
+    example: 'CodProd\n389\n378\n157\n807',
+  },
+  b: {
+    title: 'Lista B',
+    description: 'Cole os códigos da segunda lista.',
+    example: 'CodProd\n00378\n157\n13941',
+  },
 }
 
 /** Textos da área de entrada conforme o modo e a origem dos dados. */

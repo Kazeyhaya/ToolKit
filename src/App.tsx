@@ -1,53 +1,180 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
+import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
+import type { CodeEditorHandle } from './components/editor/CodeEditor'
+import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
 import { OutputPanel } from './components/editor/OutputPanel'
-import { selectLine } from './components/editor/selectLine'
 import { Header } from './components/layout/Header'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary } from './components/summary/ResultSummary'
+import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
-import type { Mode } from './core/types'
-import { useSettings } from './hooks/useSettings'
+import type { Settings } from './core/settings'
+import type { SqlMode } from './core/types'
+import { useLayout, type EditorView } from './hooks/useLayout'
+import { useWorkspace } from './hooks/useWorkspace'
 
-const FILE_NAMES: Record<Mode, string> = {
+const PANEL_ID = 'ferramenta'
+
+export default function App() {
+  const { settings, setMode, updateSection, resetAll } = useWorkspace()
+  const { layout, setPanel, setGroupOpen, setEditorView, resetLayout } = useLayout()
+  const { mode } = settings
+
+  // Cada aba guarda o próprio texto enquanto a página está aberta.
+  const [inputs, setInputs] = useState<Record<SqlMode, string>>({ in: '', update: '', format: '' })
+  const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
+
+  const inputProps = {
+    view: layout.editors.input,
+    onViewChange: (changes: Partial<EditorView>) => setEditorView('input', changes),
+  }
+
+  return (
+    <div className={styles.app}>
+      <Header mode={mode} panelId={PANEL_ID} onModeChange={setMode} />
+      <main className={styles.main} data-panel={layout.panel}>
+        <div id={PANEL_ID} className={styles.workspace} role="tabpanel" aria-label="Ferramenta">
+          {mode === 'compare' ? (
+            <CompareTool
+              settings={settings}
+              lists={lists}
+              onChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
+              {...inputProps}
+            />
+          ) : (
+            <SqlTool
+              key={mode}
+              mode={mode}
+              settings={settings}
+              input={inputs[mode]}
+              onChange={(text) => setInputs((current) => ({ ...current, [mode]: text }))}
+              outputView={layout.editors.output}
+              onOutputViewChange={(changes) => setEditorView('output', changes)}
+              {...inputProps}
+            />
+          )}
+        </div>
+        <SettingsPanel
+          settings={settings}
+          size={layout.panel}
+          groups={layout.groups}
+          onChange={updateSection}
+          onReset={() => {
+            resetAll()
+            resetLayout()
+          }}
+          onResize={setPanel}
+          onGroupToggle={setGroupOpen}
+        />
+      </main>
+    </div>
+  )
+}
+
+interface ToolProps {
+  settings: Settings
+  view: EditorView
+  onViewChange: (changes: Partial<EditorView>) => void
+}
+
+const FILE_NAMES: Record<SqlMode, string> = {
   in: 'lista-in.sql',
   update: 'updates.sql',
   format: 'formatado.sql',
 }
 
-export default function App() {
-  const { settings, setMode, updateSection, resetSettings } = useSettings()
-  const [input, setInput] = useState('')
-  const inputRef = useRef<HTMLTextAreaElement>(null)
+/** No UPDATE, o Tab separa as colunas; no SQL, recua; na lista, passa ao próximo controle. */
+const TAB_BEHAVIOR: Record<SqlMode, TabBehavior> = { in: 'focus', update: 'insert', format: 'indent' }
+
+interface SqlToolProps extends ToolProps {
+  mode: SqlMode
+  input: string
+  onChange: (input: string) => void
+  outputView: EditorView
+  onOutputViewChange: (changes: Partial<EditorView>) => void
+}
+
+/** Abas que transformam um texto em SQL. */
+function SqlTool({
+  mode,
+  settings,
+  input,
+  onChange,
+  view,
+  onViewChange,
+  outputView,
+  onOutputViewChange,
+}: SqlToolProps) {
+  const inputRef = useRef<CodeEditorHandle>(null)
 
   // Com listas grandes, a digitação continua fluida enquanto o SQL é recalculado.
   const deferredInput = useDeferredValue(input)
   const result = useMemo(() => generateSql(deferredInput, settings), [deferredInput, settings])
-
-  const goToLine = (line: number) => {
-    if (inputRef.current) selectLine(inputRef.current, line)
-  }
+  const { indent, useTabs } = settings.format
 
   return (
-    <div className={styles.app}>
-      <Header mode={settings.mode} onModeChange={setMode} />
-      <main className={styles.main}>
-        <div className={styles.workspace}>
-          <div className={styles.editors}>
-            <InputPanel
-              guide={getInputGuide(settings)}
-              value={input}
-              onChange={setInput}
-              areaRef={inputRef}
-            />
-            <OutputPanel sql={result.sql} fileName={FILE_NAMES[settings.mode]} />
-          </div>
-          <ResultSummary stats={result.stats} issues={result.issues} onSelectLine={goToLine} />
-        </div>
-        <SettingsPanel settings={settings} onChange={updateSection} onReset={resetSettings} />
-      </main>
-    </div>
+    <>
+      <div className={styles.editors} data-mode={mode}>
+        <InputPanel
+          ref={inputRef}
+          guide={getInputGuide(settings)}
+          value={input}
+          onChange={onChange}
+          summary={result.input}
+          issues={result.issues}
+          language={mode === 'format' ? 'sql' : 'data'}
+          tab={TAB_BEHAVIOR[mode]}
+          indent={useTabs ? '\t' : ' '.repeat(indent)}
+          view={view}
+          onViewChange={onViewChange}
+        />
+        <OutputPanel
+          result={result}
+          fileName={FILE_NAMES[mode]}
+          view={outputView}
+          onViewChange={onOutputViewChange}
+        />
+      </div>
+      <ResultSummary
+        sources={[{ issues: result.issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]}
+      />
+    </>
+  )
+}
+
+interface CompareToolProps extends ToolProps {
+  lists: ListPair
+  onChange: (changes: Partial<ListPair>) => void
+}
+
+function CompareTool({ settings, lists, onChange, view, onViewChange }: CompareToolProps) {
+  const aRef = useRef<CodeEditorHandle>(null)
+  const bRef = useRef<CodeEditorHandle>(null)
+  const deferred = useDeferredValue(lists)
+  const comparison = useMemo(() => compareLists(deferred.a, deferred.b, settings), [deferred, settings])
+  const format = useMemo(() => (codes: string[]) => formatComparison(codes, settings), [settings])
+
+  return (
+    <>
+      <ComparePanels
+        lists={lists}
+        onChange={onChange}
+        comparison={comparison}
+        format={format}
+        view={view}
+        onViewChange={onViewChange}
+        aRef={aRef}
+        bRef={bRef}
+      />
+      <ResultSummary
+        sources={[
+          { label: 'Lista A', issues: comparison.a.issues, onSelectLine: (line) => aRef.current?.goToLine(line) },
+          { label: 'Lista B', issues: comparison.b.issues, onSelectLine: (line) => bRef.current?.goToLine(line) },
+        ]}
+      />
+    </>
   )
 }

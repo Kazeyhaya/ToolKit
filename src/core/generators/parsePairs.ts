@@ -103,6 +103,7 @@ type ParsedValue = { value: string | null } | { reason: string }
 
 function parseValue(key: string, raw: string | undefined, options: UpdateSettings): ParsedValue {
   if (!key) return { reason: `sem código na coluna ${options.keyColumn}` }
+  if (/^\d+(\s+\d+)+$/.test(key)) return { reason: 'espaço no meio do código' }
   if (raw === undefined) return { reason: `sem a coluna ${options.valueColumn}` }
   if (isScientific(key) || isScientific(raw)) return { reason: SCIENTIFIC_REASON }
 

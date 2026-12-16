@@ -12,7 +12,6 @@ import {
   KEYWORD_OPTIONS,
   SOURCE_OPTIONS,
   STYLE_OPTIONS,
-  TRANSACTION_OPTIONS,
   VALUE_TYPE_OPTIONS,
 } from './options'
 import { SettingsGroup } from './SettingsGroup'
@@ -25,7 +24,13 @@ interface GroupProps {
 /** Como o texto colado é interpretado. */
 export function UpdateReadingGroup({ options, onChange }: GroupProps) {
   return (
-    <SettingsGroup title="Leitura dos dados">
+    <SettingsGroup
+      title="Dados colados"
+      values={options}
+      defaults={DEFAULT_SETTINGS.update}
+      fields={['source', 'ncmDots', 'keyColumn', 'valueColumn', 'delimiter', 'header', 'empty']}
+      onChange={onChange}
+    >
       <SelectField
         wide
         label="O que foi colado"
@@ -76,26 +81,12 @@ function ColumnFields({ options, onChange }: GroupProps) {
         onChange={(header) => onChange({ header })}
       />
       <SelectField
-        label="Tipo do valor"
-        options={VALUE_TYPE_OPTIONS}
-        value={options.valueType}
-        onChange={(valueType) => onChange({ valueType })}
-      />
-      <SelectField
+        wide
         label="Valor vazio"
         options={EMPTY_OPTIONS}
         value={options.empty}
         onChange={(empty) => onChange({ empty })}
       />
-      {options.valueType === 'number' && (
-        <SelectField
-          wide
-          label="Separador decimal dos dados colados"
-          options={DECIMAL_OPTIONS}
-          value={options.decimal}
-          onChange={(decimal) => onChange({ decimal })}
-        />
-      )}
     </>
   )
 }
@@ -103,8 +94,15 @@ function ColumnFields({ options, onChange }: GroupProps) {
 /** Tabela, campos e condições do UPDATE. */
 export function UpdateTargetGroup({ options, onChange }: GroupProps) {
   const defaults = DEFAULT_SETTINGS.update
+  const isFieldMissing = !options.valueField.trim()
   return (
-    <SettingsGroup title="Destino">
+    <SettingsGroup
+      title="Destino"
+      values={options}
+      defaults={defaults}
+      fields={['table', 'ncmField', 'valueField', 'keyField', 'valueType', 'decimal', 'extraSet', 'extraWhere']}
+      onChange={onChange}
+    >
       <TextField
         wide
         label="Tabela"
@@ -122,7 +120,9 @@ export function UpdateTargetGroup({ options, onChange }: GroupProps) {
       ) : (
         <TextField
           label="Campo do valor"
-          placeholder="campo a atualizar"
+          placeholder="ex.: c_descr"
+          hint={isFieldMissing ? 'Obrigatório para copiar' : undefined}
+          invalid={isFieldMissing}
           value={options.valueField}
           onChange={(valueField) => onChange({ valueField })}
         />
@@ -133,6 +133,23 @@ export function UpdateTargetGroup({ options, onChange }: GroupProps) {
         value={options.keyField}
         onChange={(keyField) => onChange({ keyField })}
       />
+      {options.source === 'columns' && (
+        <SelectField
+          wide={options.valueType !== 'number'}
+          label="Tipo do valor"
+          options={VALUE_TYPE_OPTIONS}
+          value={options.valueType}
+          onChange={(valueType) => onChange({ valueType })}
+        />
+      )}
+      {options.source === 'columns' && options.valueType === 'number' && (
+        <SelectField
+          label="Separador decimal"
+          options={DECIMAL_OPTIONS}
+          value={options.decimal}
+          onChange={(decimal) => onChange({ decimal })}
+        />
+      )}
       <TextField
         wide
         label="Outros campos no SET"
@@ -154,10 +171,22 @@ export function UpdateTargetGroup({ options, onChange }: GroupProps) {
 /** Estrutura e segurança do script gerado. */
 export function UpdateScriptGroup({ options, onChange }: GroupProps) {
   return (
-    <SettingsGroup title="Script">
+    <SettingsGroup
+      title="Script"
+      values={options}
+      defaults={DEFAULT_SETTINGS.update}
+      fields={['transaction', 'style', 'conflict', 'keywordCase', 'previewSelect', 'semicolon']}
+      onChange={onChange}
+    >
+      <CheckField
+        label="Envolver em transação"
+        checked={options.transaction}
+        onChange={(transaction) => onChange({ transaction })}
+      />
       <SelectField
         wide
         label="Formato"
+        hint={options.style === 'join' ? 'Um UPDATE a cada 1000 linhas. Só no SQL Server.' : undefined}
         options={STYLE_OPTIONS}
         value={options.style}
         onChange={(style) => onChange({ style })}
@@ -171,20 +200,13 @@ export function UpdateScriptGroup({ options, onChange }: GroupProps) {
       />
       <SelectField
         wide
-        label="Transação"
-        options={TRANSACTION_OPTIONS}
-        value={options.transaction}
-        onChange={(transaction) => onChange({ transaction })}
-      />
-      <SelectField
-        wide
         label="Palavras-chave"
         options={KEYWORD_OPTIONS}
         value={options.keywordCase}
         onChange={(keywordCase) => onChange({ keywordCase })}
       />
       <CheckField
-        label="SELECT de conferência antes do UPDATE"
+        label="Incluir o SELECT de conferência no script"
         checked={options.previewSelect}
         onChange={(previewSelect) => onChange({ previewSelect })}
       />

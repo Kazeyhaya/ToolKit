@@ -1,4 +1,4 @@
-import type { DatabaseSettings } from '../../core/settings'
+import { DEFAULT_SETTINGS, type DatabaseSettings } from '../../core/settings'
 import { CheckField } from '../ui/CheckField'
 import { SelectField } from '../ui/SelectField'
 import { DIALECT_OPTIONS } from './options'
@@ -14,7 +14,13 @@ interface DatabaseSettingsGroupProps {
 /** Banco de destino, comum a todos os modos. */
 export function DatabaseSettingsGroup({ database, isFormatting, onChange }: DatabaseSettingsGroupProps) {
   return (
-    <SettingsGroup title="Banco de dados">
+    <SettingsGroup
+      title="Banco de dados"
+      values={database}
+      defaults={DEFAULT_SETTINGS.database}
+      fields={['dialect', 'quoteIdentifiers']}
+      onChange={onChange}
+    >
       <SelectField
         wide
         label="Banco"

@@ -1,17 +1,80 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--side);
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 9px 8px 8px 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.title {
+  margin-right: auto;
+  font-size: 1.07rem;
+  font-weight: 700;
+  line-height: 32px;
+}
+
 .groups {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
 }
 
-/* Em telas médias o painel fica embaixo: os grupos se dividem em colunas. */
-@media (min-width: 700px) and (max-width: 1099px) {
+/* Com o painel expandido, ou embaixo em telas médias, as seções se dividem em colunas. */
+@container (min-width: 540px) {
   .groups {
     columns: 2;
     column-gap: 0;
+    column-rule: 1px solid var(--line);
   }
 
   .groups > * {
     break-inside: avoid;
+  }
+}
+
+.hidden {
+  display: flex;
+  min-width: 0;
+  background: var(--side);
+}
+
+.show {
+  flex: 1;
+  min-height: 36px;
+  padding: 14px 0;
+  border: 0;
+  background: transparent;
+  font-weight: 600;
+  writing-mode: vertical-rl;
+  cursor: pointer;
+}
+
+.show:hover {
+  background: var(--hover);
+}
+
+.show:focus-visible {
+  outline-offset: -3px;
+}
+
+/* Empilhado, o painel já ocupa a largura toda. */
+@media (max-width: 1023px) {
+  .sizeButton {
+    display: none;
+  }
+
+  .show {
+    padding: 8px;
+    writing-mode: initial;
   }
 }

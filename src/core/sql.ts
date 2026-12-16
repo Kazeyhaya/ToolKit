@@ -22,6 +22,10 @@ export function formatCode(code: string, { zeros, size }: CodeSettings): string 
   return code
 }
 
+/** Um código numérico maior que o tamanho definido não existe na base. */
+export const isTooLong = (formattedCode: string, { size }: CodeSettings) =>
+  size > 0 && /^\d+$/.test(formattedCode) && formattedCode.length > size
+
 export function checkCodeSize(codes: string[], size: number): Issue[] {
   if (size <= 0) return []
   const longer = [...new Set(codes.filter((code) => code.length > size))]

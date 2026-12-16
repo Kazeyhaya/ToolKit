@@ -3,6 +3,8 @@ import { generateSql } from './generate'
 import {
   DEFAULT_SETTINGS,
   mergeSettings,
+  mergeWorkspace,
+  migrateV2,
   type CodeSettings,
   type DatabaseSettings,
   type InSettings,
@@ -51,7 +53,8 @@ describe('Lista para IN', () => {
   it('mantém a saída do formatador original', () => {
     const result = runIn('CodProd\n389\n378\n157\n389')
     expect(result.sql).toBe("CodProd IN (\n'00389', '00378', '00157'\n)")
-    expect(result.stats).toEqual(['3 códigos', '1 duplicado removido', 'Nome da coluna: CodProd'])
+    expect(result.input).toMatchObject({ items: 3, duplicates: 1, invalid: 0 })
+    expect(result.stats).toEqual(['Nome da coluna: CodProd'])
     expect(result.issues).toEqual([])
   })
 
@@ -73,6 +76,26 @@ describe('Lista para IN', () => {
     const result = runIn('7,89E+12\n15')
     expect(result.sql).toBe("IN (\n'00015'\n)")
     expect(result.issues[0]).toMatchObject({ level: 'error', lines: [1] })
+  })
+
+  it('recusa letra no meio, dígitos a mais e espaço invisível dentro do código', () => {
+    const result = runIn('10\n12A45\n123456\n12\u00A0345\n20')
+    expect(result.sql).toBe("IN (\n'00010', '00020'\n)")
+    expect(result.input).toMatchObject({ items: 2, invalid: 3, invalidLines: [2, 3, 4] })
+    expect(messages(result)).toContain('mais de 5 dígitos: 123456')
+  })
+
+  it('limpa o espaço invisível nas pontas e avisa sobre linhas vazias', () => {
+    const result = runIn('807\u00A0\n\n\uFEFF15\n\n')
+    expect(result.sql).toContain("'00807', '00015'")
+    expect(result.input).toMatchObject({ invalid: 0 })
+    expect(result.issues.map((issue) => issue.lines)).toEqual([[1, 3], [2]])
+  })
+
+  it('quebra em blocos de 1000 por padrão, e só quando a opção está ligada', () => {
+    const input = Array.from({ length: 2001 }, (_, i) => i + 1).join('\n')
+    expect(runIn(input, { column: 'c' }).sql.match(/c IN \(/g)).toHaveLength(3)
+    expect(runIn(input, { column: 'c', splitBlocks: false }).sql.match(/c IN \(/g)).toHaveLength(1)
   })
 
   it('quebra linhas, recua e põe a vírgula no início', () => {
@@ -200,6 +223,14 @@ describe('UPDATE por colunas', () => {
     const result = runColumns('1\tA', { valueField: '' })
     expect(result.sql).toContain('set campo =')
     expect(result.issues[0]).toMatchObject({ level: 'error' })
+    expect(result.blocked).toContain('Campo do valor')
+    expect(runColumns('1\tA').blocked).toBeUndefined()
+  })
+
+  it('recusa códigos com dígitos a mais e limpa o espaço invisível', () => {
+    const result = runColumns('123456\tA\n807\u00A0\tCopo\u00A0azul')
+    expect(result.sql).toBe("update t set f = 'Copo azul' where k = '00807';")
+    expect(result.input).toMatchObject({ items: 1, invalid: 1, invalidLines: [1] })
   })
 
   it('não aceita a mesma coluna para código e valor', () => {
@@ -230,11 +261,48 @@ describe('Códigos repetidos no UPDATE', () => {
 })
 
 describe('Script de UPDATE', () => {
+  it('gera o SELECT de conferência à parte', () => {
+    const { sql, previewSql } = runColumns('807\tA\n9\tB', { extraWhere: "c_filial = '01'" })
+    expect(sql).not.toContain('select')
+    expect(previewSql).toBe("select k, f\nfrom t\nwhere k in (\n'00807', '00009'\n) and c_filial = '01';")
+  })
+
+  it('monta o UPDATE único com JOIN + VALUES', () => {
+    const { sql } = runColumns("807\tCopo d'água\n9\tB", {
+      style: 'join',
+      extraSet: 'd = getdate()',
+      extraWhere: 'x = 1',
+    })
+    expect(sql).toBe(
+      [
+        'update t',
+        'set f = novos.valor_novo, d = getdate()',
+        'from t',
+        'join (values',
+        "  ('00807', 'Copo d''água'),",
+        "  ('00009', 'B')",
+        ') novos (codigo_lido, valor_novo) on t.k = novos.codigo_lido',
+        'where x = 1;',
+      ].join('\n'),
+    )
+  })
+
+  it('divide o JOIN em blocos de 1000 e recusa outros bancos', () => {
+    const input = Array.from({ length: 1001 }, (_, i) => `${i + 1}\tA`).join('\n')
+    const result = runColumns(input, { style: 'join' })
+    expect(result.sql.match(/^update t$/gm)).toHaveLength(2)
+    expect(result.stats[0]).toBe('2 UPDATEs para 1.001 códigos')
+    expect(runColumns('1\tA', { style: 'join' }, { database: { dialect: 'mysql' } })).toMatchObject({
+      sql: '',
+      issues: [{ level: 'error' }],
+    })
+  })
+
   it('acrescenta transação, conferência e condições extras', () => {
     const { sql } = runColumns(
       '1\tA',
       {
-        transaction: 'rollback',
+        transaction: true,
         previewSelect: true,
         extraSet: 'set d_alter = getdate(),',
         extraWhere: "and filial = '01' or filial = '02'",
@@ -243,17 +311,20 @@ describe('Script de UPDATE', () => {
     )
     expect(sql).toBe(
       [
-        'begin transaction;',
+        'begin tran;',
         "select k, f\nfrom t\nwhere k in (\n'00001'\n) and (filial = '01' or filial = '02');",
         "update t set f = 'A', d_alter = getdate() where k = '00001' and (filial = '01' or filial = '02');",
-        'rollback;',
+        '',
+        '-- Confira o resultado e execute só uma destas linhas:',
+        '-- rollback;',
+        '-- commit;',
       ].join('\n'),
     )
   })
 
   it('não abre transação no Oracle, que já começa em uma', () => {
-    const { sql } = runColumns('1\tA', { transaction: 'commit' }, { database: { dialect: 'oracle' } })
-    expect(sql).toBe("update t set f = 'A' where k = '00001';\ncommit;")
+    const { sql } = runColumns('1\tA', { transaction: true }, { database: { dialect: 'oracle' } })
+    expect(sql).toMatch(/^update t set f = 'A' where k = '00001';\n\n--/)
   })
 
   it('acusa falta de ponto e vírgula quando o banco exige', () => {
@@ -299,5 +370,30 @@ describe('mergeSettings', () => {
       codes: { ...DEFAULT_SETTINGS.codes, size: 8 },
     })
     expect(mergeSettings('lixo')).toEqual(DEFAULT_SETTINGS)
+  })
+})
+
+describe('Parâmetros por ferramenta', () => {
+  it('começa no SQL Server e guarda cada ferramenta separada', () => {
+    const merged = mergeWorkspace({ mode: 'compare', tools: { in: { codes: { size: 8 } } } })
+    expect(merged.mode).toBe('compare')
+    expect(merged.tools.in.codes.size).toBe(8)
+    expect(merged.tools.update.codes.size).toBe(5)
+    expect(merged.tools.in.database.dialect).toBe('sqlserver')
+    expect(mergeWorkspace(null).mode).toBe('in')
+  })
+
+  it('aproveita o que estava salvo na versão anterior', () => {
+    const { mode, tools } = migrateV2({
+      mode: 'update',
+      database: { dialect: 'generic' },
+      in: { maxPerIn: 0 },
+      update: { table: 'x', transaction: 'commit' },
+    })
+    expect(mode).toBe('update')
+    expect(tools.update.update).toMatchObject({ table: 'x', transaction: false })
+    expect(tools.update.database.dialect).toBe('sqlserver')
+    expect(tools.in.in.maxPerIn).toBe(1000)
+    expect(migrateV2({ database: { dialect: 'oracle' } }).tools.in.database.dialect).toBe('oracle')
   })
 })

@@ -1,4 +1,4 @@
-import type { InSettings } from '../../core/settings'
+import { DEFAULT_SETTINGS, type InSettings } from '../../core/settings'
 import { CheckField } from '../ui/CheckField'
 import { NumberField } from '../ui/NumberField'
 import { SelectField } from '../ui/SelectField'
@@ -24,6 +24,10 @@ export function InClauseGroup({ options, onChange }: GroupProps) {
   return (
     <SettingsGroup
       title="Cláusula"
+      values={options}
+      defaults={DEFAULT_SETTINGS.in}
+      fields={['wrapper', 'column', 'table', 'columns', 'negate', 'semicolon']}
+      onChange={onChange}
       note="Se o nome da coluna ficar vazio, vale o que estiver na primeira linha colada."
     >
       <SelectField
@@ -73,7 +77,14 @@ export function InClauseGroup({ options, onChange }: GroupProps) {
 /** Como o texto colado é interpretado. */
 export function InReadingGroup({ options, onChange }: GroupProps) {
   return (
-    <SettingsGroup title="Leitura dos dados">
+    <SettingsGroup
+      title="Leitura dos dados"
+      defaultOpen={false}
+      values={options}
+      defaults={DEFAULT_SETTINGS.in}
+      fields={['codeType', 'header', 'separator']}
+      onChange={onChange}
+    >
       <SelectField
         label="Tipo do código"
         options={CODE_TYPE_OPTIONS}
@@ -100,20 +111,32 @@ export function InReadingGroup({ options, onChange }: GroupProps) {
 /** Aparência do SQL gerado. */
 export function InLayoutGroup({ options, onChange }: GroupProps) {
   return (
-    <SettingsGroup title="Formatação">
+    <SettingsGroup
+      title="Blocos e aparência"
+      values={options}
+      defaults={DEFAULT_SETTINGS.in}
+      fields={['splitBlocks', 'maxPerIn', 'perLine', 'order', 'keywordCase', 'indent', 'commaStart']}
+      onChange={onChange}
+    >
+      <CheckField
+        label="Quebrar em blocos unidos por OR"
+        checked={options.splitBlocks}
+        onChange={(splitBlocks) => onChange({ splitBlocks })}
+      />
+      <NumberField
+        label="Códigos por bloco"
+        min={1}
+        max={100000}
+        disabled={!options.splitBlocks}
+        value={options.maxPerIn}
+        onChange={(maxPerIn) => onChange({ maxPerIn })}
+      />
       <NumberField
         label="Códigos por linha"
         hint="0 = todos em uma linha"
         max={200}
         value={options.perLine}
         onChange={(perLine) => onChange({ perLine })}
-      />
-      <NumberField
-        label="Máximo por IN"
-        hint="0 = sem limite"
-        max={100000}
-        value={options.maxPerIn}
-        onChange={(maxPerIn) => onChange({ maxPerIn })}
       />
       <SelectField
         label="Ordem"

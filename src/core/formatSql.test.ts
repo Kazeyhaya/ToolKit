@@ -68,6 +68,25 @@ describe('Formatar SQL', () => {
     expect(run('begin transaction; update t set a = 1; commit;').issues).toEqual([])
   })
 
+  it.each(['upper', 'lower'] as const)('muda só as palavras-chave (%s)', (keywordCase) => {
+    const { sql } = run(
+      "Select Date, t.Type, c_status From T Where c_status = 'i' And Year = 1 -- Select From\nOrder By Date /* Where */",
+      'sqlserver',
+      { keywordCase },
+    )
+    for (const text of ['Date,', 't.Type', "c_status = 'i'", 'Year = 1', '-- Select From', '/* Where */']) {
+      expect(sql).toContain(text)
+    }
+    expect(sql).toContain(keywordCase === 'upper' ? 'ORDER BY\n  Date' : 'order by\n  Date')
+  })
+
+  it('continua mudando tipos de dados', () => {
+    const { sql } = run('select cast(a as date), convert(date, b), convert(varchar(10), c) from t', 'sqlserver')
+    expect(sql).toContain('cast(a AS DATE)')
+    expect(sql).toContain('convert(DATE, b)')
+    expect(sql).toContain('convert(VARCHAR(10), c)')
+  })
+
   it('aplica os parâmetros de estilo', () => {
     const { sql } = run('SELECT a FROM t WHERE b=1 AND c=2', 'generic', {
       keywordCase: 'lower',

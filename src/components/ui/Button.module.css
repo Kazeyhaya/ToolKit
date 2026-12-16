@@ -2,33 +2,48 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 5px 12px;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
   border: 1px solid transparent;
-  border-radius: var(--radius-small);
-  font-size: 0.875rem;
+  border-radius: var(--radius);
+  font-size: 0.93rem;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    background-color 0.15s,
-    filter 0.15s;
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease),
+    color 0.15s var(--ease);
+}
+
+.button svg {
+  flex: none;
 }
 
 .button:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
+.iconOnly {
+  width: 32px;
+  padding: 0;
+}
+
+/* A etiqueta amarela: uma só por painel. */
 .primary {
-  background: var(--brand);
-  background-origin: border-box;
-  color: var(--accent-ink);
+  border-color: var(--tag-edge);
+  background: var(--tag);
+  color: var(--tag-ink);
 }
 
 .primary:hover:enabled {
-  filter: brightness(1.1);
+  background: color-mix(in srgb, var(--tag) 86%, var(--tag-ink));
+}
+
+.primary:active:enabled {
+  background: color-mix(in srgb, var(--tag) 76%, var(--tag-ink));
 }
 
 .quiet {
@@ -36,7 +51,25 @@
   color: var(--muted);
 }
 
-.quiet:hover:enabled {
+.outline {
+  border-color: var(--line-strong);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.quiet:hover:enabled,
+.outline:hover:enabled {
   background: var(--hover);
+  color: var(--ink);
+}
+
+.quiet:active:enabled,
+.outline:active:enabled {
+  background: var(--line);
+}
+
+.button[aria-pressed='true'] {
+  border-color: var(--tag-edge);
+  background: var(--tag-soft);
   color: var(--ink);
 }

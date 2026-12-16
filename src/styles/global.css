@@ -6,9 +6,10 @@
 
 body {
   margin: 0;
-  background: var(--page);
+  background: var(--panel);
   color: var(--ink);
-  font: 15px/1.5 var(--sans);
+  font: 14px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -22,24 +23,37 @@ textarea {
 h1,
 h2,
 p,
-ul {
+ul,
+dl,
+dd {
   margin: 0;
   padding: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
+::selection {
+  background: var(--tag);
+  color: var(--tag-ink);
 }
 
-/* Sem ligaduras: ">=" precisa aparecer como ">=", e não como "≥". */
-textarea,
-pre {
-  font-variant-ligatures: none;
+/* Lido por leitores de tela, invisível na página. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
 }

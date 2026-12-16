@@ -1,55 +1,47 @@
 .summary {
   display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-height: 210px;
+  flex: none;
+  gap: 20px;
+  max-height: 168px;
   overflow: auto;
-  padding: 12px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--line);
   background: var(--panel);
-  box-shadow: var(--shadow);
-  font-size: 0.9rem;
 }
 
-.stats,
-.issues {
-  list-style: none;
+.summary[hidden] {
+  display: none;
 }
 
-.stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.stats li {
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: var(--hover);
-  font-size: 0.84rem;
-}
-
-.stats li:first-child {
-  background: var(--accent-soft);
-  font-weight: 650;
+.title {
+  position: sticky;
+  top: 0;
+  flex: none;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .issues {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
+  list-style: none;
 }
 
 .issue {
   display: flex;
-  gap: 9px;
+  gap: 8px;
   overflow-wrap: anywhere;
 }
 
 .issue svg {
   display: block;
-  margin-top: 3px;
+  margin-top: 2px;
+}
+
+.label {
+  font-weight: 700;
 }
 
 .error {
@@ -76,14 +68,24 @@
 .lines button {
   min-width: 26px;
   padding: 0 6px;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--field);
-  color: var(--accent);
-  font: 600 0.82rem / 1.5rem var(--mono);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.45;
   cursor: pointer;
 }
 
 .lines button:hover {
-  border-color: var(--accent);
+  background: var(--hover);
+}
+
+@container workspace (max-width: 640px) {
+  .summary {
+    flex-direction: column;
+    gap: 6px;
+    max-height: none;
+  }
 }

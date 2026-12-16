@@ -5,11 +5,12 @@ interface NumberFieldProps extends FieldProps {
   value: number
   min?: number
   max: number
+  disabled?: boolean
   onChange: (value: number) => void
 }
 
 /** Número inteiro sempre dentro dos limites, mesmo enquanto o campo está vazio. */
-export function NumberField({ value, min = 0, max, onChange, ...field }: NumberFieldProps) {
+export function NumberField({ value, min = 0, max, disabled, onChange, ...field }: NumberFieldProps) {
   // O texto digitado fica à parte para permitir apagar o campo antes de redigitar.
   const [draft, setDraft] = useState<string | null>(null)
 
@@ -28,6 +29,7 @@ export function NumberField({ value, min = 0, max, onChange, ...field }: NumberF
           inputMode="numeric"
           min={min}
           max={max}
+          disabled={disabled}
           value={draft ?? value}
           onChange={(event) => handleChange(event.target.value)}
           onBlur={() => setDraft(null)}

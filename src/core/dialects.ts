@@ -31,9 +31,9 @@ export const DIALECTS: Record<DialectId, Dialect> = {
     dateLiteral: isoLiteral,
   },
   sqlserver: {
-    label: 'SQL Server',
+    label: 'SQL Server (T-SQL)',
     identifierQuotes: ['[', ']'],
-    beginTransaction: 'BEGIN TRANSACTION',
+    beginTransaction: 'BEGIN TRAN',
     maxInItems: 0,
     requiresSemicolon: false,
     backslashEscapes: false,

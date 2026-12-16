@@ -1,5 +1,5 @@
 import { applyNaming } from '../../core/naming'
-import type { NamingSettings } from '../../core/settings'
+import { DEFAULT_SETTINGS, type NamingSettings } from '../../core/settings'
 import { TextField } from '../ui/TextField'
 import { SettingsGroup } from './SettingsGroup'
 
@@ -15,6 +15,11 @@ export function NamingSettingsGroup({ naming, onChange }: NamingSettingsGroupPro
   return (
     <SettingsGroup
       title="Prefixos e sufixos"
+      defaultOpen={false}
+      values={naming}
+      defaults={DEFAULT_SETTINGS.naming}
+      fields={['tablePrefix', 'tableSuffix', 'columnPrefix', 'columnSuffix']}
+      onChange={onChange}
       note={`Os nomes saem assim: ${table}, ${column}. Quem já tem o prefixo não o recebe de novo.`}
     >
       <TextField

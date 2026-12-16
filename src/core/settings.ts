@@ -49,6 +49,8 @@ export interface InSettings {
   negate: boolean
   semicolon: boolean
   perLine: number
+  /** Divide listas longas em blocos de `maxPerIn` códigos. */
+  splitBlocks: boolean
   maxPerIn: number
   indent: number
   commaStart: boolean
@@ -62,8 +64,7 @@ export type ValueType = 'text' | 'number' | 'date'
 export type DecimalMark = 'comma' | 'dot'
 export type EmptyPolicy = 'skip' | 'null'
 export type ConflictPolicy = 'all' | 'first' | 'last' | 'skip'
-export type UpdateStyle = 'single' | 'multi' | 'case'
-export type TransactionMode = 'none' | 'commit' | 'rollback'
+export type UpdateStyle = 'single' | 'multi' | 'case' | 'join'
 
 export interface UpdateSettings {
   source: UpdateSource
@@ -85,7 +86,8 @@ export interface UpdateSettings {
   extraWhere: string
   conflict: ConflictPolicy
   style: UpdateStyle
-  transaction: TransactionMode
+  /** Abre a transação e deixa ROLLBACK e COMMIT comentados no fim. */
+  transaction: boolean
   previewSelect: boolean
   semicolon: boolean
   keywordCase: KeywordCase
@@ -107,6 +109,15 @@ export interface FormatSettings {
   expressionWidth: number
 }
 
+export type CompareFormat = 'lines' | 'quoted'
+
+export interface CompareSettings {
+  codeType: CodeType
+  order: SortOrder
+  /** Como cada resultado é mostrado e copiado. */
+  format: CompareFormat
+}
+
 export interface Settings {
   mode: Mode
   codes: CodeSettings
@@ -115,6 +126,7 @@ export interface Settings {
   in: InSettings
   update: UpdateSettings
   format: FormatSettings
+  compare: CompareSettings
 }
 
 /** Seções que agrupam parâmetros (tudo menos o modo). */
@@ -123,7 +135,7 @@ export type SettingsSection = Exclude<keyof Settings, 'mode'>
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'in',
   codes: { quote: true, zeros: 'pad', size: 5, dedupe: true },
-  database: { dialect: 'generic', quoteIdentifiers: false },
+  database: { dialect: 'sqlserver', quoteIdentifiers: false },
   naming: { tablePrefix: '', tableSuffix: '', columnPrefix: '', columnSuffix: '' },
   in: {
     codeType: 'numeric',
@@ -136,7 +148,8 @@ export const DEFAULT_SETTINGS: Settings = {
     negate: false,
     semicolon: true,
     perLine: 10,
-    maxPerIn: 0,
+    splitBlocks: true,
+    maxPerIn: 1000,
     indent: 0,
     commaStart: false,
     order: 'original',
@@ -160,7 +173,7 @@ export const DEFAULT_SETTINGS: Settings = {
     extraWhere: '',
     conflict: 'all',
     style: 'single',
-    transaction: 'none',
+    transaction: false,
     previewSelect: false,
     semicolon: true,
     keywordCase: 'lower',
@@ -175,6 +188,7 @@ export const DEFAULT_SETTINGS: Settings = {
     linesBetween: 1,
     expressionWidth: 50,
   },
+  compare: { codeType: 'numeric', order: 'original', format: 'lines' },
 }
 
 /**
@@ -202,8 +216,42 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
   (key): key is SettingsSection => key !== 'mode',
 )
 
+const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare']
+
 const isMode = (value: unknown): value is Mode =>
-  value === 'in' || value === 'update' || value === 'format'
+  typeof value === 'string' && (MODES as readonly string[]).includes(value)
+
+/* ---------- Parâmetros por ferramenta ---------- */
+
+/** Cada ferramenta guarda os próprios parâmetros; mudar uma não afeta as outras. */
+export interface Workspace {
+  mode: Mode
+  tools: Record<Mode, Settings>
+}
+
+export function mergeWorkspace(saved: unknown): Workspace {
+  const source = isRecord(saved) ? saved : {}
+  const tools = isRecord(source.tools) ? source.tools : {}
+  const read = (mode: Mode): Settings => ({ ...mergeSettings(tools[mode]), mode })
+  return {
+    mode: isMode(source.mode) ? source.mode : DEFAULT_SETTINGS.mode,
+    tools: { in: read('in'), update: read('update'), format: read('format'), compare: read('compare') },
+  }
+}
+
+/**
+ * Até a versão 2, todas as ferramentas dividiam os mesmos parâmetros. O que foi
+ * escolhido é mantido, menos os padrões antigos que mudaram: banco e limite do IN.
+ */
+export function migrateV2(saved: unknown): Workspace {
+  const old = mergeSettings(saved)
+  if (old.database.dialect === 'generic') old.database.dialect = DEFAULT_SETTINGS.database.dialect
+  if (old.in.maxPerIn === 0) old.in.maxPerIn = DEFAULT_SETTINGS.in.maxPerIn
+  return mergeWorkspace({
+    mode: old.mode,
+    tools: { in: old, update: old, format: old, compare: old },
+  })
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null

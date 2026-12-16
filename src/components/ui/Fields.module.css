@@ -3,7 +3,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
 }
 
@@ -12,34 +12,53 @@
 }
 
 .label {
-  color: var(--muted);
-  font-size: 0.82rem;
-  font-weight: 500;
+  font-size: 0.86rem;
+  font-weight: 600;
 }
 
 .hint {
   color: var(--muted);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   line-height: 1.35;
 }
 
 .control {
   width: 100%;
-  min-height: 34px;
-  padding: 5px 9px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-small);
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
   background: var(--field);
-  font-size: 0.9rem;
+  font-size: 0.93rem;
 }
 
-.control:hover {
-  border-color: var(--line-strong);
+.control:hover:enabled {
+  border-color: var(--ink);
+}
+
+.control:focus-visible {
+  outline-offset: -1px;
+}
+
+.control:disabled {
+  border-color: var(--line);
+  background: var(--hover);
+  color: var(--muted);
+  cursor: not-allowed;
 }
 
 .control::placeholder {
   color: var(--muted);
-  opacity: 0.8;
+  opacity: 1;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.control[aria-invalid='true'] ~ .hint {
+  color: var(--danger);
 }
 
 select.control {
@@ -48,23 +67,24 @@ select.control {
 
 select.control option {
   background: var(--panel);
+  color: var(--ink);
 }
 
 .check {
   display: flex;
   grid-column: 1 / -1;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   min-height: 26px;
-  font-size: 0.9rem;
+  font-size: 0.93rem;
   cursor: pointer;
 }
 
 .check input {
   flex: none;
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   margin: 0;
-  accent-color: var(--accent);
+  accent-color: var(--check);
   cursor: pointer;
 }

@@ -17,6 +17,21 @@ export function sample(items: string[], limit = 4): string {
   return items.length > limit ? `${shown} e mais ${items.length - limit}` : shown
 }
 
+/** Espaços invisíveis que o Excel e páginas da web trazem junto com os dados. */
+const INVISIBLE_SPACE = /[\u00A0\u2007\u202F]/g
+const ZERO_WIDTH = /[\u200B-\u200D\u2060\uFEFF]/g
+
+/** Troca espaços invisíveis por comuns, apaga os de largura zero e diz em que linhas estavam. */
+export function cleanInvisible(text: string): { text: string; lines: number[] } {
+  const lines: number[] = []
+  const cleaned = splitLines(text).map((line, index) => {
+    const result = line.replace(INVISIBLE_SPACE, ' ').replace(ZERO_WIDTH, '')
+    if (result !== line) lines.push(index + 1)
+    return result
+  })
+  return { text: cleaned.join('\n'), lines }
+}
+
 export const splitLines = (text: string) => text.split(/\r\n|\r|\n/)
 
 /** Remove qualquer aspa nas pontas, inclusive as tipográficas. */

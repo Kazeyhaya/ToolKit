@@ -10,7 +10,8 @@ import {
 import { DIALECTS, type DialectId } from '../dialects'
 import type { FormatSettings, Settings } from '../settings'
 import { plural, splitLines } from '../text'
-import type { GenerationResult, Issue } from '../types'
+import type { GenerationResult, InputSummary, Issue } from '../types'
+import { restoreNames } from './restoreNames'
 import { isSameSql } from './sqlIntegrity'
 
 const GRAMMARS: Record<DialectId, DialectOptions> = {
@@ -45,12 +46,22 @@ export function generateFormatted(input: string, settings: Settings): Generation
         sql: attempt.sql,
         stats: [plural(splitLines(attempt.sql).length, 'linha', 'linhas')],
         issues: PROCEDURAL_BLOCK.test(input) ? [PROCEDURAL_NOTICE] : [],
+        input: summarize(input),
       }
     }
     failures.push(attempt)
   }
-  return { sql: '', stats: [], issues: [describeFailure(failures, dialect)] }
+  const issue = describeFailure(failures, dialect)
+  return { sql: '', stats: [], issues: [issue], input: summarize(input, issue.lines) }
 }
+
+const summarize = (input: string, invalidLines: number[] = []): InputSummary => ({
+  items: splitLines(input.trimEnd()).length,
+  noun: ['linha', 'linhas'],
+  duplicates: null,
+  invalid: invalidLines.length,
+  invalidLines,
+})
 
 /* ---------- Lotes ---------- */
 
@@ -99,11 +110,10 @@ function formatBatches(
   for (const batch of batches) {
     if (batch.sql.trim()) {
       try {
+        const { backslashEscapes } = DIALECTS[dialect]
         const formatted = runFormatter(batch.sql, dialect, options)
-        if (!isSameSql(batch.sql, formatted, DIALECTS[dialect].backslashEscapes)) {
-          return { reason: 'changed' }
-        }
-        parts.push(formatted)
+        if (!isSameSql(batch.sql, formatted, backslashEscapes)) return { reason: 'changed' }
+        parts.push(restoreNames(batch.sql, formatted, backslashEscapes))
       } catch (error) {
         return readSyntaxError(error, batch.line)
       }

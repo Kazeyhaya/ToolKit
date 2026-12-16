@@ -1,0 +1,63 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--rail-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.trigger:hover {
+  background: var(--rail-hover);
+}
+
+.trigger:focus-visible {
+  outline-color: var(--rail-ink);
+}
+
+.popover {
+  position: fixed;
+  inset: 54px 12px auto auto;
+  width: min(430px, calc(100vw - 24px));
+  max-height: calc(100dvh - 70px);
+  margin: 0;
+  padding: 14px 16px 16px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.popover h2 {
+  margin-bottom: 8px;
+  font-size: 1.07rem;
+}
+
+.popover dl > div {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 12px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+
+.popover dt {
+  font-weight: 600;
+}
+
+.popover dd {
+  color: var(--muted);
+}
+
+@media (max-width: 1180px) {
+  .trigger span {
+    display: none;
+  }
+}

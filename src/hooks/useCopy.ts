@@ -3,7 +3,7 @@ import { copyText } from '../utils/clipboard'
 
 export type CopyStatus = 'idle' | 'copied' | 'failed'
 
-const FEEDBACK_MS = 1600
+const FEEDBACK_MS = 2000
 
 /** Copia um texto e mantém o resultado por um instante, para dar retorno no botão. */
 export function useCopy() {

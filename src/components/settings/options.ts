@@ -2,6 +2,7 @@ import { DIALECTS, type DialectId } from '../../core/dialects'
 import type {
   CodeType,
   ColumnDelimiter,
+  CompareFormat,
   ConflictPolicy,
   DecimalMark,
   EmptyPolicy,
@@ -12,7 +13,6 @@ import type {
   LogicalOperator,
   SortOrder,
   TextCase,
-  TransactionMode,
   UpdateSource,
   UpdateStyle,
   ValueType,
@@ -128,10 +128,10 @@ export const STYLE_OPTIONS: Options<UpdateStyle> = [
   { value: 'single', label: 'Um UPDATE por linha' },
   { value: 'multi', label: 'Um UPDATE em várias linhas' },
   { value: 'case', label: 'UPDATE único com CASE' },
+  { value: 'join', label: 'UPDATE único com JOIN + VALUES' },
 ]
 
-export const TRANSACTION_OPTIONS: Options<TransactionMode> = [
-  { value: 'none', label: 'Sem transação' },
-  { value: 'commit', label: 'Terminar com COMMIT' },
-  { value: 'rollback', label: 'Terminar com ROLLBACK (teste)' },
+export const COMPARE_FORMAT_OPTIONS: Options<CompareFormat> = [
+  { value: 'lines', label: 'Um código por linha' },
+  { value: 'quoted', label: 'Com aspas e vírgula, para o IN' },
 ]

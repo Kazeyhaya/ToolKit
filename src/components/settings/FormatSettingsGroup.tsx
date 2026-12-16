@@ -1,4 +1,4 @@
-import type { FormatSettings } from '../../core/settings'
+import { DEFAULT_SETTINGS, type FormatSettings } from '../../core/settings'
 import { CheckField } from '../ui/CheckField'
 import { NumberField } from '../ui/NumberField'
 import { SelectField } from '../ui/SelectField'
@@ -13,7 +13,13 @@ interface FormatSettingsGroupProps {
 /** Aparência do SQL no modo "Formatar SQL". */
 export function FormatSettingsGroup({ options, onChange }: FormatSettingsGroupProps) {
   return (
-    <SettingsGroup title="Formatação">
+    <SettingsGroup
+      title="Formatação"
+      values={options}
+      defaults={DEFAULT_SETTINGS.format}
+      fields={['keywordCase', 'functionCase', 'indentStyle', 'logicalOperator', 'indent', 'useTabs', 'linesBetween', 'expressionWidth']}
+      onChange={onChange}
+    >
       <SelectField
         label="Palavras-chave"
         options={TEXT_CASE_OPTIONS}
@@ -42,6 +48,7 @@ export function FormatSettingsGroup({ options, onChange }: FormatSettingsGroupPr
       />
       <NumberField
         label="Recuo em espaços"
+        disabled={options.useTabs}
         min={1}
         max={8}
         value={options.indent}
@@ -53,6 +60,11 @@ export function FormatSettingsGroup({ options, onChange }: FormatSettingsGroupPr
         value={options.linesBetween}
         onChange={(linesBetween) => onChange({ linesBetween })}
       />
+      <CheckField
+        label="Usar Tab no recuo"
+        checked={options.useTabs}
+        onChange={(useTabs) => onChange({ useTabs })}
+      />
       <NumberField
         wide
         label="Largura dos parênteses em uma linha"
@@ -61,11 +73,6 @@ export function FormatSettingsGroup({ options, onChange }: FormatSettingsGroupPr
         max={200}
         value={options.expressionWidth}
         onChange={(expressionWidth) => onChange({ expressionWidth })}
-      />
-      <CheckField
-        label="Usar Tab no recuo"
-        checked={options.useTabs}
-        onChange={(useTabs) => onChange({ useTabs })}
       />
     </SettingsGroup>
   )

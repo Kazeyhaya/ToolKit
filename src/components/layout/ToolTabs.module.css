@@ -1,0 +1,42 @@
+/* As abas são etiquetas encaixadas no trilho; a atual se liga à área de trabalho. */
+
+.tabs {
+  display: flex;
+  align-self: flex-end;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: transparent;
+  color: var(--rail-ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s var(--ease);
+}
+
+.tab:hover {
+  background: var(--rail-hover);
+}
+
+.tab:focus-visible {
+  outline-color: var(--rail-ink);
+  outline-offset: -4px;
+}
+
+.tab[aria-selected='true'] {
+  background: var(--rail-tab);
+  color: var(--tag-ink);
+  font-weight: 700;
+}
+
+.tab[aria-selected='true']:focus-visible {
+  outline-color: var(--tag-ink);
+}

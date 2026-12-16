@@ -1,0 +1,8 @@
+.stats {
+  font-weight: 600;
+}
+
+.blocked {
+  color: var(--danger);
+  font-weight: 600;
+}

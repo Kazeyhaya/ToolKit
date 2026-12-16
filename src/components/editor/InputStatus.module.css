@@ -1,0 +1,36 @@
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  padding: 4px 0;
+}
+
+.total {
+  font-weight: 700;
+}
+
+.none {
+  color: var(--muted);
+}
+
+.invalid {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.invalid button {
+  min-width: 24px;
+  margin-right: 3px;
+  padding: 0 5px;
+  border: 1px solid currentcolor;
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.invalid button:hover {
+  background: var(--danger-soft);
+}

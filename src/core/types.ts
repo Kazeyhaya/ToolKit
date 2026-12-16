@@ -1,6 +1,9 @@
 /** Tipos compartilhados por toda a lógica de geração de SQL. */
 
-export type Mode = 'in' | 'update' | 'format'
+export type Mode = 'in' | 'update' | 'format' | 'compare'
+
+/** Modos que geram SQL. "compare" só confronta duas listas. */
+export type SqlMode = Exclude<Mode, 'compare'>
 
 export type IssueLevel = 'error' | 'warning' | 'info'
 
@@ -11,11 +14,29 @@ export interface Issue {
   lines?: number[]
 }
 
+/** Totais da entrada, mostrados na faixa abaixo do editor. */
+export interface InputSummary {
+  items: number
+  /** Nome dos itens no singular e no plural. */
+  noun: [one: string, many: string]
+  /** null quando o modo não remove duplicados. */
+  duplicates: number | null
+  invalid: number
+  /** Linhas com algum item inválido, em ordem. */
+  invalidLines: number[]
+}
+
 export interface GenerationResult {
   sql: string
-  /** Números do resultado, ex.: "12 códigos". */
+  /** Números do resultado, ex.: "2 UPDATEs". */
   stats: string[]
   issues: Issue[]
+  /** Ausente quando não há o que ler. */
+  input?: InputSummary
+  /** SELECT que mostra as linhas que o script alteraria. */
+  previewSql?: string
+  /** Motivo que impede copiar ou baixar um SQL ainda incompleto. */
+  blocked?: string
 }
 
 /** Valor lido do texto colado, com a linha de origem. */

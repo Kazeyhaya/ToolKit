@@ -1,20 +1,17 @@
 import { DIALECTS } from '../dialects'
 import { applyNaming, applyNamingToList, type NameKind } from '../naming'
-import type { Settings, SortOrder } from '../settings'
+import type { Settings } from '../settings'
 import {
   buildInCondition,
-  checkCodeSize,
   checkIdentifier,
   checkUnquoted,
   createKeyword,
   effectiveInLimit,
-  formatCode,
   formatIdentifier,
   toLiteral,
 } from '../sql'
-import { plural, sample } from '../text'
-import type { GenerationResult, Issue, Token } from '../types'
-import { parseCodes, type ParsedCodes } from './parseCodes'
+import type { GenerationResult, Issue } from '../types'
+import { readCodes, sortCodes } from './readCodes'
 
 /** Marcadores usados quando o SQL exige um nome que não foi informado. */
 const FALLBACK_COLUMN = 'coluna'
@@ -25,27 +22,23 @@ export function generateInList(input: string, settings: Settings): GenerationRes
   const { codes: codeSettings, database, in: options } = settings
   const dialect = DIALECTS[database.dialect]
 
-  const parsed = parseCodes(input, options)
-  const issues = describeDiscarded(parsed)
-
-  const codes = parsed.codes.map((token) => formatCode(token.value, codeSettings))
-  const unique = codeSettings.dedupe ? [...new Set(codes)] : codes
-  if (!unique.length) {
-    const notFound: Issue = { level: 'error', message: 'Nenhum código encontrado.' }
-    return { sql: '', stats: [], issues: [notFound, ...issues] }
+  const list = readCodes(input, options, codeSettings)
+  const { issues } = list
+  if (!list.codes.length) {
+    const notFound: Issue = { level: 'error', message: 'Nenhum código válido encontrado.' }
+    return { sql: '', stats: [], issues: [notFound, ...issues], input: list.input }
   }
 
-  const items = sortCodes(unique, options.order)
-  issues.push(...checkCodeSize(items, codeSettings.size))
+  const items = sortCodes(list.codes, options.order)
   if (!codeSettings.quote) issues.push(...checkUnquoted(items))
 
-  const maxPerIn = effectiveInLimit(options.maxPerIn, dialect)
+  const maxPerIn = effectiveInLimit(options.splitBlocks ? options.maxPerIn : 0, dialect)
   const isSplit = maxPerIn > 0 && items.length > maxPerIn
   const needsColumn = options.wrapper !== 'none' || isSplit
 
   // A coluna digitada tem prioridade sobre o cabeçalho colado.
   const column = resolveName({
-    name: options.column.trim() || parsed.header,
+    name: options.column.trim() || list.header,
     kind: 'column',
     fallback: needsColumn ? FALLBACK_COLUMN : '',
     settings,
@@ -57,13 +50,11 @@ export function generateInList(input: string, settings: Settings): GenerationRes
     { ...options, maxPerIn, keyword: createKeyword(options.keywordCase) },
   )
 
-  const stats = [plural(items.length, 'código', 'códigos')]
-  const duplicates = codes.length - unique.length
-  if (duplicates) stats.push(plural(duplicates, 'duplicado removido', 'duplicados removidos'))
-  if (parsed.header) stats.push(`Nome da coluna: ${parsed.header}`)
+  const stats: string[] = []
+  if (list.header) stats.push(`Nome da coluna: ${list.header}`)
   if (isSplit) stats.push(`${Math.ceil(items.length / maxPerIn)} blocos de até ${maxPerIn}`)
 
-  return { sql: wrapCondition(condition, settings, issues), stats, issues }
+  return { sql: wrapCondition(condition, settings, issues), stats, issues, input: list.input }
 }
 
 /** Acrescenta o que vem antes do IN: nada, WHERE, AND ou um SELECT completo. */
@@ -111,32 +102,4 @@ function resolveName({ kind, name, fallback, settings, issues }: NameRequest): s
     })
   }
   return formatIdentifier(fullName, dialect, quoteIdentifiers)
-}
-
-function describeDiscarded({ ignored, scientific }: ParsedCodes): Issue[] {
-  const issues: Issue[] = []
-  if (scientific.length) {
-    issues.push({
-      level: 'error',
-      message: `O Excel abreviou estes números e os dígitos se perderam: ${sample(values(scientific))}. Mude o formato da coluna para Número ou Texto e copie de novo.`,
-      lines: lines(scientific),
-    })
-  }
-  if (ignored.length) {
-    issues.push({
-      level: 'warning',
-      message: `${plural(ignored.length, 'item ignorado', 'itens ignorados')} por não ser só número: ${sample(values(ignored))}`,
-      lines: lines(ignored),
-    })
-  }
-  return issues
-}
-
-const values = (tokens: Token[]) => tokens.map((token) => token.value)
-const lines = (tokens: Token[]) => [...new Set(tokens.map((token) => token.line))]
-
-function sortCodes(codes: string[], order: SortOrder): string[] {
-  if (order === 'original') return codes
-  const { compare } = new Intl.Collator('pt-BR', { numeric: true })
-  return [...codes].sort(order === 'asc' ? compare : (a, b) => compare(b, a))
 }

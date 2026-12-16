@@ -12,11 +12,12 @@ const VISIBLE_LINES = 8
 
 interface IssueItemProps {
   issue: Issue
+  label?: string
   onSelectLine: (line: number) => void
 }
 
 /** Um aviso, com atalhos para as linhas coladas que o causaram. */
-export function IssueItem({ issue, onSelectLine }: IssueItemProps) {
+export function IssueItem({ issue, label, onSelectLine }: IssueItemProps) {
   const { level, message, lines = [] } = issue
   const hidden = lines.length - VISIBLE_LINES
   return (
@@ -25,6 +26,7 @@ export function IssueItem({ issue, onSelectLine }: IssueItemProps) {
         <Icon name={level} size={17} />
       </span>
       <div>
+        {label && <span className={styles.label}>{label}: </span>}
         {message}
         {lines.length > 0 && (
           <span className={styles.lines}>
