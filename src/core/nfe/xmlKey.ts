@@ -1,6 +1,6 @@
 import { formatCnpj } from '../cnpj/cnpj'
-import type { Invoice } from '../xml/checkXml'
-import { attributeOf, find, findAll, textOf, type XmlElement } from '../xml/parseXml'
+import { findInvoices, type Invoice } from '../xml/checkXml'
+import { attributeOf, find, findAll, parseXml, textOf, XmlSyntaxError, type XmlElement } from '../xml/parseXml'
 import { formatCpf, groupKey, hasKeyFormat, splitKey } from './accessKey'
 
 /** Uma informação que está na chave e também no XML. */
@@ -46,6 +46,25 @@ export function findXmlKeys(root: XmlElement, invoices: Invoice[]): XmlKey[] {
     const comparisons = compareKey(key, id && protocolKey, invoice.infNFe)
     return { label: invoice.label, key, invoice: index, comparisons }
   })
+}
+
+export interface XmlKeyReading {
+  keys: XmlKey[]
+  /** Por que nenhuma chave foi encontrada. */
+  problem?: string
+}
+
+/** Lê as chaves direto do texto do XML. Sem XML, não há chave nem problema. */
+export function readXmlKeys(source: string): XmlKeyReading {
+  if (!source.trim()) return { keys: [] }
+  try {
+    const { root } = parseXml(source.replace(/^\uFEFF/, ''))
+    const keys = findXmlKeys(root, findInvoices(root))
+    return keys.some(({ key }) => key) ? { keys } : { keys: [], problem: 'O XML carregado não traz uma chave de acesso.' }
+  } catch (error) {
+    if (!(error instanceof XmlSyntaxError)) throw error
+    return { keys: [], problem: `O XML carregado está mal escrito. ${error.message}` }
+  }
 }
 
 function compareKey(key: string, protocolKey: string, infNFe: XmlElement): KeyComparison[] {

@@ -10,7 +10,8 @@ import styles from './XmlKeyArea.module.css'
 
 interface XmlKeyAreaProps extends SummaryState {
   keys: XmlKey[]
-  onAnalyze: (key: string) => void
+  /** Recebe a posição da chave na lista. */
+  onAnalyze: (index: number) => void
   onOpenDanfe: (invoice: number) => void
 }
 
@@ -70,7 +71,7 @@ export function XmlKeyArea({ keys, isOpen, onToggle, onAnalyze, onOpenDanfe }: X
         {key && comparisons.length > 0 && <Totals comparisons={comparisons} />}
         <div className={styles.actions}>
           {key && (
-            <Button variant="outline" onClick={() => onAnalyze(key)}>
+            <Button variant="outline" onClick={() => onAnalyze(index)}>
               Analisar chave
             </Button>
           )}

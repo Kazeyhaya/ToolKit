@@ -23,7 +23,7 @@ interface XmlToolProps {
   onChange: (input: string) => void
   /** Comparação da chave de acesso, aberta ou recolhida. */
   keyArea: SummaryState
-  onAnalyzeKey: (key: string) => void
+  onAnalyzeKey: (index: number) => void
   onOpenDanfe: (invoice: number) => void
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void

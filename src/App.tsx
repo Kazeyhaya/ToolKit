@@ -14,7 +14,6 @@ import { XmlTool } from './components/xml/XmlTool'
 import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
-import { groupKey } from './core/nfe/accessKey'
 import type { Settings } from './core/settings'
 import type { SqlMode } from './core/types'
 import { useCnpjLookup } from './hooks/useCnpjLookup'
@@ -35,6 +34,12 @@ export default function App() {
   const cnpj = useCnpjLookup()
   const nfe = useNfeToolkit()
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
+
+  /** O XML é um só para as abas. Um XML novo leva a chave dele ao analisador. */
+  const changeXml = (text: string) => {
+    setXml(text)
+    nfe.update({ invoice: 0, ...(text.trim() && { key: null }) })
+  }
 
   // Estas abas não têm parâmetros: os dados usam a largura toda.
   const hasSettings = mode !== 'cnpj' && mode !== 'nfe'
@@ -73,10 +78,10 @@ export default function App() {
             <XmlTool
               settings={settings}
               input={xml}
-              onChange={setXml}
+              onChange={changeXml}
               keyArea={areaState('Chave de acesso', false)}
-              onAnalyzeKey={(key) => {
-                nfe.update({ tool: 'key', key: groupKey(key) })
+              onAnalyzeKey={(invoice) => {
+                nfe.update({ tool: 'key', key: null, invoice })
                 setMode('nfe')
               }}
               onOpenDanfe={(invoice) => {
@@ -91,7 +96,7 @@ export default function App() {
               state={nfe.state}
               onChange={nfe.update}
               xml={xml}
-              onXmlChange={setXml}
+              onXmlChange={changeXml}
               onOpenXmlTool={() => setMode('xml')}
               {...toolProps}
               {...outputProps}

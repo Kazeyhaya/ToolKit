@@ -51,8 +51,12 @@ export function NfeTool({ state, onChange, xml, onXmlChange, onOpenXmlTool, ...p
       >
         {state.tool === 'key' && (
           <KeyAnalyzer
-            text={state.key}
+            typed={state.key}
+            xml={xml}
+            selected={state.invoice}
             onChange={(key) => onChange({ key })}
+            onXmlChange={onXmlChange}
+            onSelect={(invoice) => onChange({ invoice })}
             onOpenList={(list) => onChange({ list, tool: 'list' })}
           />
         )}
@@ -70,10 +74,7 @@ export function NfeTool({ state, onChange, xml, onXmlChange, onOpenXmlTool, ...p
           <DanfeViewer
             xml={xml}
             invoice={state.invoice}
-            onXmlChange={(text) => {
-              onXmlChange(text)
-              onChange({ invoice: 0 })
-            }}
+            onXmlChange={onXmlChange}
             onInvoiceChange={(invoice) => onChange({ invoice })}
             onOpenXmlTool={onOpenXmlTool}
           />

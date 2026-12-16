@@ -6,8 +6,7 @@ import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { DanfeDocument } from './DanfeDocument'
 import styles from './DanfeViewer.module.css'
-
-const XML_FILES = '.xml,.txt,text/xml,application/xml'
+import { XML_FILES } from './xmlFiles'
 
 interface DanfeViewerProps {
   xml: string

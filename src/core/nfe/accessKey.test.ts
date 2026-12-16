@@ -5,7 +5,7 @@ import { EXAMPLE_XML } from '../xml/example'
 import { parseXml } from '../xml/parseXml'
 import { analyzeKey, groupKey } from './accessKey'
 import { extractKeys, formatKeys } from './extractKeys'
-import { findXmlKeys } from './xmlKey'
+import { findXmlKeys, readXmlKeys } from './xmlKey'
 
 const KEY = '35261211222333000181550010000012341481516234'
 const analyze = (key: string) => analyzeKey(key, new Date(2026, 11, 16))
@@ -156,6 +156,13 @@ describe('chave no XML', () => {
       'Número: different',
       'Mês da emissão: match',
     ])
+  })
+
+  it('lê direto do texto e explica quando não há chave', () => {
+    expect(readXmlKeys(`\uFEFF${EXAMPLE_XML}`).keys[0].key).toBe(KEY)
+    expect(readXmlKeys(' ')).toEqual({ keys: [] })
+    expect(readXmlKeys('<a/>')).toEqual({ keys: [], problem: expect.stringContaining('não traz') })
+    expect(readXmlKeys('<NFe>').problem).toContain('mal escrito')
   })
 
   it('usa o protocolo quando falta o Id e acusa protocolo de outra nota', () => {

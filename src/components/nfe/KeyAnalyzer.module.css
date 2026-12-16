@@ -6,12 +6,34 @@
 }
 
 .search {
-  --field-width: 690px;
+  --field-width: 820px;
 
   flex: none;
   padding: 16px 20px 14px;
   border-bottom: 1px solid var(--line);
   background: var(--side);
+}
+
+/* De onde veio a chave, quando não foi digitada. */
+.source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.source[data-problem='true'] {
+  color: var(--danger);
+}
+
+.source select {
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
 }
 
 .several {

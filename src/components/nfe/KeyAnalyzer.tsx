@@ -1,36 +1,67 @@
-import { useMemo } from 'react'
+import { useDeferredValue, useMemo } from 'react'
 import { analyzeKey, groupKey, KEY_STATUS_LABELS, type KeyAnalysis } from '../../core/nfe/accessKey'
 import { extractKeys } from '../../core/nfe/extractKeys'
+import { readXmlKeys } from '../../core/nfe/xmlKey'
 import { plural } from '../../core/text'
 import { useCopy } from '../../hooks/useCopy'
 import { CopyButton } from '../editor/CopyButton'
+import { FileButton } from '../editor/FileButton'
 import { BigField } from '../ui/BigField'
 import { Button } from '../ui/Button'
 import { CopyValue } from '../ui/CopyValue'
 import { Icon } from '../ui/Icon'
 import styles from './KeyAnalyzer.module.css'
+import { XML_FILES } from './xmlFiles'
 
 const EXAMPLE = '35261211222333000181550010000012341481516234'
 
 interface KeyAnalyzerProps {
-  text: string
-  onChange: (text: string) => void
+  /** null mostra a chave do XML. */
+  typed: string | null
+  onChange: (typed: string | null) => void
+  /** O mesmo XML da aba "Validar XML". */
+  xml: string
+  onXmlChange: (xml: string) => void
+  /** Posição da chave, quando o XML traz mais de uma. */
+  selected: number
+  onSelect: (index: number) => void
   /** Leva o texto ao formatador, quando há mais de uma chave. */
   onOpenList: (text: string) => void
 }
 
 /** Separa a chave de acesso nos componentes e explica cada um. */
-export function KeyAnalyzer({ text, onChange, onOpenList }: KeyAnalyzerProps) {
+export function KeyAnalyzer({
+  typed,
+  onChange,
+  xml,
+  onXmlChange,
+  selected,
+  onSelect,
+  onOpenList,
+}: KeyAnalyzerProps) {
+  const source = useDeferredValue(xml)
+  const { keys: xmlKeys, problem } = useMemo(() => readXmlKeys(source), [source])
+  const index = Math.min(selected, xmlKeys.length - 1)
+  const fromXml = typed === null ? xmlKeys[index] : undefined
+  const text = typed ?? groupKey(fromXml?.key ?? '')
+
   const { analysis, count } = useMemo(() => {
     const { keys } = extractKeys(text)
-    const typed = text.trim() ? analyzeKey(text.replace(/\D/g, '')) : null
-    return { analysis: keys[0] ?? typed, count: keys.length }
+    const partial = text.trim() ? analyzeKey(text.replace(/\D/g, '')) : null
+    return { analysis: keys[0] ?? partial, count: keys.length }
   }, [text])
 
   /** A chave completa aparece em grupos de 4, mais fácil de conferir com o papel. */
   const change = (next: string) => {
     const { keys } = extractKeys(next)
     onChange(keys.length === 1 && keys[0].parts.length ? groupKey(keys[0].key) : next)
+  }
+
+  /** Um XML colado no campo é carregado como se viesse de "Validar XML". */
+  const pasteXml = (pasted: string) => {
+    const isXml = /^\uFEFF?\s*</.test(pasted)
+    if (isXml) onXmlChange(pasted)
+    return isXml
   }
 
   return (
@@ -40,11 +71,44 @@ export function KeyAnalyzer({ text, onChange, onOpenList }: KeyAnalyzerProps) {
           label="Chave de acesso"
           value={text}
           placeholder="0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000"
-          hint="Cole com ou sem espaços e pontos. A chave não sai do seu computador."
+          hint="Cole a chave, com ou sem espaços, ou o XML da nota. Nada sai do seu computador."
           invalid={analysis !== null && analysis.status !== 'valid'}
           onChange={change}
           onClear={() => onChange('')}
-        />
+          onPaste={pasteXml}
+        >
+          <FileButton label="Abrir XML" variant="outline" accept={XML_FILES} onLoad={onXmlChange} />
+        </BigField>
+        {fromXml && (
+          <div className={styles.source} role="status">
+            {xmlKeys.length > 1 ? (
+              <>
+                <label htmlFor="nota-da-chave">Chave do XML carregado:</label>
+                <select id="nota-da-chave" value={index} onChange={(event) => onSelect(Number(event.target.value))}>
+                  {xmlKeys.map(({ label, key }, position) => (
+                    <option key={position} value={position}>
+                      {label} ({key ? `${position + 1} de ${xmlKeys.length}` : 'sem chave'})
+                    </option>
+                  ))}
+                </select>
+              </>
+            ) : (
+              <p>{fromXml.invoice === undefined ? 'Chave citada no XML carregado.' : `Chave da ${fromXml.label}, do XML carregado.`}</p>
+            )}
+          </div>
+        )}
+        {typed === null && problem && (
+          <p className={styles.source} data-problem="true" role="status">
+            {problem}
+          </p>
+        )}
+        {typed !== null && xmlKeys.length > 0 && (
+          <div className={styles.source}>
+            <Button variant="outline" onClick={() => onChange(null)}>
+              Usar a chave do XML carregado
+            </Button>
+          </div>
+        )}
         {count > 1 && (
           <p className={styles.several}>
             Há {plural(count, 'chave', 'chaves')} no texto. Esta é a primeira.

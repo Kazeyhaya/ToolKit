@@ -36,7 +36,7 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 
 **NF-e Toolkit** reúne três ferramentas, todas no navegador:
 
-- **Analisador de chave:** separa os 44 dígitos e explica UF, data, emitente, modelo, série, número, tipo de emissão e dígito verificador. Diferencia formato incorreto, dígito verificador incorreto e componente inválido ou desconhecido.
+- **Analisador de chave:** separa os 44 dígitos e explica UF, data, emitente, modelo, série, número, tipo de emissão e dígito verificador. Aceita também o XML da nota, colado ou aberto de um arquivo, e já mostra a chave do XML que estiver em **Validar XML**. Diferencia formato incorreto, dígito verificador incorreto e componente inválido ou desconhecido.
 - **Formatador de chave:** acha as chaves em qualquer texto, mesmo quebradas em linhas ou grudadas, e devolve uma por linha. Nada é completado nem corrigido: chave incompleta fica fora do resultado, com a linha apontada.
 - **Visualizador DANFe:** mostra o XML da aba **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
 

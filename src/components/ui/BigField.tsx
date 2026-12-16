@@ -12,12 +12,14 @@ interface BigFieldProps {
   error?: string
   onChange: (value: string) => void
   onClear: () => void
+  /** Recebe o texto colado inteiro, com as quebras de linha. Devolve true quando já tratou dele. */
+  onPaste?: (text: string) => boolean
   /** Botão ao lado do campo. */
   children?: ReactNode
 }
 
 /** Campo único que é o ponto de partida da tela: já vem com o foco e seleciona tudo ao receber o clique. */
-export function BigField({ label, value, placeholder, hint, invalid, error, onChange, onClear, children }: BigFieldProps) {
+export function BigField({ label, value, placeholder, hint, invalid, error, onChange, onClear, onPaste, children }: BigFieldProps) {
   const id = useId()
   const inputRef = useRef<HTMLInputElement>(null)
   return (
@@ -39,6 +41,9 @@ export function BigField({ label, value, placeholder, hint, invalid, error, onCh
             autoFocus
             spellCheck={false}
             onChange={(event) => onChange(event.target.value)}
+            onPaste={(event) => {
+              if (onPaste?.(event.clipboardData.getData('text'))) event.preventDefault()
+            }}
             onFocus={(event) => event.target.select()}
           />
           {value && (

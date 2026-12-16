@@ -11,6 +11,10 @@
   max-width: var(--field-width, 480px);
 }
 
+.row > button {
+  min-height: 42px;
+}
+
 .field {
   position: relative;
   flex: 1;
