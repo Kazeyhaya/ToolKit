@@ -1,6 +1,6 @@
 /** Tipos compartilhados por toda a lógica de geração de SQL. */
 
-export type Mode = 'in' | 'update'
+export type Mode = 'in' | 'update' | 'format'
 
 export type IssueLevel = 'error' | 'warning' | 'info'
 

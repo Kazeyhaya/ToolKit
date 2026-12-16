@@ -1,15 +1,19 @@
-export type SqlTokenKind = 'keyword' | 'string' | 'number' | 'plain'
+export type SqlTokenKind = 'comment' | 'keyword' | 'string' | 'number' | 'plain'
 
 export interface SqlToken {
   kind: SqlTokenKind
   text: string
 }
 
-const KEYWORDS =
-  'select|from|where|and|or|not|in|update|set|case|when|then|end|null|begin|start|transaction|commit|rollback|date|is|like|between'
+const KEYWORDS = [
+  'select|distinct|top|from|where|and|or|not|in|exists|is|null|like|between|as|with|union|all|except|intersect',
+  'left|right|full|inner|outer|cross|join|on|group|order|by|having|limit|offset|fetch|asc|desc|over|partition',
+  'insert|into|values|update|set|delete|merge|using|returning|create|alter|drop|truncate|table|view|index',
+  'case|when|then|else|end|begin|start|transaction|commit|rollback|declare|if|go|date',
+].join('|')
 
 const PATTERN = new RegExp(
-  `('(?:[^']|'')*')|\\b(${KEYWORDS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,
+  `(--[^\\n]*|/\\*[\\s\\S]*?\\*/)|('(?:[^']|'')*')|\\b(${KEYWORDS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,
   'gi',
 )
 
@@ -21,7 +25,7 @@ export function tokenizeSql(sql: string): SqlToken[] {
     if (match.index > position) {
       tokens.push({ kind: 'plain', text: sql.slice(position, match.index) })
     }
-    const kind = match[1] ? 'string' : match[2] ? 'keyword' : 'number'
+    const kind = match[1] ? 'comment' : match[2] ? 'string' : match[3] ? 'keyword' : 'number'
     tokens.push({ kind, text: match[0] })
     position = match.index + match[0].length
   }

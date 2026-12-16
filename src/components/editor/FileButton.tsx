@@ -24,7 +24,7 @@ export function FileButton({ onLoad }: FileButtonProps) {
       <input
         ref={inputRef}
         type="file"
-        accept=".txt,.csv,.tsv,text/plain,text/csv"
+        accept=".sql,.txt,.csv,.tsv,text/plain,text/csv"
         hidden
         onChange={(event) => void handleFile(event.currentTarget)}
       />

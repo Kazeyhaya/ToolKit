@@ -6,26 +6,34 @@ import { SettingsGroup } from './SettingsGroup'
 
 interface DatabaseSettingsGroupProps {
   database: DatabaseSettings
+  /** O SQL já vem pronto e só será formatado. */
+  isFormatting?: boolean
   onChange: (changes: Partial<DatabaseSettings>) => void
 }
 
-/** Banco de destino, comum aos dois modos. */
-export function DatabaseSettingsGroup({ database, onChange }: DatabaseSettingsGroupProps) {
+/** Banco de destino, comum a todos os modos. */
+export function DatabaseSettingsGroup({ database, isFormatting, onChange }: DatabaseSettingsGroupProps) {
   return (
     <SettingsGroup title="Banco de dados">
       <SelectField
         wide
         label="Banco"
-        hint="Ajusta datas, transação, escapes e o limite de itens por IN."
+        hint={
+          isFormatting
+            ? 'Com "Padrão SQL", os outros bancos também são tentados.'
+            : 'Ajusta datas, transação, escapes e o limite de itens por IN.'
+        }
         options={DIALECT_OPTIONS}
         value={database.dialect}
         onChange={(dialect) => onChange({ dialect })}
       />
-      <CheckField
-        label="Delimitar nomes de tabelas e colunas"
-        checked={database.quoteIdentifiers}
-        onChange={(quoteIdentifiers) => onChange({ quoteIdentifiers })}
-      />
+      {!isFormatting && (
+        <CheckField
+          label="Delimitar nomes de tabelas e colunas"
+          checked={database.quoteIdentifiers}
+          onChange={(quoteIdentifiers) => onChange({ quoteIdentifiers })}
+        />
+      )}
     </SettingsGroup>
   )
 }

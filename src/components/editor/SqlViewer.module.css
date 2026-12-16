@@ -23,6 +23,11 @@
   font-weight: 600;
 }
 
+.comment {
+  color: var(--muted);
+  font-style: italic;
+}
+
 .string {
   color: var(--sql-string);
 }

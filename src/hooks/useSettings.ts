@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, mergeSettings, type Settings, type SettingsSection } 
 import type { Mode } from '../core/types'
 import { readStorage, writeStorage } from '../utils/storage'
 
-const STORAGE_KEY = 'sqlformater:settings:v1'
+const STORAGE_KEY = 'sqlformater:settings:v2'
 
 export type UpdateSection = <S extends SettingsSection>(section: S, changes: Partial<Settings[S]>) => void
 
@@ -24,6 +24,7 @@ export function useSettings() {
       ...current,
       codes: DEFAULT_SETTINGS.codes,
       database: DEFAULT_SETTINGS.database,
+      naming: DEFAULT_SETTINGS.naming,
       [current.mode]: DEFAULT_SETTINGS[current.mode],
     }))
 

@@ -1,4 +1,5 @@
 import { DIALECTS } from '../dialects'
+import { applyNaming, type NameKind } from '../naming'
 import { DEFAULT_SETTINGS, type Settings } from '../settings'
 import {
   buildInCondition,
@@ -16,7 +17,7 @@ const FALLBACK_FIELD = 'campo'
 /** Monta o texto do script de UPDATE a partir de linhas já validadas. */
 export function buildUpdateScript(
   rows: PairRow[],
-  { codes, database, update: options }: Settings,
+  { codes, database, naming, update: options }: Settings,
 ): { sql: string; issues: Issue[] } {
   const dialect = DIALECTS[database.dialect]
   const keyword = createKeyword(options.keywordCase)
@@ -25,19 +26,22 @@ export function buildUpdateScript(
 
   /* Nomes e valores */
 
-  const resolveName = (label: string, name: 'table' | 'ncmField' | 'valueField' | 'keyField') => {
-    const value = options[name].trim() || DEFAULT_SETTINGS.update[name] || FALLBACK_FIELD
+  type NameSetting = 'table' | 'ncmField' | 'valueField' | 'keyField'
+  const resolveName = (kind: NameKind, name: NameSetting) => {
+    const label = kind === 'table' ? 'A tabela' : 'O campo'
+    const typed = options[name].trim() || DEFAULT_SETTINGS.update[name] || FALLBACK_FIELD
+    const value = applyNaming(kind, typed, naming)
     issues.push(...checkIdentifier(label, value, database.quoteIdentifiers))
     return formatIdentifier(value, database.dialect, database.quoteIdentifiers)
   }
-  const table = resolveName('A tabela', 'table')
-  const field = resolveName('O campo', options.source === 'ncm' ? 'ncmField' : 'valueField')
-  const keyField = resolveName('O campo', 'keyField')
+  const table = resolveName('table', 'table')
+  const field = resolveName('column', options.source === 'ncm' ? 'ncmField' : 'valueField')
+  const keyField = resolveName('column', 'keyField')
 
   if (options.source === 'columns' && !options.valueField.trim()) {
     issues.push({
       level: 'error',
-      message: `O campo do valor não foi informado. "${FALLBACK_FIELD}" é só um marcador: troque antes de executar.`,
+      message: `Falta dizer qual campo atualizar. Preencha "Campo do valor" em Destino; "${field}" é só um marcador.`,
     })
   }
 

@@ -6,9 +6,12 @@ import type {
   DecimalMark,
   EmptyPolicy,
   HeaderPolicy,
+  IndentStyle,
   KeywordCase,
   ListSeparator,
+  LogicalOperator,
   SortOrder,
+  TextCase,
   TransactionMode,
   UpdateSource,
   UpdateStyle,
@@ -38,9 +41,24 @@ export const KEYWORD_OPTIONS: Options<KeywordCase> = [
   { value: 'lower', label: 'minúsculas' },
 ]
 
+export const TEXT_CASE_OPTIONS: Options<TextCase> = [
+  ...KEYWORD_OPTIONS,
+  { value: 'preserve', label: 'Como colado' },
+]
+
+export const INDENT_STYLE_OPTIONS: Options<IndentStyle> = [
+  { value: 'standard', label: 'Conteúdo abaixo do comando' },
+  { value: 'tabularLeft', label: 'Comandos e conteúdo em colunas' },
+]
+
+export const LOGICAL_OPERATOR_OPTIONS: Options<LogicalOperator> = [
+  { value: 'before', label: 'No início da linha' },
+  { value: 'after', label: 'No fim da linha' },
+]
+
 export const HEADER_OPTIONS: Options<HeaderPolicy> = [
   { value: 'auto', label: 'Detectar' },
-  { value: 'yes', label: 'Tem cabeçalho' },
+  { value: 'yes', label: 'Na primeira linha' },
   { value: 'no', label: 'Não tem' },
 ]
 
@@ -71,8 +89,8 @@ export const ORDER_OPTIONS: Options<SortOrder> = [
 ]
 
 export const SOURCE_OPTIONS: Options<UpdateSource> = [
+  { value: 'columns', label: 'Código e valor' },
   { value: 'ncm', label: 'Código e NCM, em qualquer ordem' },
-  { value: 'columns', label: 'Código e outro valor, por coluna' },
 ]
 
 export const DELIMITER_OPTIONS: Options<ColumnDelimiter> = [

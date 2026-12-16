@@ -4,12 +4,16 @@ import type { Mode } from './types'
 export const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: 'in', label: 'Lista para IN' },
   { value: 'update', label: 'UPDATE por código' },
+  { value: 'format', label: 'Formatar SQL' },
 ]
 
 export interface InputGuide {
   title: string
   description: string
+  /** Inserido pelo botão "Usar exemplo". */
   example: string
+  /** Texto de fundo da área vazia, quando difere do exemplo. */
+  placeholder?: string
 }
 
 /** Textos da área de entrada conforme o modo e a origem dos dados. */
@@ -17,8 +21,17 @@ export function getInputGuide({ mode, update }: Settings): InputGuide {
   if (mode === 'in') {
     return {
       title: 'Códigos colados',
-      description: 'Um por linha ou separados por vírgula. O cabeçalho da coluna é reconhecido.',
+      description:
+        'Cole só os códigos, um por linha ou separados por vírgula. O nome da coluna na primeira linha é opcional.',
       example: 'CodProd\n389\n378\n157\n389',
+      placeholder: 'CodProd   ← nome da coluna (opcional)\n389\n378\n157',
+    }
+  }
+  if (mode === 'format') {
+    return {
+      title: 'SQL original',
+      description: 'Cole um SQL bagunçado. Só mudam espaços, quebras de linha e maiúsculas.',
+      example: UGLY_SQL,
     }
   }
   if (update.source === 'ncm') {
@@ -30,10 +43,15 @@ export function getInputGuide({ mode, update }: Settings): InputGuide {
   }
   return {
     title: 'Código e valor colados',
-    description: `Código na coluna ${update.keyColumn} e novo valor na coluna ${update.valueColumn}.`,
+    description: `Cole do Excel o código (coluna ${update.keyColumn}) e o novo valor (coluna ${update.valueColumn}). Cada linha vira um UPDATE.`,
     example: buildColumnExample(update.keyColumn, update.valueColumn, EXAMPLE_VALUES[update.valueType]),
   }
 }
+
+const UGLY_SQL = `select p.c_codigo,p.c_descr, sum(v.n_qtde) as total,case when p.c_status='A' then 'Ativo' else 'Inativo' end situacao
+from a_produt p inner join a_venda v on v.c_codprod=p.c_codigo
+where v.d_data>='2026-01-01' and (p.c_marca='001' or p.c_marca='002') group by p.c_codigo,p.c_descr,p.c_status having sum(v.n_qtde)>10 order by total desc;
+update a_produt set c_status='I' where c_codigo in ('00389','00378');`
 
 const EXAMPLE_CODES = ['807', '13941', '12796']
 const EXAMPLE_VALUES: Record<ValueType, string[]> = {

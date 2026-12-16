@@ -11,7 +11,7 @@ export type KeywordCase = 'upper' | 'lower'
 export type ZeroPolicy = 'pad' | 'keep' | 'strip'
 export type HeaderPolicy = 'auto' | 'yes' | 'no'
 
-/** Tratamento dos códigos, usado nos dois modos. */
+/** Tratamento dos códigos, usado nos modos que geram SQL. */
 export interface CodeSettings {
   quote: boolean
   zeros: ZeroPolicy
@@ -19,10 +19,18 @@ export interface CodeSettings {
   dedupe: boolean
 }
 
-/** Banco de destino, usado nos dois modos. */
+/** Banco de destino, usado em todos os modos. */
 export interface DatabaseSettings {
   dialect: DialectId
   quoteIdentifiers: boolean
+}
+
+/** Prefixos e sufixos dos nomes, usados nos modos que geram SQL. */
+export interface NamingSettings {
+  tablePrefix: string
+  tableSuffix: string
+  columnPrefix: string
+  columnSuffix: string
 }
 
 export type CodeType = 'numeric' | 'text'
@@ -83,12 +91,30 @@ export interface UpdateSettings {
   keywordCase: KeywordCase
 }
 
+export type TextCase = KeywordCase | 'preserve'
+export type IndentStyle = 'standard' | 'tabularLeft'
+export type LogicalOperator = 'before' | 'after'
+
+export interface FormatSettings {
+  keywordCase: TextCase
+  functionCase: TextCase
+  indentStyle: IndentStyle
+  indent: number
+  useTabs: boolean
+  logicalOperator: LogicalOperator
+  linesBetween: number
+  /** Parênteses com até este número de caracteres ficam em uma linha. */
+  expressionWidth: number
+}
+
 export interface Settings {
   mode: Mode
   codes: CodeSettings
   database: DatabaseSettings
+  naming: NamingSettings
   in: InSettings
   update: UpdateSettings
+  format: FormatSettings
 }
 
 /** Seções que agrupam parâmetros (tudo menos o modo). */
@@ -98,6 +124,7 @@ export const DEFAULT_SETTINGS: Settings = {
   mode: 'in',
   codes: { quote: true, zeros: 'pad', size: 5, dedupe: true },
   database: { dialect: 'generic', quoteIdentifiers: false },
+  naming: { tablePrefix: '', tableSuffix: '', columnPrefix: '', columnSuffix: '' },
   in: {
     codeType: 'numeric',
     separator: 'auto',
@@ -116,7 +143,7 @@ export const DEFAULT_SETTINGS: Settings = {
     keywordCase: 'upper',
   },
   update: {
-    source: 'ncm',
+    source: 'columns',
     ncmDots: false,
     delimiter: 'auto',
     header: 'auto',
@@ -138,6 +165,16 @@ export const DEFAULT_SETTINGS: Settings = {
     semicolon: true,
     keywordCase: 'lower',
   },
+  format: {
+    keywordCase: 'upper',
+    functionCase: 'preserve',
+    indentStyle: 'standard',
+    indent: 2,
+    useTabs: false,
+    logicalOperator: 'before',
+    linesBetween: 1,
+    expressionWidth: 50,
+  },
 }
 
 /**
@@ -148,9 +185,9 @@ export function mergeSettings(saved: unknown): Settings {
   const result = structuredClone(DEFAULT_SETTINGS)
   if (!isRecord(saved)) return result
 
-  if (saved.mode === 'in' || saved.mode === 'update') result.mode = saved.mode
+  if (isMode(saved.mode)) result.mode = saved.mode
 
-  for (const section of ['codes', 'database', 'in', 'update'] as const) {
+  for (const section of SECTIONS) {
     const source = saved[section]
     if (!isRecord(source)) continue
     const target = result[section] as unknown as Record<string, unknown>
@@ -160,6 +197,13 @@ export function mergeSettings(saved: unknown): Settings {
   }
   return result
 }
+
+const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
+  (key): key is SettingsSection => key !== 'mode',
+)
+
+const isMode = (value: unknown): value is Mode =>
+  value === 'in' || value === 'update' || value === 'format'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null

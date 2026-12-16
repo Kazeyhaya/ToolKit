@@ -32,7 +32,7 @@ export function InputPanel({ guide, value, onChange, areaRef }: InputPanelProps)
         ref={areaRef}
         label={guide.title}
         value={value}
-        placeholder={guide.example}
+        placeholder={guide.placeholder ?? guide.example}
         onChange={onChange}
       />
     </Panel>

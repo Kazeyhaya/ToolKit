@@ -1,4 +1,5 @@
 import { DIALECTS } from '../dialects'
+import { applyNaming, applyNamingToList, type NameKind } from '../naming'
 import type { Settings, SortOrder } from '../settings'
 import {
   buildInCondition,
@@ -45,7 +46,7 @@ export function generateInList(input: string, settings: Settings): GenerationRes
   // A coluna digitada tem prioridade sobre o cabeçalho colado.
   const column = resolveName({
     name: options.column.trim() || parsed.header,
-    label: 'A coluna',
+    kind: 'column',
     fallback: needsColumn ? FALLBACK_COLUMN : '',
     settings,
     issues,
@@ -59,7 +60,7 @@ export function generateInList(input: string, settings: Settings): GenerationRes
   const stats = [plural(items.length, 'código', 'códigos')]
   const duplicates = codes.length - unique.length
   if (duplicates) stats.push(plural(duplicates, 'duplicado removido', 'duplicados removidos'))
-  if (parsed.header) stats.push(`Cabeçalho: ${parsed.header}`)
+  if (parsed.header) stats.push(`Nome da coluna: ${parsed.header}`)
   if (isSplit) stats.push(`${Math.ceil(items.length / maxPerIn)} blocos de até ${maxPerIn}`)
 
   return { sql: wrapCondition(condition, settings, issues), stats, issues }
@@ -75,37 +76,41 @@ function wrapCondition(condition: string, settings: Settings, issues: Issue[]): 
 
   const tableName = resolveName({
     name: table.trim(),
-    label: 'A tabela',
+    kind: 'table',
     fallback: FALLBACK_TABLE,
     settings,
     issues,
   })
   return [
-    `${keyword('SELECT')} ${columns.trim() || '*'}`,
+    `${keyword('SELECT')} ${applyNamingToList(columns.trim() || '*', settings.naming)}`,
     `${keyword('FROM')} ${tableName}`,
     `${keyword('WHERE')} ${condition}${semicolon ? ';' : ''}`,
   ].join('\n')
 }
 
+const NAME_LABELS: Record<NameKind, string> = { table: 'A tabela', column: 'A coluna' }
+
 interface NameRequest {
+  kind: NameKind
   name: string
-  label: string
   fallback: string
   settings: Settings
   issues: Issue[]
 }
 
 /** Formata um nome de coluna ou tabela; se estiver vazio, usa o marcador e avisa. */
-function resolveName({ name, label, fallback, settings, issues }: NameRequest): string {
+function resolveName({ kind, name, fallback, settings, issues }: NameRequest): string {
   const { dialect, quoteIdentifiers } = settings.database
-  if (name) issues.push(...checkIdentifier(label, name, quoteIdentifiers))
+  const label = NAME_LABELS[kind]
+  const fullName = applyNaming(kind, name || fallback, settings.naming)
+  if (name) issues.push(...checkIdentifier(label, fullName, quoteIdentifiers))
   else if (fallback) {
     issues.push({
       level: 'warning',
-      message: `${label} não foi informada. "${fallback}" é só um marcador: troque antes de executar.`,
+      message: `${label} não foi informada. "${fullName}" é só um marcador: troque antes de executar.`,
     })
   }
-  return formatIdentifier(name || fallback, dialect, quoteIdentifiers)
+  return formatIdentifier(fullName, dialect, quoteIdentifiers)
 }
 
 function describeDiscarded({ ignored, scientific }: ParsedCodes): Issue[] {

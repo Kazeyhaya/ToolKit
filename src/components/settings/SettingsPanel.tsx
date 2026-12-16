@@ -4,7 +4,9 @@ import { Button } from '../ui/Button'
 import { Panel } from '../ui/Panel'
 import { CodeSettingsGroup } from './CodeSettingsGroup'
 import { DatabaseSettingsGroup } from './DatabaseSettingsGroup'
+import { FormatSettingsGroup } from './FormatSettingsGroup'
 import { InClauseGroup, InLayoutGroup, InReadingGroup } from './InSettingsGroups'
+import { NamingSettingsGroup } from './NamingSettingsGroup'
 import styles from './SettingsPanel.module.css'
 import { UpdateReadingGroup, UpdateScriptGroup, UpdateTargetGroup } from './UpdateSettingsGroups'
 
@@ -22,7 +24,14 @@ export function SettingsPanel({ settings, onChange, onReset }: SettingsPanelProp
   const database = (
     <DatabaseSettingsGroup
       database={settings.database}
+      isFormatting={settings.mode === 'format'}
       onChange={(changes) => onChange('database', changes)}
+    />
+  )
+  const naming = (
+    <NamingSettingsGroup
+      naming={settings.naming}
+      onChange={(changes) => onChange('naming', changes)}
     />
   )
   const inProps = {
@@ -44,20 +53,32 @@ export function SettingsPanel({ settings, onChange, onReset }: SettingsPanelProp
       }
     >
       <div className={styles.groups}>
-        {settings.mode === 'in' ? (
+        {settings.mode === 'in' && (
           <>
             {codes}
             <InClauseGroup {...inProps} />
+            {naming}
             <InLayoutGroup {...inProps} />
             <InReadingGroup {...inProps} />
             {database}
           </>
-        ) : (
+        )}
+        {settings.mode === 'update' && (
           <>
             <UpdateReadingGroup {...updateProps} />
             <UpdateTargetGroup {...updateProps} />
+            {naming}
             {codes}
             <UpdateScriptGroup {...updateProps} />
+            {database}
+          </>
+        )}
+        {settings.mode === 'format' && (
+          <>
+            <FormatSettingsGroup
+              options={settings.format}
+              onChange={(changes) => onChange('format', changes)}
+            />
             {database}
           </>
         )}

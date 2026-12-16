@@ -41,3 +41,10 @@
   gap: 11px 12px;
   padding: 4px 16px 16px;
 }
+
+.note {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}

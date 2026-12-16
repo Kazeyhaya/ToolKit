@@ -1,3 +1,4 @@
+import { generateFormatted } from './generators/formatSql'
 import { generateInList } from './generators/inList'
 import { generateUpdates } from './generators/updates'
 import type { Settings } from './settings'
@@ -9,6 +10,7 @@ type Generator = (input: string, settings: Settings) => GenerationResult
 const GENERATORS: Record<Mode, Generator> = {
   in: generateInList,
   update: generateUpdates,
+  format: generateFormatted,
 }
 
 /** Ponto de entrada da lógica: texto colado + parâmetros = SQL e conferência. */

@@ -37,3 +37,9 @@ ul {
     transition: none !important;
   }
 }
+
+/* Sem ligaduras: ">=" precisa aparecer como ">=", e não como "≥". */
+textarea,
+pre {
+  font-variant-ligatures: none;
+}

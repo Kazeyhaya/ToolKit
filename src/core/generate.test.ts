@@ -6,6 +6,7 @@ import {
   type CodeSettings,
   type DatabaseSettings,
   type InSettings,
+  type NamingSettings,
   type UpdateSettings,
 } from './settings'
 import type { GenerationResult } from './types'
@@ -13,6 +14,7 @@ import type { GenerationResult } from './types'
 interface Overrides {
   codes?: Partial<CodeSettings>
   database?: Partial<DatabaseSettings>
+  naming?: Partial<NamingSettings>
 }
 
 const runIn = (input: string, options: Partial<InSettings> = {}, shared: Overrides = {}) =>
@@ -21,6 +23,7 @@ const runIn = (input: string, options: Partial<InSettings> = {}, shared: Overrid
     mode: 'in',
     codes: { ...DEFAULT_SETTINGS.codes, ...shared.codes },
     database: { ...DEFAULT_SETTINGS.database, ...shared.database },
+    naming: { ...DEFAULT_SETTINGS.naming, ...shared.naming },
     in: { ...DEFAULT_SETTINGS.in, ...options },
   })
 
@@ -30,8 +33,13 @@ const runUpdate = (input: string, options: Partial<UpdateSettings> = {}, shared:
     mode: 'update',
     codes: { ...DEFAULT_SETTINGS.codes, ...shared.codes },
     database: { ...DEFAULT_SETTINGS.database, ...shared.database },
+    naming: { ...DEFAULT_SETTINGS.naming, ...shared.naming },
     update: { ...DEFAULT_SETTINGS.update, ...options },
   })
+
+/** Atalho para o UPDATE com NCM em qualquer ordem. */
+const runNcm = (input: string, options: Partial<UpdateSettings> = {}) =>
+  runUpdate(input, { source: 'ncm', ...options })
 
 /** Atalho para o UPDATE por posição das colunas. */
 const runColumns = (input: string, options: Partial<UpdateSettings> = {}, shared: Overrides = {}) =>
@@ -43,7 +51,7 @@ describe('Lista para IN', () => {
   it('mantém a saída do formatador original', () => {
     const result = runIn('CodProd\n389\n378\n157\n389')
     expect(result.sql).toBe("CodProd IN (\n'00389', '00378', '00157'\n)")
-    expect(result.stats).toEqual(['3 códigos', '1 duplicado removido', 'Cabeçalho: CodProd'])
+    expect(result.stats).toEqual(['3 códigos', '1 duplicado removido', 'Nome da coluna: CodProd'])
     expect(result.issues).toEqual([])
   })
 
@@ -129,18 +137,18 @@ describe('Lista para IN', () => {
 
 describe('UPDATE com NCM', () => {
   it('mantém a saída do formatador original, em qualquer ordem', () => {
-    expect(runUpdate('807 2106.90.90\n8536.50.90\t13941').sql).toBe(
+    expect(runNcm('807 2106.90.90\n8536.50.90\t13941').sql).toBe(
       "update a_produt set c_codncm = '21069090' where c_codigo = '00807';\n" +
         "update a_produt set c_codncm = '85365090' where c_codigo = '13941';",
     )
   })
 
   it('padroniza o NCM com pontos', () => {
-    expect(runUpdate('807 21069090', { ncmDots: true }).sql).toContain("'2106.90.90'")
+    expect(runNcm('807 21069090', { ncmDots: true }).sql).toContain("'2106.90.90'")
   })
 
   it('separa linhas sem par completo e linhas ambíguas', () => {
-    const result = runUpdate('Codigo NCM\n807 2106.90.90\n900\n2106.90.90\n10 20 2106.90.90')
+    const result = runNcm('Codigo NCM\n807 2106.90.90\n900\n2106.90.90\n10 20 2106.90.90')
     expect(result.stats[0]).toBe('2 UPDATEs')
     expect(result.issues.map((issue) => issue.lines)).toEqual([[3], [4], [5]])
   })
@@ -251,6 +259,34 @@ describe('Script de UPDATE', () => {
   it('acusa falta de ponto e vírgula quando o banco exige', () => {
     const shared = { database: { dialect: 'postgres' as const } }
     expect(messages(runColumns('1\tA\n2\tB', { semicolon: false }, shared))).toContain('ponto e vírgula')
+  })
+})
+
+describe('Prefixos e sufixos', () => {
+  const naming = { tablePrefix: 'a_', columnPrefix: 'c_', columnSuffix: '_x' }
+
+  it('completa tabela e colunas, inclusive a do texto colado', () => {
+    const { sql } = runIn('codigo\n1', { wrapper: 'select', table: 'dbo.produt', columns: 'codigo, descr' }, { naming })
+    expect(sql).toBe("SELECT c_codigo_x, c_descr_x\nFROM dbo.a_produt\nWHERE c_codigo_x IN (\n'00001'\n);")
+  })
+
+  it('não repete o prefixo nem altera expressões', () => {
+    const shared = { naming: { tablePrefix: 'a_', columnPrefix: 'c_' } }
+    expect(runColumns('1\tA', { table: 'A_produt', keyField: 'c_codigo', valueField: 'descr' }, shared).sql).toBe(
+      "update A_produt set c_descr = 'A' where c_codigo = '00001';",
+    )
+    expect(runIn('1', { wrapper: 'select', table: 't', column: 'x', columns: 'count(*)' }, shared).sql).toContain(
+      'SELECT count(*)\nFROM a_t',
+    )
+  })
+
+  it('aplica o prefixo sem separador mesmo quando o nome começa igual', () => {
+    expect(runIn('1', { column: 'codigo' }, { naming: { columnPrefix: 'c' } }).sql).toContain('ccodigo IN')
+  })
+
+  it('entra no nome delimitado', () => {
+    const shared = { naming, database: { dialect: 'sqlserver' as const, quoteIdentifiers: true } }
+    expect(runIn('1', { column: 'codigo' }, shared).sql).toContain('[c_codigo_x] IN')
   })
 })
 

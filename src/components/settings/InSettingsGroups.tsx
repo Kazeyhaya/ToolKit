@@ -22,7 +22,10 @@ interface GroupProps {
 export function InClauseGroup({ options, onChange }: GroupProps) {
   const isSelect = options.wrapper === 'select'
   return (
-    <SettingsGroup title="Cláusula">
+    <SettingsGroup
+      title="Cláusula"
+      note="Se o nome da coluna ficar vazio, vale o que estiver na primeira linha colada."
+    >
       <SelectField
         label="Gerar"
         options={WRAPPER_OPTIONS}
@@ -30,8 +33,8 @@ export function InClauseGroup({ options, onChange }: GroupProps) {
         onChange={(wrapper) => onChange({ wrapper })}
       />
       <TextField
-        label="Coluna"
-        placeholder="usa o cabeçalho"
+        label="Nome da coluna"
+        placeholder="ex.: CodProd"
         value={options.column}
         onChange={(column) => onChange({ column })}
       />
@@ -78,7 +81,7 @@ export function InReadingGroup({ options, onChange }: GroupProps) {
         onChange={(codeType) => onChange({ codeType })}
       />
       <SelectField
-        label="Cabeçalho"
+        label="Nome da coluna no texto"
         options={HEADER_OPTIONS}
         value={options.header}
         onChange={(header) => onChange({ header })}

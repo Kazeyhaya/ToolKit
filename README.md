@@ -1,13 +1,18 @@
 # Formatador de SQL
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`. Roda inteiro no navegador: nenhum dado colado sai do computador.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, e organiza SQL já escrito. Roda inteiro no navegador: nenhum dado colado sai do computador.
 
 ## O que ele faz
 
 | Modo | Entrada | Saída |
 | --- | --- | --- |
 | **Lista para IN** | Códigos, um por linha ou separados por vírgula | `IN (...)`, `WHERE`, `AND` ou `SELECT` completo |
-| **UPDATE por código** | Código e NCM, ou código e qualquer outro valor | Um `UPDATE` por linha, ou um só com `CASE` |
+| **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` |
+| **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
+
+**Prefixos e sufixos** completam os nomes nos dois primeiros modos: com `a_` e `c_`, `produt` vira `a_produt` e `codigo` vira `c_codigo`.
+
+**Formatar SQL** usa a biblioteca [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) e confere o resultado: se algo além de espaços, quebras de linha e maiúsculas mudar, nada é gerado.
 
 A área **Conferência** mostra totais, duplicados, conflitos e linhas que ficaram fora do script. Clique no número de uma linha para ir até ela.
 
@@ -35,6 +40,7 @@ src/
     settings.ts         Parâmetros e valores padrão
     dialects.ts         Diferenças entre bancos de dados
     modes.ts            Modos e textos da área de entrada
+    naming.ts           Prefixos e sufixos de tabelas e colunas
     sql.ts              Aspas, zeros, nomes e condição IN
     generate.ts         Ponto de entrada: texto + parâmetros = SQL
     generators/         Leitura dos dados e montagem de cada script
