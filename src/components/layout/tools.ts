@@ -1,0 +1,74 @@
+import type { Mode } from '../../core/types'
+import type { IconName } from '../ui/Icon'
+
+export interface ToolOption {
+  value: Mode
+  label: string
+  icon: IconName
+  /** Aparece embaixo do título da página. */
+  description: string
+}
+
+/** Ferramentas na ordem do menu lateral. Uma ferramenta nova entra aqui. */
+export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
+  {
+    title: 'SQL',
+    tools: [
+      {
+        value: 'in',
+        label: 'Lista para IN',
+        icon: 'list',
+        description: 'Transforma uma lista de códigos na cláusula IN do SQL.',
+      },
+      {
+        value: 'update',
+        label: 'UPDATE por código',
+        icon: 'edit',
+        description: 'Transforma duas colunas do Excel em um UPDATE por linha.',
+      },
+      {
+        value: 'format',
+        label: 'Formatar SQL',
+        icon: 'code',
+        description: 'Organiza um SQL bagunçado sem mudar o que ele faz.',
+      },
+      {
+        value: 'compare',
+        label: 'Comparar listas',
+        icon: 'compare',
+        description: 'Mostra o que está só em uma das listas e o que está nas duas.',
+      },
+    ],
+  },
+  {
+    title: 'Notas fiscais',
+    tools: [
+      {
+        value: 'xml',
+        label: 'Validar XML',
+        icon: 'fileCheck',
+        description: 'Organiza o XML da nota e aponta os erros de esquema e das regras da SEFAZ.',
+      },
+      {
+        value: 'nfe',
+        label: 'NF-e Toolkit',
+        icon: 'receipt',
+        description: 'Explica e formata chaves de acesso e mostra a nota do XML na tela.',
+      },
+    ],
+  },
+  {
+    title: 'Empresas',
+    tools: [
+      {
+        value: 'cnpj',
+        label: 'Consultar CNPJ',
+        icon: 'building',
+        description: 'Busca os dados públicos de uma empresa pelo CNPJ.',
+      },
+    ],
+  },
+]
+
+export const findTool = (mode: Mode): ToolOption =>
+  TOOL_GROUPS.flatMap(({ tools }) => tools).find(({ value }) => value === mode)!

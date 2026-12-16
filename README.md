@@ -1,17 +1,17 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Na aba **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
-| Aba | Entrada | Saída |
+| Ferramenta | Entrada | Saída |
 | --- | --- | --- |
 | **Lista para IN** | Códigos, um por linha ou separados por vírgula | `IN (...)`, `WHERE`, `AND` ou `SELECT` completo, em blocos de até 1000 códigos |
 | **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` ou `JOIN` + `VALUES` |
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
 | **Comparar listas** | Duas listas de códigos | O que está só em A, só em B e em ambas |
 | **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
-| **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML da aba anterior | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
+| **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML de **Validar XML** | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
 | **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
 
 **Validação:** códigos com letra, espaço no meio ou mais de 5 dígitos ficam fora do script, com a linha destacada. A faixa abaixo do editor mostra itens, duplicados removidos e inválidos. A área **Conferência** explica cada caso; clique no número de uma linha para ir até ela, ou no título para recolher a área, que continua mostrando o total de erros.
@@ -38,15 +38,15 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 
 - **Analisador de chave:** separa os 44 dígitos e explica UF, data, emitente, modelo, série, número, tipo de emissão e dígito verificador. Aceita também o XML da nota, colado ou aberto de um arquivo, e já mostra a chave do XML que estiver em **Validar XML**. Diferencia formato incorreto, dígito verificador incorreto e componente inválido ou desconhecido.
 - **Formatador de chave:** acha as chaves em qualquer texto, mesmo quebradas em linhas ou grudadas, e devolve uma por linha. Nada é completado nem corrigido: chave incompleta fica fora do resultado, com a linha apontada.
-- **Visualizador DANFe:** mostra o XML da aba **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
+- **Visualizador DANFe:** mostra o XML de **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
 
-Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Na aba **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
+Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Em **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
 
 **Consultar CNPJ** usa a [API pública da CNPJá](https://cnpja.com/docs/api/public-access), sem chave nem cadastro, com limite de 5 consultas por segundo em cada IP. Aceita o CNPJ com ou sem pontuação, no meio de um texto, alfanumérico ou sem os zeros que o Excel apaga, e confere os dígitos antes de enviar. Empresa baixada, inapta ou em recuperação judicial aparece com um aviso no alto. Inscrição estadual, Simples Nacional e Suframa exigem uma chave paga e não são mostrados. As últimas consultas somem ao fechar a página.
 
 **Editores** usam o [CodeMirror](https://codemirror.net): realce de sintaxe, vários cursores, localizar e substituir (Ctrl+H), quebra de linhas e minimapa. A lista de atalhos está no cabeçalho.
 
-Cada aba tem os próprios parâmetros, salvos no navegador junto com a última aba aberta. **Restaurar padrão** limpa os de todas as abas, e cada seção tem o seu **Restaurar**. Os presets só saem pelo botão de excluir. Os dados colados não são salvos.
+Cada ferramenta tem os próprios parâmetros, salvos no navegador junto com a última aberta. **Restaurar padrão** limpa os de todas as ferramentas, e cada seção tem o seu **Restaurar**. Os presets só saem pelo botão de excluir. Os dados colados não são salvos.
 
 ## Como rodar
 
@@ -86,13 +86,14 @@ src/
     generators/         Leitura dos dados e montagem de cada script
   components/
     ui/                 Campos, botões e painéis reutilizáveis
-    layout/             Cabeçalho e tema
+    layout/             Menu lateral, cabeçalho e tema
+      tools.ts            Ferramentas do menu: uma nova entra aqui
     editor/             Entrada dos dados e SQL gerado
       codemirror/         Configuração do editor: atalhos, tema e destaques
-    compare/            Aba "Comparar listas"
-    xml/                Aba "Validar XML"
-    nfe/                Aba "NF-e Toolkit" e área "Chave de acesso"
-    cnpj/               Aba "Consultar CNPJ"
+    compare/            "Comparar listas"
+    xml/                "Validar XML"
+    nfe/                "NF-e Toolkit" e área "Chave de acesso"
+    cnpj/               "Consultar CNPJ"
     settings/           Grupos de parâmetros
     summary/            Conferência
   hooks/              Parâmetros e arrumação da tela salvos, tema e cópia

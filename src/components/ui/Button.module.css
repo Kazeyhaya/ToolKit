@@ -4,7 +4,7 @@
   justify-content: center;
   gap: 6px;
   min-height: 32px;
-  padding: 4px 10px;
+  padding: 4px 12px;
   border: 1px solid transparent;
   border-radius: var(--radius);
   font-size: 0.93rem;
@@ -29,6 +29,21 @@
 .iconOnly {
   width: 32px;
   padding: 0;
+}
+
+@container (max-width: 480px) {
+  .compact {
+    width: 32px;
+    padding: 0;
+  }
+
+  .compact > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 /* Ação principal: uma só por painel. */

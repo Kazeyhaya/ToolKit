@@ -118,7 +118,7 @@ export interface CompareSettings {
   format: CompareFormat
 }
 
-/** Aba "Validar XML". */
+/** Ferramenta "Validar XML". */
 export interface XmlSettings {
   indent: number
   useTabs: boolean

@@ -2,14 +2,14 @@ import { formatCnpj } from '../../core/cnpj/cnpj'
 import type { useCnpjLookup } from '../../hooks/useCnpjLookup'
 import { BigField } from '../ui/BigField'
 import { Button } from '../ui/Button'
-import { Icon } from '../ui/Icon'
+import { EmptyState } from '../ui/EmptyState'
 import styles from './CnpjTool.module.css'
 import { CompanyDetails } from './CompanyDetails'
 
 /** Banco do Brasil: uma empresa pública e conhecida, para mostrar o resultado. */
 const EXAMPLE = '00000000000191'
 
-/** Aba "Consultar CNPJ": um campo e, embaixo, os dados da empresa. */
+/** Ferramenta "Consultar CNPJ": um campo e, embaixo, os dados da empresa. */
 export function CnpjTool({ text, lookup, recent, change, search, clear }: ReturnType<typeof useCnpjLookup>) {
   const isInvalid = lookup.status === 'invalid'
   const shownTaxId = lookup.status === 'done' ? lookup.company.taxId : null
@@ -65,26 +65,32 @@ export function CnpjTool({ text, lookup, recent, change, search, clear }: Return
         {lookup.status === 'done' ? (
           <CompanyDetails key={lookup.company.taxId} company={lookup.company} />
         ) : (
-          <div className={styles.message} role="status">
-            {lookup.status === 'loading' && <p>Consultando {formatCnpj(lookup.taxId)}…</p>}
-            {lookup.status === 'failed' && (
-              <>
-                <p className={styles.failure}>
-                  <Icon name="error" size={18} />
-                  <span>{lookup.message}</span>
-                </p>
-                <Button variant="outline" icon="reset" onClick={() => search(lookup.taxId)}>
-                  Tentar de novo
-                </Button>
-              </>
-            )}
-            {(lookup.status === 'idle' || isInvalid) && (
-              <>
-                <p>Razão social, situação, endereço, contatos, sócios e CNAEs aparecem aqui, cada um com o botão de copiar.</p>
-                <Button variant="outline" onClick={() => search(EXAMPLE)}>
-                  Ver um exemplo
-                </Button>
-              </>
+          <div className={styles.empty}>
+            {lookup.status === 'loading' ? (
+              <EmptyState icon="search" title={`Consultando ${formatCnpj(lookup.taxId)}…`} />
+            ) : lookup.status === 'failed' ? (
+              <EmptyState
+                icon="error"
+                tone="error"
+                title={lookup.message}
+                actions={
+                  <Button variant="outline" icon="reset" onClick={() => search(lookup.taxId)}>
+                    Tentar de novo
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon="building"
+                title="Digite um CNPJ para ver a empresa"
+                actions={
+                  <Button variant="outline" onClick={() => search(EXAMPLE)}>
+                    Ver um exemplo
+                  </Button>
+                }
+              >
+                Razão social, situação, endereço, contatos, sócios e CNAEs aparecem aqui, cada um com o botão de copiar.
+              </EmptyState>
             )}
           </div>
         )}

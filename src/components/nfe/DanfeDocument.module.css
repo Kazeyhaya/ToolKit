@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+  width: 100%;
   max-width: 1500px;
   margin: 0 auto;
   padding: 16px 20px 28px;
@@ -40,7 +41,7 @@
 
 .situation strong {
   padding: 1px 8px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--warning-soft);
   color: var(--warning);
   font-size: 0.93rem;
@@ -68,7 +69,7 @@
 
 .count {
   padding: 0 7px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--accent-soft);
   color: var(--ink);
   font-size: 0.93rem;
@@ -82,7 +83,7 @@
 
 .field {
   min-width: 0;
-  padding: 5px 9px 6px;
+  padding: 6px 11px 7px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--field);

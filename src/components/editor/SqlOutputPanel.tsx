@@ -24,15 +24,15 @@ export function SqlOutputPanel({ result, fileName, view, onViewChange }: SqlOutp
       description={
         isPreview
           ? 'Mostra as linhas que o UPDATE alteraria, com o valor atual. Execute antes do UPDATE.'
-          : 'Ctrl+Enter copia de qualquer lugar da tela.'
+          : 'Ctrl+Enter também copia.'
       }
       editorLabel="SQL gerado"
       text={sql}
       language="sql"
-      placeholder={
+      empty={
         result.issues.length
-          ? 'Nada foi gerado. Veja o motivo em Conferência, abaixo.'
-          : 'O SQL aparece aqui assim que você colar os dados.'
+          ? { icon: 'warning', tone: 'error', title: 'Nada foi gerado', text: 'Veja o motivo em Conferência, abaixo.' }
+          : { icon: 'code', title: 'O SQL aparece aqui assim que você colar os dados' }
       }
       fileName={isPreview ? 'conferencia.sql' : fileName}
       noun="SQL"

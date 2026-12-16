@@ -106,7 +106,7 @@ export const editorTheme = EditorView.theme({
   '.cm-foldPlaceholder': {
     padding: '0 6px',
     border: '1px solid var(--line-strong)',
-    borderRadius: 'var(--radius)',
+    borderRadius: 'var(--radius-small)',
     backgroundColor: 'var(--side)',
     color: 'var(--muted)',
   },

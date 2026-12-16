@@ -7,29 +7,25 @@
   border: 0;
   border-radius: var(--radius);
   background: transparent;
-  color: var(--rail-ink);
+  color: var(--ink);
   font-weight: 600;
   cursor: pointer;
 }
 
 .trigger:hover {
-  background: var(--rail-hover);
-}
-
-.trigger:focus-visible {
-  outline-color: var(--rail-ink);
+  background: var(--hover);
 }
 
 .popover {
   position: fixed;
-  inset: 54px 12px auto auto;
+  inset: 62px var(--gap) auto auto;
   width: min(430px, calc(100vw - 24px));
-  max-height: calc(100dvh - 70px);
+  max-height: calc(100dvh - 78px);
   margin: 0;
   padding: 14px 16px 16px;
   overflow: auto;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
   box-shadow: var(--shadow);
@@ -56,8 +52,9 @@
   color: var(--muted);
 }
 
-@media (max-width: 1180px) {
-  .trigger span {
+/* No celular não há teclado para usar os atalhos. */
+@media (max-width: 760px) {
+  .trigger {
     display: none;
   }
 }

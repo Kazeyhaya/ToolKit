@@ -3,6 +3,8 @@ import { useCopy } from '../../hooks/useCopy'
 import type { EditorView } from '../../hooks/useLayout'
 import { downloadText } from '../../utils/files'
 import { Button } from '../ui/Button'
+import { EmptyState } from '../ui/EmptyState'
+import type { IconName } from '../ui/Icon'
 import { Panel } from '../ui/Panel'
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor'
 import type { EditorLanguage } from './codemirror/language'
@@ -18,7 +20,8 @@ interface OutputPanelProps {
   editorLabel: string
   text: string
   language: EditorLanguage
-  placeholder: string
+  /** Mostrado enquanto não há resultado. */
+  empty: { icon: IconName; title: string; tone?: 'error'; text?: string }
   fileName: string
   /** Nome do que é copiado, ex.: "SQL". */
   noun: string
@@ -40,7 +43,7 @@ export function OutputPanel({
   editorLabel,
   text,
   language,
-  placeholder,
+  empty,
   fileName,
   noun,
   actions,
@@ -76,8 +79,8 @@ export function OutputPanel({
       actions={
         <>
           {actions}
-          <Button icon="download" disabled={!canExport} onClick={() => downloadText(text, fileName)}>
-            Baixar {fileName.slice(fileName.lastIndexOf('.'))}
+          <Button compact icon="download" disabled={!canExport} onClick={() => downloadText(text, fileName)}>
+            {`Baixar ${fileName.slice(fileName.lastIndexOf('.'))}`}
           </Button>
           <CopyButton label={`Copiar ${noun}`} status={status} disabled={!canExport} onCopy={() => void copy(text)} />
         </>
@@ -95,16 +98,23 @@ export function OutputPanel({
         </>
       }
     >
-      <CodeEditor
-        ref={editorRef}
-        label={editorLabel}
-        value={text}
-        language={language}
-        placeholder={placeholder}
-        wrap={view.wrap}
-        minimap={view.minimap}
-        marks={marks}
-      />
+      {text ? (
+        <CodeEditor
+          ref={editorRef}
+          label={editorLabel}
+          value={text}
+          language={language}
+          wrap={view.wrap}
+          minimap={view.minimap}
+          marks={marks}
+        />
+      ) : (
+        <div className={styles.empty}>
+          <EmptyState icon={empty.icon} title={empty.title} tone={empty.tone}>
+            {empty.text}
+          </EmptyState>
+        </div>
+      )}
     </Panel>
   )
 }

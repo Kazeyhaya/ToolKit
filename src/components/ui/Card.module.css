@@ -1,0 +1,9 @@
+/* Base de todas as áreas de trabalho. Use com: composes: card from '../ui/Card.module.css'; */
+
+.card {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  box-shadow: var(--shadow-card);
+}

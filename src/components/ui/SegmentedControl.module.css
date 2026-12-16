@@ -1,8 +1,11 @@
-/* Fica sobre o cabeçalho, por isso usa as cores dele. */
+/* O mesmo trilho de layout/ToolTabs, em tamanho menor. */
 
 .group {
   display: inline-flex;
   gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--radius) + 3px);
+  background: var(--well);
 }
 
 .option {
@@ -23,21 +26,22 @@
   align-items: center;
   justify-content: center;
   min-width: 32px;
-  min-height: 32px;
-  border: 1px solid transparent;
+  min-height: 28px;
   border-radius: var(--radius);
+  color: var(--muted);
 }
 
 .option:hover span {
-  background: var(--rail-hover);
+  color: var(--ink);
 }
 
 .option input:checked + span {
-  background: var(--accent);
-  color: var(--accent-ink);
+  background: var(--raised);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
 }
 
 .option input:focus-visible + span {
-  outline: 2px solid var(--rail-ink);
-  outline-offset: 2px;
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
 }

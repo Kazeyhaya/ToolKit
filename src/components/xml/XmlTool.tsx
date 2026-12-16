@@ -33,7 +33,7 @@ interface XmlToolProps {
 
 const NO_ISSUES: Issue[] = []
 
-/** Aba "Validar XML": formata, confere o esquema da NF-e e as regras da SEFAZ. */
+/** Ferramenta "Validar XML": formata, confere o esquema da NF-e e as regras da SEFAZ. */
 export function XmlTool({
   settings,
   summary,
@@ -96,14 +96,19 @@ export function XmlTool({
         <OutputPanel
           ref={outputRef}
           title="XML formatado"
-          description="Ctrl+Enter copia de qualquer lugar da tela."
+          description="Ctrl+Enter também copia."
           editorLabel="XML formatado"
           text={text}
           language="xml"
-          placeholder={
+          empty={
             malformed
-              ? 'Não dá para formatar um XML mal escrito. Veja o motivo em Conferência, abaixo.'
-              : 'O XML organizado aparece aqui assim que você colar o original.'
+              ? {
+                  icon: 'warning',
+                  tone: 'error',
+                  title: 'Não dá para formatar um XML mal escrito',
+                  text: 'Veja o motivo em Conferência, abaixo.',
+                }
+              : { icon: 'fileCheck', title: 'O XML organizado aparece aqui assim que você colar o original' }
           }
           fileName="formatado.xml"
           noun="XML"

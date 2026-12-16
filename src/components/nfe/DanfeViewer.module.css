@@ -15,11 +15,12 @@
   --accent-ink: #06122b;
   --accent-soft: #1b3770;
 
+  composes: card from '../ui/Card.module.css';
   display: flex;
   flex: 1;
   flex-direction: column;
   min-height: 0;
-  background: var(--panel);
+  overflow: hidden;
   color: var(--ink);
   color-scheme: dark;
 }
@@ -61,42 +62,11 @@
 }
 
 .scroll {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-height: 0;
   overflow-y: auto;
-}
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  max-width: 68ch;
-  padding: 24px 20px;
-  color: var(--muted);
-}
-
-.failure {
-  display: flex;
-  gap: 8px;
-  color: var(--ink);
-}
-
-.failure svg {
-  flex: none;
-  margin-top: 2px;
-  color: var(--danger);
-}
-
-.start {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.start > button:first-child {
-  border-color: var(--line-strong);
-  background: var(--field);
-  color: var(--ink);
 }
 
 /* O papel daria a esta tela a aparência de um documento. */

@@ -18,7 +18,7 @@ const TOOLS: { value: NfeToolName; label: string }[] = [
 interface NfeToolProps {
   state: NfeState
   onChange: (changes: Partial<NfeState>) => void
-  /** O mesmo XML da aba "Validar XML". */
+  /** O mesmo XML de "Validar XML". */
   xml: string
   onXmlChange: (xml: string) => void
   onOpenXmlTool: () => void
@@ -29,20 +29,17 @@ interface NfeToolProps {
   onOutputViewChange: (changes: Partial<EditorView>) => void
 }
 
-/** Aba "NF-e Toolkit": ferramentas de chave de acesso e a visualização da nota. */
+/** Ferramenta "NF-e Toolkit": ferramentas de chave de acesso e a visualização da nota. */
 export function NfeTool({ state, onChange, xml, onXmlChange, onOpenXmlTool, ...panels }: NfeToolProps) {
   return (
     <>
-      <nav className={styles.nav}>
-        <ToolTabs
-          variant="sub"
-          label="Ferramentas de NF-e"
-          options={TOOLS}
-          value={state.tool}
-          panelId={PANEL_ID}
-          onChange={(tool) => onChange({ tool })}
-        />
-      </nav>
+      <ToolTabs
+        label="Ferramentas de NF-e"
+        options={TOOLS}
+        value={state.tool}
+        panelId={PANEL_ID}
+        onChange={(tool) => onChange({ tool })}
+      />
       <div
         id={PANEL_ID}
         className={styles.content}

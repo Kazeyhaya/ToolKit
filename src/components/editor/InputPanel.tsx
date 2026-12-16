@@ -60,10 +60,19 @@ export function InputPanel({
       actions={
         <>
           {!value && <Button onClick={() => onChange(guide.example)}>Usar exemplo</Button>}
-          <FileButton accept={accept} onLoad={onChange} />
-          <Button icon="clear" disabled={!value} onClick={() => onChange('')}>
-            Limpar
-          </Button>
+          <FileButton compact accept={accept} onLoad={onChange} />
+          {value && (
+            <Button
+              compact
+              icon="clear"
+              onClick={() => {
+                editorRef.current?.goToLine(1) // o botão some: o cursor fica pronto para colar de novo
+                onChange('')
+              }}
+            >
+              Limpar
+            </Button>
+          )}
         </>
       }
       footer={

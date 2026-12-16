@@ -3,12 +3,17 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* A borda do cartão já fecha o painel. */
+.group:last-child {
+  border-bottom: 0;
+}
+
 .title {
   display: flex;
   align-items: center;
   gap: 4px;
-  min-height: 38px;
-  padding: 0 14px 0 8px;
+  min-height: 42px;
+  padding: 0 16px 0 10px;
   font-weight: 700;
   list-style: none;
   cursor: pointer;
@@ -39,8 +44,8 @@ details[open] > .title svg {
 
 .restore {
   position: absolute;
-  top: 5px;
-  right: 8px;
+  top: 7px;
+  right: 10px;
   min-height: 28px;
   padding: 0 8px;
   border: 0;
@@ -55,7 +60,7 @@ details[open] > .title svg {
 }
 
 .restore:hover {
-  background: var(--line);
+  background: var(--hover);
   color: var(--ink);
 }
 
@@ -63,8 +68,8 @@ details[open] > .title svg {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: start;
-  gap: 10px;
-  padding: 2px 14px 16px;
+  gap: 12px;
+  padding: 2px 16px 18px;
 }
 
 .note {

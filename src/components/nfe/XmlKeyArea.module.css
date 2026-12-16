@@ -1,7 +1,6 @@
 .area {
+  composes: card from '../ui/Card.module.css';
   flex: none;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
 }
 
 .bar {
@@ -9,8 +8,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  min-height: 44px;
-  padding: 5px 8px 5px 14px;
+  min-height: 48px;
+  padding: 6px 10px 6px 16px;
 }
 
 .title {
@@ -98,7 +97,7 @@
 .details {
   overflow-x: auto;
   max-height: 220px;
-  padding: 0 14px 10px;
+  padding: 0 16px 12px;
 }
 
 .details[hidden] {

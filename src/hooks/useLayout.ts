@@ -9,6 +9,8 @@ export interface EditorView {
 }
 
 export interface Layout {
+  /** Menu lateral só com os ícones. */
+  isMenuCollapsed: boolean
   panel: PanelSize
   /** Seções abertas (true) ou fechadas (false) pelo usuário, por "ferramenta:título". */
   groups: Record<string, boolean>
@@ -16,6 +18,7 @@ export interface Layout {
 }
 
 const DEFAULT_LAYOUT: Layout = {
+  isMenuCollapsed: false,
   panel: 'normal',
   groups: {},
   editors: { input: { wrap: false, minimap: false }, output: { wrap: false, minimap: false } },
@@ -28,17 +31,19 @@ function parseLayout(saved: unknown): Layout {
     minimap: source.editors?.[area]?.minimap === true,
   })
   return {
+    isMenuCollapsed: source.isMenuCollapsed === true,
     panel: source.panel === 'wide' || source.panel === 'hidden' ? source.panel : 'normal',
     groups: typeof source.groups === 'object' && source.groups !== null ? source.groups : {},
     editors: { input: readEditor('input'), output: readEditor('output') },
   }
 }
 
-/** Como a tela está arrumada: tamanho do painel, seções abertas e opções dos editores. */
+/** Como a tela está arrumada: menu, tamanho do painel, seções abertas e opções dos editores. */
 export function useLayout() {
   const [layout, setLayout] = useStored('sqlformater:layout:v1', parseLayout)
   return {
     layout,
+    setMenuCollapsed: (isMenuCollapsed: boolean) => setLayout((current) => ({ ...current, isMenuCollapsed })),
     setPanel: (panel: PanelSize) => setLayout((current) => ({ ...current, panel })),
     setGroupOpen: (group: string, open: boolean) =>
       setLayout((current) => ({ ...current, groups: { ...current.groups, [group]: open } })),
@@ -47,6 +52,7 @@ export function useLayout() {
         ...current,
         editors: { ...current.editors, [area]: { ...current.editors[area], ...changes } },
       })),
-    resetLayout: () => setLayout(DEFAULT_LAYOUT),
+    /** O menu fica como está: ele não faz parte dos parâmetros. */
+    resetLayout: () => setLayout(({ isMenuCollapsed }) => ({ ...DEFAULT_LAYOUT, isMenuCollapsed })),
   }
 }

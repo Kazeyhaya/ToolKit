@@ -12,7 +12,7 @@ export interface IssueSource {
   onSelectLine: (line: number) => void
 }
 
-/** Conferência aberta ou recolhida, lembrada em cada aba. */
+/** Conferência aberta ou recolhida, lembrada em cada ferramenta. */
 export interface SummaryState {
   isOpen: boolean
   onToggle: (isOpen: boolean) => void

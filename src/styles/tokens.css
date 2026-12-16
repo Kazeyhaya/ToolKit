@@ -5,7 +5,8 @@
 :root {
   color-scheme: light dark;
 
-  /* Superfícies */
+  /* Superfícies: os cartões (--panel) ficam sobre o fundo da página (--page) */
+  --page: light-dark(#e8eef3, #0f1720);
   --panel: light-dark(#ffffff, #1a212d);
   --side: light-dark(#f5f7fa, #141a24);
   --field: light-dark(#ffffff, #141a24);
@@ -17,7 +18,7 @@
   --ink: light-dark(#18212f, #e7ecf3);
   --muted: light-dark(#566175, #9aa6b8);
 
-  /* Destaque: aba atual, ação principal, foco e seleção */
+  /* Destaque: ferramenta atual, ação principal, foco e seleção */
   --accent: light-dark(#0e6b73, #4db6bc);
   --accent-ink: light-dark(#ffffff, #06141a);
   --accent-soft: light-dark(#dceff0, #173a40);
@@ -25,10 +26,9 @@
   --focus: var(--accent);
   --check: var(--accent);
 
-  /* Cabeçalho */
-  --rail: light-dark(#e8eef3, #0f1720);
-  --rail-ink: var(--ink);
-  --rail-hover: light-dark(#d3dbe5, #263042);
+  /* Escolhas lado a lado: o trilho e a opção marcada */
+  --well: light-dark(#d9e1ea, #1a212d);
+  --raised: light-dark(#ffffff, #33405a);
 
   /* Estados */
   --danger: light-dark(#b3261e, #ff9a92);
@@ -57,8 +57,16 @@
   --sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --radius: 4px;
-  --shadow: 0 8px 28px rgb(15 20 26 / 20%);
+  /* Campos e botões, detalhes dentro do texto e cartões */
+  --radius: 8px;
+  --radius-small: 5px;
+  --radius-card: 12px;
+
+  /* Espaço entre os cartões e em volta deles */
+  --gap: 14px;
+
+  --shadow-card: 0 1px 3px light-dark(rgb(24 33 47 / 10%), rgb(0 0 0 / 35%));
+  --shadow: 0 12px 32px rgb(15 20 26 / 24%);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 

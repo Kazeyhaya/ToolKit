@@ -1,7 +1,12 @@
 .company {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  gap: var(--gap);
+}
+
+.summary {
+  composes: card from '../ui/Card.module.css';
+  overflow: hidden;
 }
 
 .header {
@@ -88,15 +93,10 @@
   color: var(--warning);
 }
 
-/* As linhas entre as seções são o fundo aparecendo no espaço de 1px. */
 .sections {
   display: grid;
-  flex: 1;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: auto 1fr;
-  gap: 1px;
-  border-block: 1px solid var(--line);
-  background: var(--line);
+  gap: var(--gap);
 }
 
 .sections > * {
@@ -109,10 +109,6 @@
 }
 
 @container workspace (max-width: 1080px) {
-  .sections {
-    grid-template-rows: none;
-  }
-
   .sections > *,
   .sections > [data-section='partners'] {
     grid-column: span 3;
@@ -136,8 +132,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 6px 20px;
-  padding: 10px 20px;
-  background: var(--side);
+  padding: 0 4px;
   color: var(--muted);
   font-size: 0.9rem;
 }

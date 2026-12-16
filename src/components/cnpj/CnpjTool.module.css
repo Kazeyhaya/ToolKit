@@ -2,19 +2,17 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 1px;
+  gap: var(--gap);
   min-height: 0;
-  background: var(--line);
 }
 
 .search {
+  composes: card from '../ui/Card.module.css';
   flex: none;
-  padding: 16px 20px 14px;
-  background: var(--side);
+  padding: 16px 20px;
 }
 
 button.submit {
-  min-height: 42px;
   padding: 0 18px;
 }
 
@@ -61,33 +59,30 @@ button.submit {
   font-weight: 600;
 }
 
+/* Rola até a borda da página, para a sombra dos cartões não ser cortada. */
 .result {
+  display: flex;
   flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  background: var(--panel);
-}
-
-.message {
-  display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 14px;
-  max-width: 62ch;
-  padding: 24px 20px;
-  color: var(--muted);
+  gap: var(--gap);
+  min-height: 0;
+  margin: calc(var(--gap) * -0.5) calc(var(--gap) * -1) calc(var(--gap) * -1);
+  padding: calc(var(--gap) * 0.5) var(--gap) var(--gap);
+  overflow-y: auto;
 }
 
-.failure {
-  display: flex;
-  gap: 8px;
-  color: var(--ink);
-}
-
-.failure svg {
+.result > * {
   flex: none;
-  margin-top: 2px;
-  color: var(--danger);
+}
+
+/* Sem resultado, o cartão ocupa o espaço que sobra. */
+.empty {
+  composes: card from '../ui/Card.module.css';
+  display: flex;
+}
+
+.result > .empty {
+  flex: 1 0 auto;
 }
 
 /* O CNPJ completo precisa caber no campo. */

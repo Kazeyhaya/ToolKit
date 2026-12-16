@@ -18,7 +18,7 @@ import { XmlCheckGroup, XmlFormatGroup } from './XmlSettingsGroups'
 
 interface SettingsPanelProps {
   settings: Settings
-  size: PanelSize
+  isWide: boolean
   /** Seções abertas ou fechadas pelo usuário, por "ferramenta:título". */
   groups: Record<string, boolean>
   onChange: UpdateSection
@@ -30,7 +30,7 @@ interface SettingsPanelProps {
 /** Reúne os grupos de parâmetros da ferramenta atual. A ordem na tela é definida aqui. */
 export function SettingsPanel({
   settings,
-  size,
+  isWide,
   groups,
   onChange,
   onReset,
@@ -40,16 +40,6 @@ export function SettingsPanel({
   const { mode } = settings
   // Ficam fora de "Restaurar padrão": presets são dados do usuário e só saem pelo botão de excluir.
   const [presets, setPresets] = useStored('sqlformater:presets:v1', parsePresets)
-
-  if (size === 'hidden') {
-    return (
-      <aside className={styles.hidden} aria-label="Parâmetros">
-        <button type="button" className={styles.show} onClick={() => onResize('normal')}>
-          Mostrar parâmetros
-        </button>
-      </aside>
-    )
-  }
 
   const groupState: GroupState = {
     isOpen: (title) => groups[`${mode}:${title}`],
@@ -84,13 +74,12 @@ export function SettingsPanel({
     options: settings.xml,
     onChange: (changes: Partial<Settings['xml']>) => onChange('xml', changes),
   }
-  const isWide = size === 'wide'
 
   return (
     <aside className={styles.panel} aria-label="Parâmetros">
       <header className={styles.header}>
         <h2 className={styles.title}>Parâmetros</h2>
-        <Button icon="reset" title="Volta os parâmetros de todas as abas ao padrão" onClick={onReset}>
+        <Button compact icon="reset" title="Volta os parâmetros de todas as ferramentas ao padrão" onClick={onReset}>
           Restaurar padrão
         </Button>
         <Button
@@ -106,7 +95,7 @@ export function SettingsPanel({
         </Button>
       </header>
       <GroupStateContext value={groupState}>
-        {/* A chave recria as seções ao trocar de aba, para cada uma abrir do seu jeito. */}
+        {/* A chave recria as seções ao trocar de ferramenta, para cada uma abrir do seu jeito. */}
         <div key={mode} className={styles.groups}>
           {mode === 'in' && (
             <>

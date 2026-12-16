@@ -12,7 +12,7 @@ const SHORTCUTS: [keys: string, action: string][] = [
   ['Clique no número', 'Selecionar a linha; arraste para várias'],
   ['Alt+↑ ou ↓', 'Mover a linha'],
   ['Ctrl+] ou [', 'Aumentar ou diminuir o recuo'],
-  ['Tab', 'Recuar, na aba Formatar SQL'],
+  ['Tab', 'Recuar, em Formatar SQL'],
   ['Ctrl+/', 'Comentar a linha de SQL'],
   ['Esc e depois Tab', 'Sair do editor pelo teclado'],
 ]

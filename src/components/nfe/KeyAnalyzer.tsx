@@ -9,6 +9,7 @@ import { FileButton } from '../editor/FileButton'
 import { BigField } from '../ui/BigField'
 import { Button } from '../ui/Button'
 import { CopyValue } from '../ui/CopyValue'
+import { EmptyState } from '../ui/EmptyState'
 import { Icon } from '../ui/Icon'
 import styles from './KeyAnalyzer.module.css'
 import { XML_FILES } from './xmlFiles'
@@ -19,7 +20,7 @@ interface KeyAnalyzerProps {
   /** null mostra a chave do XML. */
   typed: string | null
   onChange: (typed: string | null) => void
-  /** O mesmo XML da aba "Validar XML". */
+  /** O mesmo XML de "Validar XML". */
   xml: string
   onXmlChange: (xml: string) => void
   /** Posição da chave, quando o XML traz mais de uma. */
@@ -123,10 +124,17 @@ export function KeyAnalyzer({
           <Analysis analysis={analysis} />
         ) : (
           <div className={styles.empty}>
-            <p>UF, data, emitente, modelo, série, número e dígito verificador aparecem aqui, cada um com o significado.</p>
-            <Button variant="outline" onClick={() => change(EXAMPLE)}>
-              Ver um exemplo
-            </Button>
+            <EmptyState
+              icon="key"
+              title="Cole uma chave para ver o que ela diz"
+              actions={
+                <Button variant="outline" onClick={() => change(EXAMPLE)}>
+                  Ver um exemplo
+                </Button>
+              }
+            >
+              UF, data, emitente, modelo, série, número e dígito verificador aparecem aqui, cada um com o significado.
+            </EmptyState>
           </div>
         )}
       </div>
@@ -139,18 +147,18 @@ function Analysis({ analysis: { key, status, reason, parts } }: { analysis: KeyA
   const level = status === 'valid' ? 'success' : 'error'
   return (
     <>
-      <header className={styles.header}>
-        <div className={styles.verdict} role="status">
-          <h2 className={styles.status} data-level={level}>
-            <Icon name={level} size={22} />
-            {KEY_STATUS_LABELS[status]}
-          </h2>
-          <p>{reason || 'O dígito verificador confere e todos os componentes são conhecidos.'}</p>
-        </div>
-        <CopyButton label="Copiar chave" status={copyStatus} disabled={!parts.length} onCopy={() => void copy(key)} />
-      </header>
-      {parts.length > 0 && (
-        <>
+      <div className={styles.summary}>
+        <header className={styles.header}>
+          <div className={styles.verdict} role="status">
+            <h2 className={styles.status} data-level={level}>
+              <Icon name={level} size={22} />
+              {KEY_STATUS_LABELS[status]}
+            </h2>
+            <p>{reason || 'O dígito verificador confere e todos os componentes são conhecidos.'}</p>
+          </div>
+          <CopyButton label="Copiar chave" status={copyStatus} disabled={!parts.length} onCopy={() => void copy(key)} />
+        </header>
+        {parts.length > 0 && (
           <p className={styles.strip} aria-hidden="true">
             {parts.map(({ id, value, label, problem }) => (
               <span key={id} title={label} data-problem={Boolean(problem)}>
@@ -158,27 +166,29 @@ function Analysis({ analysis: { key, status, reason, parts } }: { analysis: KeyA
               </span>
             ))}
           </p>
-          <dl className={styles.parts}>
-            {parts.map(({ id, label, value, meaning, problem }) => (
-              <div key={id} className={styles.part} data-problem={Boolean(problem)}>
-                <dt>{label}</dt>
-                <dd className={styles.value}>
-                  {value} <CopyValue label={label} value={value} />
+        )}
+      </div>
+      {parts.length > 0 && (
+        <dl className={styles.parts}>
+          {parts.map(({ id, label, value, meaning, problem }) => (
+            <div key={id} className={styles.part} data-problem={Boolean(problem)}>
+              <dt>{label}</dt>
+              <dd className={styles.value}>
+                {value} <CopyValue label={label} value={value} />
+              </dd>
+              <dd className={styles.meaning}>
+                <span>{meaning}</span>
+                {id === 'issuer' && <CopyValue label={`${label} com pontuação`} value={meaning} />}
+              </dd>
+              {problem && id !== 'digit' && (
+                <dd className={styles.problem}>
+                  <Icon name="error" size={15} />
+                  <span>{problem.charAt(0).toUpperCase() + problem.slice(1)}</span>
                 </dd>
-                <dd className={styles.meaning}>
-                  <span>{meaning}</span>
-                  {id === 'issuer' && <CopyValue label={`${label} com pontuação`} value={meaning} />}
-                </dd>
-                {problem && id !== 'digit' && (
-                  <dd className={styles.problem}>
-                    <Icon name="error" size={15} />
-                    <span>{problem.charAt(0).toUpperCase() + problem.slice(1)}</span>
-                  </dd>
-                )}
-              </div>
-            ))}
-          </dl>
-        </>
+              )}
+            </div>
+          ))}
+        </dl>
       )}
     </>
   )

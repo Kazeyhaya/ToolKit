@@ -6,7 +6,7 @@ colors:
   accent-ink: "#ffffff"
   accent-soft: "#dceff0"
   brand-end: "#3f51c4"
-  header: "#e8eef3"
+  page: "#e8eef3"
   panel: "#ffffff"
   side: "#f5f7fa"
   line: "#d3dbe5"
@@ -29,17 +29,23 @@ typography:
     fontSize: "13.5px"
     lineHeight: 1.6
 rounded:
-  base: "4px"
+  control: "8px"
+  detail: "5px"
+  card: "12px"
 components:
   button-primary:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.accent-ink}"
-    rounded: "{rounded.base}"
-    padding: "4px 10px"
-  tab-selected:
+    rounded: "{rounded.control}"
+    padding: "4px 12px"
+  card:
+    backgroundColor: "{colors.panel}"
+    rounded: "{rounded.card}"
+  menu-item-selected:
     backgroundColor: "{colors.accent}"
     textColor: "{colors.accent-ink}"
-    padding: "0 16px"
+    rounded: "{rounded.control}"
+    padding: "0 10px"
 ---
 
 # Design System: ToolKit
@@ -50,13 +56,13 @@ Os valores acima são do tema claro. A fonte de verdade, com os dois temas, é `
 
 **Creative North Star: "Bancada de trabalho"**
 
-Uma tela densa e calma, em que os dados e o SQL chamam mais atenção que a interface. O verde-azulado com azul é a identidade da ferramenta, escolhida por quem a usa: não trocar a paleta sem pedido explícito.
+Uma tela calma, em que os dados e o SQL chamam mais atenção que a interface: menu à esquerda, nome da ferramenta no alto e cartões claros sobre um fundo levemente azulado. O verde-azulado com azul é a identidade da ferramenta, escolhida por quem a usa: não trocar a paleta sem pedido explícito.
 
 ## Colors
 
-- **Verde-azulado** (`--accent`): aba atual, foco, caixas marcadas e seleção de texto.
+- **Verde-azulado** (`--accent`): ferramenta atual no menu, foco, caixas marcadas e seleção de texto.
 - **Degradê da marca** (`--brand`, de verde-azulado a azul): só no nome da ferramenta, no ícone e na ação principal.
-- **Cinza-azulado** (`--rail`, `--side`, `--line`): cabeçalho, painel de parâmetros, numeração e faixas de status.
+- **Cinza-azulado** (`--page`, `--side`, `--line`): fundo da página, numeração, faixas de status e bordas. O trilho das escolhas lado a lado usa `--well`, com a opção marcada em `--raised`.
 - **Estados** (`--danger`, `--warning`, `--info`, `--success`): sempre com ícone ou texto junto, nunca só a cor.
 
 **The One Action Rule.** Cada painel tem no máximo um botão com o degradê. Opções ligadas usam `--accent-soft`.
@@ -69,19 +75,23 @@ SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais 
 
 ## Typography
 
-Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e não de tamanhos grandes. A exceção é a razão social em "Consultar CNPJ" (1.45rem), que é o resultado da tela.
+Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e de três tamanhos: nome da ferramenta (1.55rem), título do cartão (1.15rem) e texto. A exceção é a razão social em "Consultar CNPJ" (1.45rem), que é o resultado da tela.
 
 ## Layout
 
-A tela é dividida por linhas de 1px, sem cartões flutuantes. Os parâmetros ficam à direita (360px, 680px expandido ou 36px recolhido). Com menos de 760px de área útil, os editores se empilham; abaixo de 1024px de janela, o painel desce para o fim da página. "Consultar CNPJ" e "NF-e Toolkit" não têm parâmetros e usam a largura toda: campo no alto e dados em seções separadas pelas mesmas linhas de 1px. As divisões de uma aba usam a versão discreta das abas, sublinhada.
+**Menu lateral.** As ferramentas ficam à esquerda, com ícone, agrupadas por assunto (SQL, Notas fiscais, Empresas). São 228px, ou 68px recolhido; até 1240px de janela ele fica sempre recolhido, e até 760px vira uma gaveta aberta pelo botão do cabeçalho. Uma ferramenta nova entra em `components/layout/tools.ts`.
+
+**Cartões.** Cada área é um cartão (`components/ui/Card.module.css`), com `--gap` (14px) entre eles. Cartão não fica dentro de cartão: lá dentro, quem separa é a linha de 1px. Os parâmetros ficam à direita (330px ou 680px expandido) e, escondidos, voltam pelo botão "Mostrar parâmetros" do cabeçalho. Com pouca área útil os editores se empilham; abaixo de 1024px de janela, os parâmetros descem para o fim da página. "Consultar CNPJ" e "NF-e Toolkit" não têm parâmetros e usam a largura toda.
+
+**Telas vazias.** Onde o resultado vai aparecer há um `EmptyState`: ícone, uma frase do que falta e, quando ajuda, um botão para começar.
 
 ## Elevation & Depth
 
-Plano. A única sombra (`--shadow`) é a da lista de atalhos, que flutua sobre a página.
+Os cartões têm borda e uma sombra curta (`--shadow-card`), só para se soltarem do fundo. A sombra grande (`--shadow`) é de quem flutua sobre a página: a lista de atalhos e o menu no celular.
 
 ## Shapes
 
-Cantos de 4px em tudo. Áreas de trabalho têm cantos retos.
+Cartões com cantos de 12px, campos e botões com 8px, detalhes dentro do texto (contadores, número da linha) com 5px.
 
 ## Do's and Don'ts
 
@@ -90,6 +100,7 @@ Cantos de 4px em tudo. Áreas de trabalho têm cantos retos.
 - **Do** mostrar o motivo ao lado de todo botão bloqueado.
 - **Do** manter a largura do botão de copiar quando o texto muda para "Copiado".
 - **Do** pôr o botão de copiar ao lado de cada dado que alguém vai levar para outro sistema, e escrever "Não informado" quando ele falta.
+- **Do** usar `compact` nos botões secundários do cartão: sem espaço, eles mostram só o ícone, com o nome na dica.
 - **Do** usar os ícones de `components/ui/Icon.tsx`, de traço único.
 
 ### Don't:

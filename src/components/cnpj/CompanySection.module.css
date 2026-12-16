@@ -1,7 +1,6 @@
 .section {
-  min-width: 0;
+  composes: card from '../ui/Card.module.css';
   padding: 14px 20px 18px;
-  background: var(--panel);
   container-type: inline-size;
 }
 
@@ -25,7 +24,7 @@
 
 .count {
   padding: 0 7px;
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--accent-soft);
   font-size: 0.93rem;
 }

@@ -3,7 +3,7 @@ import { buildDanfe, readInvoices } from '../../core/nfe/danfe'
 import { FileButton } from '../editor/FileButton'
 import { EXAMPLE_XML } from '../../core/xml/example'
 import { Button } from '../ui/Button'
-import { Icon } from '../ui/Icon'
+import { EmptyState } from '../ui/EmptyState'
 import { DanfeDocument } from './DanfeDocument'
 import styles from './DanfeViewer.module.css'
 import { XML_FILES } from './xmlFiles'
@@ -26,6 +26,8 @@ export function DanfeViewer({ xml, invoice, onXmlChange, onInvoiceChange, onOpen
     const { root, invoices } = reading
     return buildDanfe(root, invoices[Math.min(invoice, invoices.length - 1)])
   }, [reading, invoice])
+
+  const hasFailed = reading.status === 'failed'
 
   return (
     <div className={styles.viewer}>
@@ -59,30 +61,28 @@ export function DanfeViewer({ xml, invoice, onXmlChange, onInvoiceChange, onOpen
           // A chave volta as listas ao tamanho inicial quando a nota muda.
           <DanfeDocument key={`${danfe.label}:${invoice}`} danfe={danfe} />
         ) : (
-          <div className={styles.empty}>
-            {reading.status === 'failed' ? (
-              <p className={styles.failure} role="status">
-                <Icon name="error" size={18} />
-                <span>{reading.message}</span>
-              </p>
-            ) : (
-              <p>
-                A nota aparece aqui assim que houver um XML. O que você colar em “Validar XML” também é usado nesta tela, e
-                nada sai do seu computador.
-              </p>
-            )}
-            <div className={styles.start}>
-              <FileButton accept={XML_FILES} onLoad={onXmlChange} />
-              <Button variant="outline" onClick={onOpenXmlTool}>
-                {reading.status === 'failed' ? 'Corrigir em Validar XML' : 'Colar em Validar XML'}
-              </Button>
-              {reading.status === 'empty' && (
-                <Button variant="outline" onClick={() => onXmlChange(EXAMPLE_XML)}>
-                  Usar exemplo
+          <EmptyState
+            icon={hasFailed ? 'error' : 'receipt'}
+            tone={hasFailed ? 'error' : 'normal'}
+            title={hasFailed ? 'Não dá para mostrar a nota' : 'A nota aparece aqui assim que houver um XML'}
+            actions={
+              <>
+                <FileButton variant="outline" accept={XML_FILES} onLoad={onXmlChange} />
+                <Button variant="outline" onClick={onOpenXmlTool}>
+                  {hasFailed ? 'Corrigir em Validar XML' : 'Colar em Validar XML'}
                 </Button>
-              )}
-            </div>
-          </div>
+                {reading.status === 'empty' && (
+                  <Button variant="outline" onClick={() => onXmlChange(EXAMPLE_XML)}>
+                    Usar exemplo
+                  </Button>
+                )}
+              </>
+            }
+          >
+            {reading.status === 'failed'
+              ? reading.message
+              : 'O que você colar em “Validar XML” também é usado nesta tela, e nada sai do seu computador.'}
+          </EmptyState>
         )}
       </div>
     </div>

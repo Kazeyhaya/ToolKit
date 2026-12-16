@@ -6,7 +6,7 @@
 
 body {
   margin: 0;
-  background: var(--panel);
+  background: var(--page);
   color: var(--ink);
   font: 14px/1.5 var(--sans);
   font-variant-numeric: tabular-nums;

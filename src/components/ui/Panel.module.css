@@ -1,10 +1,9 @@
 .panel {
+  composes: card from './Card.module.css';
   display: flex;
   flex-direction: column;
-  min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: var(--panel);
   container-type: inline-size;
 }
 
@@ -13,21 +12,21 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 12px;
-  padding: 9px 8px 8px 14px;
+  padding: 10px 10px 10px 16px;
 }
 
 .title {
   display: flex;
   align-items: baseline;
   gap: 8px;
-  font-size: 1.07rem;
+  font-size: 1.15rem;
   font-weight: 700;
   line-height: 32px;
 }
 
 .count {
-  padding: 0 7px;
-  border-radius: var(--radius);
+  padding: 0 8px;
+  border-radius: var(--radius-small);
   background: var(--accent-soft);
   font-size: 0.93rem;
   font-weight: 700;
@@ -55,8 +54,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 12px;
-  min-height: 36px;
-  padding: 2px 6px 2px 14px;
+  min-height: 40px;
+  padding: 3px 8px 3px 16px;
   border-top: 1px solid var(--line);
   background: var(--side);
   font-size: 0.9rem;

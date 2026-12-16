@@ -8,7 +8,7 @@ interface CompareSettingsGroupProps {
   onChange: (changes: Partial<CompareSettings>) => void
 }
 
-/** Leitura das listas e formato dos resultados da aba "Comparar listas". */
+/** Leitura das listas e formato dos resultados de "Comparar listas". */
 export function CompareSettingsGroup({ options, onChange }: CompareSettingsGroupProps) {
   return (
     <SettingsGroup

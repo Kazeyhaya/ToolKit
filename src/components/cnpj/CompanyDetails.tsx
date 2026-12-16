@@ -18,32 +18,34 @@ export function CompanyDetails({ company }: { company: Company }) {
 
   return (
     <article className={styles.company} aria-label={company.name}>
-      <header className={styles.header}>
-        <div className={styles.identity}>
-          <h2 className={styles.name}>
-            <span>{company.name}</span>
-            <CopyValue label="Razão social" value={company.name} />
-          </h2>
-          <div className={styles.facts}>
-            <span className={styles.status} data-level={company.statusLevel} role="status">
-              <Icon name={company.statusLevel} size={18} />
-              {company.status}
-            </span>
-            <span>
-              {company.formattedTaxId} <CopyValue label="CNPJ" value={company.formattedTaxId} />
-            </span>
-            {company.type && <span>{company.type}</span>}
+      <div className={styles.summary}>
+        <header className={styles.header}>
+          <div className={styles.identity}>
+            <h2 className={styles.name}>
+              <span>{company.name}</span>
+              <CopyValue label="Razão social" value={company.name} />
+            </h2>
+            <div className={styles.facts}>
+              <span className={styles.status} data-level={company.statusLevel} role="status">
+                <Icon name={company.statusLevel} size={18} />
+                {company.status}
+              </span>
+              <span>
+                {company.formattedTaxId} <CopyValue label="CNPJ" value={company.formattedTaxId} />
+              </span>
+              {company.type && <span>{company.type}</span>}
+            </div>
           </div>
-        </div>
-        <CopyButton label="Copiar tudo" variant="outline" status={status} disabled={false} onCopy={() => void copy(text)} />
-      </header>
+          <CopyButton label="Copiar tudo" variant="outline" status={status} disabled={false} onCopy={() => void copy(text)} />
+        </header>
 
-      {company.alerts.map(({ level, message }) => (
-        <p key={message} className={styles.alert} data-level={level}>
-          <Icon name={level} size={18} />
-          {message}
-        </p>
-      ))}
+        {company.alerts.map(({ level, message }) => (
+          <p key={message} className={styles.alert} data-level={level}>
+            <Icon name={level} size={18} />
+            {message}
+          </p>
+        ))}
+      </div>
 
       <div className={styles.sections}>
         {company.sections.map((section) => (

@@ -1,12 +1,11 @@
 .summary {
+  composes: card from '../ui/Card.module.css';
   display: flex;
   flex: none;
   gap: 20px;
   max-height: 168px;
   overflow: auto;
-  padding: 10px 14px 12px;
-  border-top: 1px solid var(--line);
-  background: var(--panel);
+  padding: 11px 16px 13px;
 }
 
 /* Quando a conferência é o próprio resultado, ela ganha mais espaço. */
@@ -125,7 +124,7 @@
   min-width: 26px;
   padding: 0 6px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--radius-small);
   background: var(--panel);
   color: var(--ink);
   font-size: 0.9rem;

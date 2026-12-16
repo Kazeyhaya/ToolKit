@@ -18,7 +18,7 @@ Transformar códigos e valores colados em SQL pronto para executar, sem erro de 
 
 ## Positioning
 
-Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tudo roda no navegador; nada do que é colado sai do computador. A única exceção é o CNPJ digitado na aba "Consultar CNPJ", enviado à CNPJá, e a tela diz isso.
+Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tudo roda no navegador; nada do que é colado sai do computador. A única exceção é o CNPJ digitado em "Consultar CNPJ", enviado à CNPJá, e a tela diz isso.
 
 ## Capabilities and Constraints
 

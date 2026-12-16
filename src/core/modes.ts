@@ -1,16 +1,5 @@
 import type { Settings, ValueType } from './settings'
-import type { Mode } from './types'
 import { EXAMPLE_XML } from './xml/example'
-
-export const MODE_OPTIONS: { value: Mode; label: string }[] = [
-  { value: 'in', label: 'Lista para IN' },
-  { value: 'update', label: 'UPDATE por código' },
-  { value: 'format', label: 'Formatar SQL' },
-  { value: 'compare', label: 'Comparar listas' },
-  { value: 'xml', label: 'Validar XML' },
-  { value: 'nfe', label: 'NF-e Toolkit' },
-  { value: 'cnpj', label: 'Consultar CNPJ' },
-]
 
 export interface InputGuide {
   title: string
@@ -21,7 +10,7 @@ export interface InputGuide {
   placeholder?: string
 }
 
-/** Textos das duas listas da aba "Comparar listas". */
+/** Textos das duas listas de "Comparar listas". */
 export const COMPARE_GUIDES: Record<'a' | 'b', InputGuide> = {
   a: {
     title: 'Lista A',

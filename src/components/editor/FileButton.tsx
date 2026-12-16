@@ -5,6 +5,8 @@ import { Button } from '../ui/Button'
 interface FileButtonProps {
   label?: string
   variant?: 'quiet' | 'outline'
+  /** Mostra só o ícone quando falta espaço. */
+  compact?: boolean
   /** Tipos mostrados na janela de abrir. */
   accept?: string
   onLoad: (text: string) => void
@@ -14,6 +16,7 @@ interface FileButtonProps {
 export function FileButton({
   label = 'Abrir arquivo',
   variant,
+  compact,
   accept = '.sql,.txt,.csv,.tsv,text/plain,text/csv',
   onLoad,
 }: FileButtonProps) {
@@ -27,7 +30,7 @@ export function FileButton({
 
   return (
     <>
-      <Button icon="upload" variant={variant} onClick={() => inputRef.current?.click()}>
+      <Button icon="upload" variant={variant} compact={compact} onClick={() => inputRef.current?.click()}>
         {label}
       </Button>
       <input

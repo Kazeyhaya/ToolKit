@@ -60,7 +60,7 @@ export function KeyFormatter({
           editorLabel="Chaves normalizadas"
           text={result.text}
           language="data"
-          placeholder="As chaves prontas para usar aparecem aqui."
+          empty={{ icon: 'key', title: 'As chaves prontas para usar aparecem aqui' }}
           fileName="chaves.txt"
           noun={isSingle ? 'chave' : 'todas'}
           actions={
