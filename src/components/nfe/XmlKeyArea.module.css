@@ -95,6 +95,7 @@
 }
 
 .details {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
   overflow-x: auto;
   max-height: 220px;
   padding: 0 16px 12px;

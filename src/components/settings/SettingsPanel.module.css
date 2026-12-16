@@ -24,6 +24,7 @@
 }
 
 .groups {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
   flex: 1;
   min-height: 0;
   overflow-y: auto;

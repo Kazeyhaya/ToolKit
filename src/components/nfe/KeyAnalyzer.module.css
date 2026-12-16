@@ -47,6 +47,7 @@
 
 /* Rola até a borda da página, para a sombra dos cartões não ser cortada. */
 .result {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
   display: flex;
   flex: 1;
   flex-direction: column;

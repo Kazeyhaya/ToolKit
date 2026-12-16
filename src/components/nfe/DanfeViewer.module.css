@@ -62,6 +62,7 @@
 }
 
 .scroll {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
   display: flex;
   flex: 1;
   flex-direction: column;

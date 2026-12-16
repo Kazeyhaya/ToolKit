@@ -40,7 +40,7 @@ dd {
   color: var(--accent-ink);
 }
 
-/* Lido por leitores de tela, invisível na página. */
+/* Lido por leitores de tela, invisível na página. A área que rola em volta precisa de position: relative. */
 .sr-only {
   position: absolute;
   width: 1px;

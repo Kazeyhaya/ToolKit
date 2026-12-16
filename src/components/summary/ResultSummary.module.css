@@ -1,5 +1,6 @@
 .summary {
   composes: card from '../ui/Card.module.css';
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
   display: flex;
   flex: none;
   gap: 20px;
