@@ -30,15 +30,15 @@ export const editorTheme = EditorView.theme({
   '.cm-gutterElement.cm-warningLine': { color: 'var(--warning)' },
 
   '.cm-selectionLayer .cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground':
-    { background: 'color-mix(in srgb, var(--tag) 42%, transparent)' },
+    { background: 'color-mix(in srgb, var(--accent) 28%, transparent)' },
   '.cm-content ::selection': { color: 'inherit' },
-  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--tag) 24%, transparent)' },
+  '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--accent) 16%, transparent)' },
   '.cm-searchMatch': {
-    backgroundColor: 'color-mix(in srgb, var(--tag) 35%, transparent)',
-    outline: '1px solid var(--tag-edge)',
+    backgroundColor: 'color-mix(in srgb, var(--accent) 22%, transparent)',
+    outline: '1px solid var(--accent)',
   },
-  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--tag)' },
-  '.cm-searchMatch.cm-searchMatch-selected span': { color: 'var(--tag-ink)' },
+  '.cm-searchMatch.cm-searchMatch-selected': { backgroundColor: 'var(--accent)' },
+  '.cm-searchMatch.cm-searchMatch-selected span': { color: 'var(--accent-ink)' },
 
   '.cm-panels': { backgroundColor: 'var(--side)', color: 'var(--ink)', fontFamily: 'var(--sans)' },
   '.cm-panels.cm-panels-top': { borderBottom: '1px solid var(--line)' },

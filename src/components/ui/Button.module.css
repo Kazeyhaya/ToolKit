@@ -31,19 +31,19 @@
   padding: 0;
 }
 
-/* A etiqueta amarela: uma só por painel. */
+/* Ação principal: uma só por painel. */
 .primary {
-  border-color: var(--tag-edge);
-  background: var(--tag);
-  color: var(--tag-ink);
+  background: var(--brand);
+  background-origin: border-box;
+  color: var(--accent-ink);
 }
 
 .primary:hover:enabled {
-  background: color-mix(in srgb, var(--tag) 86%, var(--tag-ink));
+  filter: brightness(1.1);
 }
 
 .primary:active:enabled {
-  background: color-mix(in srgb, var(--tag) 76%, var(--tag-ink));
+  filter: brightness(0.92);
 }
 
 .quiet {
@@ -69,7 +69,7 @@
 }
 
 .button[aria-pressed='true'] {
-  border-color: var(--tag-edge);
-  background: var(--tag-soft);
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--ink);
 }

@@ -36,8 +36,8 @@ dd {
 }
 
 ::selection {
-  background: var(--tag);
-  color: var(--tag-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* Lido por leitores de tela, invisível na página. */

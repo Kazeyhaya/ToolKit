@@ -1,4 +1,4 @@
-/* Fica sobre o trilho do cabeçalho, por isso usa as cores dele. */
+/* Fica sobre o cabeçalho, por isso usa as cores dele. */
 
 .group {
   display: inline-flex;
@@ -33,7 +33,8 @@
 }
 
 .option input:checked + span {
-  border-color: var(--rail-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 .option input:focus-visible + span {

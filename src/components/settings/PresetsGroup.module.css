@@ -59,8 +59,8 @@
 }
 
 .load[aria-pressed='true'] {
-  border-color: var(--tag-edge);
-  background: var(--tag-soft);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .name {

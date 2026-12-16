@@ -1,45 +1,41 @@
 /*
  * Cores, fontes e medidas do sistema. Mude a aparência geral por aqui.
  * light-dark(claro, escuro) segue o tema do sistema ou o escolhido no cabeçalho.
- *
- * A referência é a etiqueta de gôndola: trilho de aço, etiqueta amarela, tinta preta.
- * O amarelo marca só o trilho, a ação principal e o que está selecionado.
  */
 :root {
   color-scheme: light dark;
 
   /* Superfícies */
-  --panel: light-dark(#ffffff, #181b1f);
-  --side: light-dark(#f1f3f5, #1f2328);
-  --field: light-dark(#ffffff, #15181b);
-  --hover: light-dark(#e4e8ec, #2b3037);
-  --line: light-dark(#d3d9df, #333a42);
-  --line-strong: light-dark(#808b97, #6c7782);
+  --panel: light-dark(#ffffff, #1a212d);
+  --side: light-dark(#f5f7fa, #141a24);
+  --field: light-dark(#ffffff, #141a24);
+  --hover: light-dark(#e6ecf2, #263042);
+  --line: light-dark(#d3dbe5, #2e3849);
+  --line-strong: light-dark(#8794a8, #65738a);
 
   /* Texto */
-  --ink: light-dark(#1b1e22, #e8ebee);
-  --muted: light-dark(#545e69, #a3adb8);
+  --ink: light-dark(#18212f, #e7ecf3);
+  --muted: light-dark(#566175, #9aa6b8);
 
-  /* Etiqueta */
-  --tag: #ffd21f;
-  --tag-ink: #1b1e22;
-  --tag-edge: light-dark(#c79a00, #ffd21f);
-  --tag-soft: light-dark(#fff3c2, #3a3314);
-  --focus: light-dark(#8a6700, #ffd21f);
-  --check: light-dark(#1b1e22, #ffd21f);
+  /* Destaque: aba atual, ação principal, foco e seleção */
+  --accent: light-dark(#0e6b73, #4db6bc);
+  --accent-ink: light-dark(#ffffff, #06141a);
+  --accent-soft: light-dark(#dceff0, #173a40);
+  --brand: linear-gradient(135deg, light-dark(#0e6b73, #34a9b2), light-dark(#3f51c4, #7483ff));
+  --focus: var(--accent);
+  --check: var(--accent);
 
-  /* Trilho do cabeçalho: amarelo no claro; no escuro, só a aba atual é amarela. */
-  --rail: light-dark(#ffd21f, #101214);
-  --rail-ink: light-dark(#1b1e22, #e8ebee);
-  --rail-hover: light-dark(#f0be00, #2b3037);
-  --rail-tab: light-dark(#ffffff, #ffd21f);
+  /* Cabeçalho */
+  --rail: light-dark(#e8eef3, #0f1720);
+  --rail-ink: var(--ink);
+  --rail-hover: light-dark(#d3dbe5, #263042);
 
   /* Estados */
-  --danger: light-dark(#b3231a, #ff9d94);
+  --danger: light-dark(#b3261e, #ff9a92);
   --danger-soft: light-dark(#fde4e1, #4a211f);
-  --warning: light-dark(#8a5200, #f3bd66);
+  --warning: light-dark(#8a5300, #f2bd6b);
   --warning-soft: light-dark(#fff0d6, #3d2e15);
-  --info: light-dark(#2d5b88, #8fc0ee);
+  --info: var(--accent);
 
   /* Sintaxe */
   --sql-select: light-dark(#0b50d0, #7db4ff);

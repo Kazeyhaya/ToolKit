@@ -1,4 +1,4 @@
-/* As abas são etiquetas encaixadas no trilho; a atual se liga à área de trabalho. */
+/* As abas encostam na área de trabalho; a atual usa a cor de destaque. */
 
 .tabs {
   display: flex;
@@ -32,11 +32,11 @@
 }
 
 .tab[aria-selected='true'] {
-  background: var(--rail-tab);
-  color: var(--tag-ink);
+  background: var(--accent);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
 .tab[aria-selected='true']:focus-visible {
-  outline-color: var(--tag-ink);
+  outline-color: var(--accent-ink);
 }

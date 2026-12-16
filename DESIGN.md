@@ -2,17 +2,18 @@
 name: Formatador de SQL
 description: Bancada de trabalho para transformar planilhas em SQL
 colors:
-  tag: "#ffd21f"
-  tag-ink: "#1b1e22"
-  tag-soft: "#fff3c2"
+  accent: "#0e6b73"
+  accent-ink: "#ffffff"
+  accent-soft: "#dceff0"
+  brand-end: "#3f51c4"
+  header: "#e8eef3"
   panel: "#ffffff"
-  side: "#f1f3f5"
-  line: "#d3d9df"
-  ink: "#1b1e22"
-  muted: "#545e69"
-  danger: "#b3231a"
-  warning: "#8a5200"
-  info: "#2d5b88"
+  side: "#f5f7fa"
+  line: "#d3dbe5"
+  ink: "#18212f"
+  muted: "#566175"
+  danger: "#b3261e"
+  warning: "#8a5300"
 typography:
   title:
     fontFamily: "Segoe UI Variable Text, Segoe UI, system-ui, sans-serif"
@@ -31,13 +32,13 @@ rounded:
   base: "4px"
 components:
   button-primary:
-    backgroundColor: "{colors.tag}"
-    textColor: "{colors.tag-ink}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-ink}"
     rounded: "{rounded.base}"
     padding: "4px 10px"
   tab-selected:
-    backgroundColor: "{colors.panel}"
-    textColor: "{colors.tag-ink}"
+    backgroundColor: "{colors.accent}"
+    textColor: "{colors.accent-ink}"
     padding: "0 16px"
 ---
 
@@ -47,17 +48,18 @@ Os valores acima são do tema claro. A fonte de verdade, com os dois temas, é `
 
 ## Overview
 
-**Creative North Star: "Etiqueta de gôndola"**
+**Creative North Star: "Bancada de trabalho"**
 
-Trilho de aço, etiqueta amarela, tinta preta. É o objeto que liga o código do produto ao que está na prateleira, e é o que a ferramenta faz com o banco. Da gôndola vêm só a cor, a densidade e as abas encaixadas no trilho; os controles são os comuns de qualquer sistema.
+Uma tela densa e calma, em que os dados e o SQL chamam mais atenção que a interface. O verde-azulado com azul é a identidade da ferramenta, escolhida por quem a usa: não trocar a paleta sem pedido explícito.
 
 ## Colors
 
-- **Amarelo etiqueta** (`--tag`): trilho do cabeçalho no tema claro, ação principal e seleção de texto. No tema escuro, o trilho é escuro e só a aba atual é amarela.
-- **Aço** (`--side`, `--line`): painel de parâmetros, numeração e faixas de status.
+- **Verde-azulado** (`--accent`): aba atual, foco, caixas marcadas e seleção de texto.
+- **Degradê da marca** (`--brand`, de verde-azulado a azul): só no nome da ferramenta, no ícone e na ação principal.
+- **Cinza-azulado** (`--rail`, `--side`, `--line`): cabeçalho, painel de parâmetros, numeração e faixas de status.
 - **Estados** (`--danger`, `--warning`, `--info`): sempre com ícone ou texto junto, nunca só a cor.
 
-**The One Tag Rule.** Cada painel tem no máximo um botão amarelo. Opções ligadas usam `--tag-soft`, e não o amarelo cheio.
+**The One Action Rule.** Cada painel tem no máximo um botão com o degradê. Opções ligadas usam `--accent-soft`.
 
 ### Sintaxe
 
@@ -89,6 +91,5 @@ Cantos de 4px em tudo. Áreas de trabalho têm cantos retos.
 
 ### Don't:
 
-- **Don't** usar degradê, vidro ou texto colorido como decoração.
-- **Don't** usar amarelo em texto sobre fundo claro: o contraste não chega a 4,5:1.
+- **Don't** usar o degradê fora do nome, do ícone e da ação principal.
 - **Don't** usar a fonte monoespaçada fora de código e dados.

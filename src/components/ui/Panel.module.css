@@ -28,7 +28,7 @@
 .count {
   padding: 0 7px;
   border-radius: var(--radius);
-  background: var(--tag-soft);
+  background: var(--accent-soft);
   font-size: 0.93rem;
   font-weight: 700;
   line-height: 1.6;
