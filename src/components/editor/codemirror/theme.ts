@@ -31,7 +31,8 @@ export const editorTheme = EditorView.theme({
 
   '.cm-selectionLayer .cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground':
     { background: 'color-mix(in srgb, var(--accent) 28%, transparent)' },
-  '.cm-content ::selection': { color: 'inherit' },
+  // Com "inherit", o Chrome usa a cor de seleção do sistema: texto branco sobre fundo claro.
+  '.cm-content ::selection': { color: 'currentcolor' },
   '.cm-selectionMatch': { backgroundColor: 'color-mix(in srgb, var(--accent) 16%, transparent)' },
   '.cm-searchMatch': {
     backgroundColor: 'color-mix(in srgb, var(--accent) 22%, transparent)',
@@ -98,6 +99,17 @@ export const editorTheme = EditorView.theme({
     cursor: 'pointer',
   },
   '.cm-panel.cm-search [name=close]:hover, .cm-panel.cm-dialog .cm-dialog-close:hover': { backgroundColor: 'var(--hover)' },
+
+  // Setas que recolhem os grupos do XML.
+  '.cm-foldGutter .cm-gutterElement': { width: '18px', textAlign: 'center', cursor: 'pointer' },
+  '.cm-foldGutter .cm-gutterElement:hover': { color: 'var(--ink)' },
+  '.cm-foldPlaceholder': {
+    padding: '0 6px',
+    border: '1px solid var(--line-strong)',
+    borderRadius: 'var(--radius)',
+    backgroundColor: 'var(--side)',
+    color: 'var(--muted)',
+  },
 
   '.cm-minimap-gutter': { borderLeft: '1px solid var(--line)', backgroundColor: 'var(--field)' },
 })

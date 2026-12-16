@@ -1,11 +1,13 @@
 import type { Settings, ValueType } from './settings'
 import type { Mode } from './types'
+import { EXAMPLE_XML } from './xml/example'
 
 export const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: 'in', label: 'Lista para IN' },
   { value: 'update', label: 'UPDATE por código' },
   { value: 'format', label: 'Formatar SQL' },
   { value: 'compare', label: 'Comparar listas' },
+  { value: 'xml', label: 'Validar XML' },
 ]
 
 export interface InputGuide {
@@ -47,6 +49,14 @@ export function getInputGuide({ mode, update }: Settings): InputGuide {
       title: 'SQL original',
       description: 'Cole um SQL bagunçado. Só mudam espaços, quebras de linha e maiúsculas.',
       example: UGLY_SQL,
+    }
+  }
+  if (mode === 'xml') {
+    return {
+      title: 'XML original',
+      description: 'Cole ou abra o XML de uma NF-e, de uma NFC-e ou de um lote. Ele não sai do seu computador.',
+      example: EXAMPLE_XML,
+      placeholder: '<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00">...',
     }
   }
   if (update.source === 'ncm') {

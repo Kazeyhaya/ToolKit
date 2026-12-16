@@ -25,6 +25,7 @@ Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tud
 - Códigos têm 5 dígitos, são texto entre aspas simples e recebem zeros à esquerda.
 - O banco padrão é o SQL Server; há suporte a PostgreSQL, MySQL, Oracle e SQL padrão.
 - Precisa funcionar mesmo com o localStorage bloqueado.
+- Notas fiscais são conferidas no esquema 4.00 e nas regras que só dependem do XML; nada é consultado na SEFAZ.
 - Interface em português do Brasil.
 
 ## Product Principles

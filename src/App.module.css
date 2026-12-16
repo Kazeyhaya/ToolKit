@@ -43,15 +43,17 @@
   background: var(--line);
 }
 
-/* SQL de entrada e de saída têm o mesmo peso. */
-.editors[data-mode='format'] {
+/* O texto de entrada e o formatado têm o mesmo peso. */
+.editors[data-mode='format'],
+.editors[data-mode='xml'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 /* Sem largura para dois editores lado a lado, um fica sobre o outro. */
 @container workspace (max-width: 760px) {
   .editors,
-  .editors[data-mode='format'] {
+  .editors[data-mode='format'],
+  .editors[data-mode='xml'] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
   }

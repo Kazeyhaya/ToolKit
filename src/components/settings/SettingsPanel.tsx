@@ -14,6 +14,7 @@ import { NamingSettingsGroup } from './NamingSettingsGroup'
 import { PresetsGroup } from './PresetsGroup'
 import styles from './SettingsPanel.module.css'
 import { UpdateReadingGroup, UpdateScriptGroup, UpdateTargetGroup } from './UpdateSettingsGroups'
+import { XmlCheckGroup, XmlFormatGroup } from './XmlSettingsGroups'
 
 interface SettingsPanelProps {
   settings: Settings
@@ -78,6 +79,10 @@ export function SettingsPanel({
   const updateProps = {
     options: settings.update,
     onChange: (changes: Partial<Settings['update']>) => onChange('update', changes),
+  }
+  const xmlProps = {
+    options: settings.xml,
+    onChange: (changes: Partial<Settings['xml']>) => onChange('xml', changes),
   }
   const isWide = size === 'wide'
 
@@ -145,6 +150,12 @@ export function SettingsPanel({
                 onChange={(changes) => onChange('compare', changes)}
               />
               {codes}
+            </>
+          )}
+          {mode === 'xml' && (
+            <>
+              <XmlFormatGroup {...xmlProps} />
+              <XmlCheckGroup {...xmlProps} />
             </>
           )}
         </div>

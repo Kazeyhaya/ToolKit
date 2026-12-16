@@ -11,13 +11,20 @@ export interface IssueSource {
 
 interface ResultSummaryProps {
   sources: IssueSource[]
+  size?: 'normal' | 'large'
 }
 
 /** Pontos de atenção do resultado, com atalhos para as linhas que os causaram. */
-export function ResultSummary({ sources }: ResultSummaryProps) {
+export function ResultSummary({ sources, size = 'normal' }: ResultSummaryProps) {
   const total = sources.reduce((sum, { issues }) => sum + issues.length, 0)
   return (
-    <section className={styles.summary} aria-label="Conferência" aria-live="polite" hidden={!total}>
+    <section
+      className={styles.summary}
+      data-size={size}
+      aria-label="Conferência"
+      aria-live="polite"
+      hidden={!total}
+    >
       <h2 className={styles.title}>Conferência</h2>
       <ul className={styles.issues}>
         {sources.map(({ label, issues, onSelectLine }, source) =>

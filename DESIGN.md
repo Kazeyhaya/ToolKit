@@ -57,13 +57,13 @@ Uma tela densa e calma, em que os dados e o SQL chamam mais atenção que a inte
 - **Verde-azulado** (`--accent`): aba atual, foco, caixas marcadas e seleção de texto.
 - **Degradê da marca** (`--brand`, de verde-azulado a azul): só no nome da ferramenta, no ícone e na ação principal.
 - **Cinza-azulado** (`--rail`, `--side`, `--line`): cabeçalho, painel de parâmetros, numeração e faixas de status.
-- **Estados** (`--danger`, `--warning`, `--info`): sempre com ícone ou texto junto, nunca só a cor.
+- **Estados** (`--danger`, `--warning`, `--info`, `--success`): sempre com ícone ou texto junto, nunca só a cor.
 
 **The One Action Rule.** Cada painel tem no máximo um botão com o degradê. Opções ligadas usam `--accent-soft`.
 
 ### Sintaxe
 
-SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais comandos em violeta, funções em magenta, tabelas em ciano e negrito, colunas em azul-aço, textos em terra, números em oliva e comentários em cinza. Tokens `--sql-*`.
+SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais comandos em violeta, funções em magenta, tabelas em ciano e negrito, colunas em azul-aço, textos em terra, números em oliva e comentários em cinza. Tokens `--sql-*`. No XML, tags em azul e atributos em magenta (`--xml-*`).
 
 ## Typography
 

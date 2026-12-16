@@ -6,6 +6,7 @@ const LEVEL_LABELS: Record<IssueLevel, string> = {
   error: 'Erro',
   warning: 'Atenção',
   info: 'Informação',
+  success: 'Aprovado',
 }
 
 const VISIBLE_LINES = 8
@@ -18,7 +19,7 @@ interface IssueItemProps {
 
 /** Um aviso, com atalhos para as linhas coladas que o causaram. */
 export function IssueItem({ issue, label, onSelectLine }: IssueItemProps) {
-  const { level, message, lines = [] } = issue
+  const { level, message, lines = [], help } = issue
   const hidden = lines.length - VISIBLE_LINES
   return (
     <li className={styles.issue}>
@@ -43,6 +44,12 @@ export function IssueItem({ issue, label, onSelectLine }: IssueItemProps) {
             ))}
             {hidden > 0 && `e mais ${hidden}`}
           </span>
+        )}
+        {help && (
+          <a className={styles.help} href={help.url} title={help.title} target="_blank" rel="noreferrer">
+            {help.label}
+            <Icon name="external" size={14} />
+          </a>
         )}
       </div>
     </li>

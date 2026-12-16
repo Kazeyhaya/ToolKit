@@ -4,10 +4,11 @@ import { ComparePanels, type ListPair } from './components/compare/ComparePanels
 import type { CodeEditorHandle } from './components/editor/CodeEditor'
 import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
-import { OutputPanel } from './components/editor/OutputPanel'
+import { SqlOutputPanel } from './components/editor/SqlOutputPanel'
 import { Header } from './components/layout/Header'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary } from './components/summary/ResultSummary'
+import { XmlTool } from './components/xml/XmlTool'
 import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
@@ -25,11 +26,16 @@ export default function App() {
 
   // Cada aba guarda o próprio texto enquanto a página está aberta.
   const [inputs, setInputs] = useState<Record<SqlMode, string>>({ in: '', update: '', format: '' })
+  const [xml, setXml] = useState('')
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
 
   const inputProps = {
     view: layout.editors.input,
     onViewChange: (changes: Partial<EditorView>) => setEditorView('input', changes),
+  }
+  const outputProps = {
+    outputView: layout.editors.output,
+    onOutputViewChange: (changes: Partial<EditorView>) => setEditorView('output', changes),
   }
 
   return (
@@ -44,6 +50,8 @@ export default function App() {
               onChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
               {...inputProps}
             />
+          ) : mode === 'xml' ? (
+            <XmlTool settings={settings} input={xml} onChange={setXml} {...inputProps} {...outputProps} />
           ) : (
             <SqlTool
               key={mode}
@@ -51,9 +59,8 @@ export default function App() {
               settings={settings}
               input={inputs[mode]}
               onChange={(text) => setInputs((current) => ({ ...current, [mode]: text }))}
-              outputView={layout.editors.output}
-              onOutputViewChange={(changes) => setEditorView('output', changes)}
               {...inputProps}
+              {...outputProps}
             />
           )}
         </div>
@@ -131,7 +138,7 @@ function SqlTool({
           view={view}
           onViewChange={onViewChange}
         />
-        <OutputPanel
+        <SqlOutputPanel
           result={result}
           fileName={FILE_NAMES[mode]}
           view={outputView}

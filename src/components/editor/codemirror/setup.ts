@@ -63,6 +63,10 @@ const PHRASES = {
   'replaced $ matches': '$ ocorrências substituídas',
   'Go to line': 'Ir para a linha',
   go: 'Ir',
+  'Fold line': 'Recolher',
+  'Unfold line': 'Abrir',
+  'folded code': 'trecho recolhido',
+  unfold: 'abrir',
 }
 
 export const baseExtensions: Extension = [

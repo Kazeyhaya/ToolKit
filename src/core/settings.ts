@@ -118,6 +118,14 @@ export interface CompareSettings {
   format: CompareFormat
 }
 
+/** Aba "Validar XML". */
+export interface XmlSettings {
+  indent: number
+  useTabs: boolean
+  /** Confere também as regras da SEFAZ, além do esquema. */
+  checkRules: boolean
+}
+
 export interface Settings {
   mode: Mode
   codes: CodeSettings
@@ -127,6 +135,7 @@ export interface Settings {
   update: UpdateSettings
   format: FormatSettings
   compare: CompareSettings
+  xml: XmlSettings
 }
 
 /** Seções que agrupam parâmetros (tudo menos o modo). */
@@ -189,6 +198,7 @@ export const DEFAULT_SETTINGS: Settings = {
     expressionWidth: 50,
   },
   compare: { codeType: 'numeric', order: 'original', format: 'lines' },
+  xml: { indent: 2, useTabs: false, checkRules: true },
 }
 
 /**
@@ -216,7 +226,7 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
   (key): key is SettingsSection => key !== 'mode',
 )
 
-const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare']
+const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare', 'xml']
 
 const isMode = (value: unknown): value is Mode =>
   typeof value === 'string' && (MODES as readonly string[]).includes(value)
@@ -235,7 +245,13 @@ export function mergeWorkspace(saved: unknown): Workspace {
   const read = (mode: Mode): Settings => ({ ...mergeSettings(tools[mode]), mode })
   return {
     mode: isMode(source.mode) ? source.mode : DEFAULT_SETTINGS.mode,
-    tools: { in: read('in'), update: read('update'), format: read('format'), compare: read('compare') },
+    tools: {
+      in: read('in'),
+      update: read('update'),
+      format: read('format'),
+      compare: read('compare'),
+      xml: read('xml'),
+    },
   }
 }
 

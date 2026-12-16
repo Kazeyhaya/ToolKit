@@ -13,7 +13,7 @@ interface InputStatusProps {
 /** Totais da entrada: itens, duplicados removidos e inválidos com o número da linha. */
 export function InputStatus({ summary, onSelectLine }: InputStatusProps) {
   if (!summary) return <p className={styles.none}>Nada colado ainda</p>
-  const { items, noun, duplicates, invalid, invalidLines } = summary
+  const { items, noun, duplicates, invalid, invalidLines, invalidNoun = ['inválido', 'inválidos'] } = summary
   const hidden = invalidLines.length - VISIBLE_LINES
   return (
     <div className={styles.status} role="status">
@@ -24,7 +24,7 @@ export function InputStatus({ summary, onSelectLine }: InputStatusProps) {
         </span>
       )}
       <span className={invalid ? styles.invalid : styles.none}>
-        {plural(invalid, 'inválido', 'inválidos')}
+        {plural(invalid, ...invalidNoun)}
         {invalidLines.length > 0 && (
           <>
             {invalidLines.length === 1 ? ' na linha ' : ' nas linhas '}

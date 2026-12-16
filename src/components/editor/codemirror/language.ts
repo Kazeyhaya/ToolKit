@@ -1,6 +1,15 @@
-import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language'
+import { xml } from '@codemirror/lang-xml'
+import {
+  codeFolding,
+  foldGutter,
+  foldKeymap,
+  HighlightStyle,
+  StreamLanguage,
+  syntaxHighlighting,
+} from '@codemirror/language'
 import { EditorState, type Extension } from '@codemirror/state'
-import { Tag } from '@lezer/highlight'
+import { keymap } from '@codemirror/view'
+import { Tag, tags } from '@lezer/highlight'
 import { dataParser, sqlParser, type SqlTokenKind } from '../../../core/sqlHighlight'
 
 /** Liga a classificação de core/sqlHighlight.ts às cores de styles/tokens.css. */
@@ -32,15 +41,34 @@ const colors = HighlightStyle.define(
   })),
 )
 
-export type EditorLanguage = 'sql' | 'data'
+const xmlColors = HighlightStyle.define([
+  { tag: tags.tagName, color: 'var(--xml-tag)' },
+  { tag: [tags.angleBracket, tags.definitionOperator], color: 'var(--muted)' },
+  { tag: tags.attributeName, color: 'var(--xml-attribute)' },
+  { tag: tags.attributeValue, color: 'var(--sql-string)' },
+  { tag: [tags.comment, tags.processingInstruction, tags.documentMeta], color: 'var(--sql-comment)' },
+  { tag: tags.invalid, color: 'var(--danger)' },
+])
+
+/** Cores do XML e setas na margem para recolher os grupos. */
+const xmlLanguage: Extension = [
+  xml({ autoCloseTags: false }),
+  syntaxHighlighting(xmlColors),
+  codeFolding(),
+  foldGutter({ openText: '▾', closedText: '▸' }),
+  keymap.of(foldKeymap),
+]
+
+export type EditorLanguage = 'sql' | 'data' | 'xml'
 
 const LANGUAGES: Record<EditorLanguage, Extension> = {
   sql: StreamLanguage.define({ ...sqlParser, tokenTable }),
   data: StreamLanguage.define({ ...dataParser, tokenTable }),
+  xml: xmlLanguage,
 }
 
 /** Nos dados, o Tab separa colunas do Excel: largo o bastante para alinhar os valores. */
-const TAB_SIZE: Record<EditorLanguage, number> = { sql: 4, data: 12 }
+const TAB_SIZE: Record<EditorLanguage, number> = { sql: 4, data: 12, xml: 4 }
 
 export const languageExtension = (language: EditorLanguage): Extension => [
   LANGUAGES[language],

@@ -36,6 +36,7 @@
   --warning: light-dark(#8a5300, #f2bd6b);
   --warning-soft: light-dark(#fff0d6, #3d2e15);
   --info: var(--accent);
+  --success: light-dark(#14713a, #7bd58f);
 
   /* Sintaxe */
   --sql-select: light-dark(#0b50d0, #7db4ff);
@@ -50,6 +51,8 @@
   --sql-string: light-dark(#8c2f1b, #f0b29c);
   --sql-number: light-dark(#6a5a00, #dccb72);
   --sql-comment: light-dark(#5e6771, #8f99a4);
+  --xml-tag: var(--sql-select);
+  --xml-attribute: var(--sql-function);
 
   --sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

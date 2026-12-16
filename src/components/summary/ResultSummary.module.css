@@ -9,6 +9,11 @@
   background: var(--panel);
 }
 
+/* Quando a conferência é o próprio resultado, ela ganha mais espaço. */
+.summary[data-size='large'] {
+  max-height: 40%;
+}
+
 .summary[hidden] {
   display: none;
 }
@@ -56,6 +61,10 @@
   color: var(--info);
 }
 
+.success {
+  color: var(--success);
+}
+
 .lines {
   display: inline-flex;
   flex-wrap: wrap;
@@ -78,14 +87,41 @@
   cursor: pointer;
 }
 
+/* Abre a explicação da rejeição em outra aba. */
+.help {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
+.help svg {
+  margin-top: 0;
+}
+
 .lines button:hover {
   background: var(--hover);
+}
+
+/* Com os editores empilhados, a conferência não pode tomar o lugar deles. */
+@container workspace (max-width: 760px) {
+  .summary[data-size='large'] {
+    max-height: 30%;
+  }
 }
 
 @container workspace (max-width: 640px) {
   .summary {
     flex-direction: column;
     gap: 6px;
+  }
+
+  .summary,
+  .summary[data-size='large'] {
     max-height: none;
   }
 }

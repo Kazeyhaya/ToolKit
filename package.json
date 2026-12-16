@@ -8,17 +8,20 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
+    "rejeicoes": "node scripts/update-rejections.mjs",
     "test": "node scripts/test.mjs run",
     "test:watch": "node scripts/test.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-xml": "^6.1.0",
     "@codemirror/language": "^6.13.1",
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.3",
     "@lezer/highlight": "^1.2.5",
     "@replit/codemirror-minimap": "^0.5.2",
+    "libxml2-wasm": "^0.7.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql-formatter": "^15.10.1"

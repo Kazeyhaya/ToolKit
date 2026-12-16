@@ -1,37 +1,65 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import type { GenerationResult } from '../../core/types'
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react'
 import { useCopy } from '../../hooks/useCopy'
 import type { EditorView } from '../../hooks/useLayout'
 import { downloadText } from '../../utils/files'
 import { Button } from '../ui/Button'
 import { Panel } from '../ui/Panel'
 import { CodeEditor, type CodeEditorHandle } from './CodeEditor'
+import type { EditorLanguage } from './codemirror/language'
+import type { LineMarks } from './codemirror/lineMarks'
 import { CopyButton } from './CopyButton'
 import { EditorTools } from './EditorTools'
 import styles from './OutputPanel.module.css'
 
 interface OutputPanelProps {
-  result: GenerationResult
+  title: string
+  description: string
+  /** Nome do editor para leitores de tela. */
+  editorLabel: string
+  text: string
+  language: EditorLanguage
+  placeholder: string
   fileName: string
+  /** Nome do que é copiado, ex.: "SQL". */
+  noun: string
+  /** Botões antes de "Baixar" e "Copiar". */
+  actions?: ReactNode
+  stats: string[]
+  /** Motivo que impede copiar e baixar. */
+  blocked?: string
+  marks?: LineMarks
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void
+  ref?: Ref<CodeEditorHandle>
 }
 
-/** SQL gerado, pronto para copiar (Ctrl+Enter) ou baixar. */
-export function OutputPanel({ result, fileName, view, onViewChange }: OutputPanelProps) {
+/** Resultado de uma ferramenta, pronto para copiar (Ctrl+Enter) ou baixar. */
+export function OutputPanel({
+  title,
+  description,
+  editorLabel,
+  text,
+  language,
+  placeholder,
+  fileName,
+  noun,
+  actions,
+  stats,
+  blocked,
+  marks,
+  view,
+  onViewChange,
+  ref,
+}: OutputPanelProps) {
   const editorRef = useRef<CodeEditorHandle>(null)
+  useImperativeHandle(ref, () => editorRef.current!)
   const { status, copy } = useCopy()
-  const [wantsPreview, setWantsPreview] = useState(false)
-
-  const { previewSql, blocked } = result
-  const isPreview = wantsPreview && Boolean(previewSql)
-  const sql = isPreview ? (previewSql ?? '') : result.sql
-  const canExport = Boolean(sql) && !blocked
+  const canExport = Boolean(text) && !blocked
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault()
-      if (canExport) void copy(sql)
+      if (canExport) void copy(text)
     }
   })
 
@@ -43,27 +71,15 @@ export function OutputPanel({ result, fileName, view, onViewChange }: OutputPane
 
   return (
     <Panel
-      title={isPreview ? 'SELECT de conferência' : 'SQL pronto'}
-      description={
-        isPreview
-          ? 'Mostra as linhas que o UPDATE alteraria, com o valor atual. Execute antes do UPDATE.'
-          : 'Ctrl+Enter copia de qualquer lugar da tela.'
-      }
+      title={title}
+      description={description}
       actions={
         <>
-          {previewSql && (
-            <Button variant="outline" onClick={() => setWantsPreview(!isPreview)}>
-              {isPreview ? 'Voltar ao UPDATE' : 'Gerar SELECT de conferência'}
-            </Button>
-          )}
-          <Button
-            icon="download"
-            disabled={!canExport}
-            onClick={() => downloadText(sql, isPreview ? 'conferencia.sql' : fileName)}
-          >
-            Baixar .sql
+          {actions}
+          <Button icon="download" disabled={!canExport} onClick={() => downloadText(text, fileName)}>
+            Baixar {fileName.slice(fileName.lastIndexOf('.'))}
           </Button>
-          <CopyButton label="Copiar SQL" status={status} disabled={!canExport} onCopy={() => void copy(sql)} />
+          <CopyButton label={`Copiar ${noun}`} status={status} disabled={!canExport} onCopy={() => void copy(text)} />
         </>
       }
       footer={
@@ -73,7 +89,7 @@ export function OutputPanel({ result, fileName, view, onViewChange }: OutputPane
               {blocked}
             </p>
           ) : (
-            <p className={styles.stats}>{sql && !isPreview ? result.stats.join(' · ') : ''}</p>
+            <p className={styles.stats}>{stats.join(' · ')}</p>
           )}
           <EditorTools view={view} onViewChange={onViewChange} onSearch={() => editorRef.current?.openSearch()} />
         </>
@@ -81,16 +97,13 @@ export function OutputPanel({ result, fileName, view, onViewChange }: OutputPane
     >
       <CodeEditor
         ref={editorRef}
-        label="SQL gerado"
-        value={sql}
-        language="sql"
-        placeholder={
-          result.issues.length
-            ? 'Nada foi gerado. Veja o motivo em Conferência, abaixo.'
-            : 'O SQL aparece aqui assim que você colar os dados.'
-        }
+        label={editorLabel}
+        value={text}
+        language={language}
+        placeholder={placeholder}
         wrap={view.wrap}
         minimap={view.minimap}
+        marks={marks}
       />
     </Panel>
   )

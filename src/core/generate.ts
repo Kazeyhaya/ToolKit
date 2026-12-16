@@ -2,7 +2,7 @@ import { generateFormatted } from './generators/formatSql'
 import { generateInList } from './generators/inList'
 import { generateUpdates } from './generators/updates'
 import type { Settings } from './settings'
-import type { GenerationResult, SqlMode } from './types'
+import { isSqlMode, type GenerationResult, type SqlMode } from './types'
 
 type Generator = (input: string, settings: Settings) => GenerationResult
 
@@ -15,6 +15,6 @@ const GENERATORS: Record<SqlMode, Generator> = {
 
 /** Ponto de entrada da lógica: texto colado + parâmetros = SQL e conferência. */
 export function generateSql(input: string, settings: Settings): GenerationResult {
-  if (settings.mode === 'compare' || !input.trim()) return { sql: '', stats: [], issues: [] }
+  if (!isSqlMode(settings.mode) || !input.trim()) return { sql: '', stats: [], issues: [] }
   return GENERATORS[settings.mode](input, settings)
 }

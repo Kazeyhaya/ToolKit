@@ -1,17 +1,27 @@
-/** Tipos compartilhados por toda a lógica de geração de SQL. */
+/** Tipos compartilhados por toda a lógica das ferramentas. */
 
-export type Mode = 'in' | 'update' | 'format' | 'compare'
+export type Mode = 'in' | 'update' | 'format' | 'compare' | 'xml'
 
-/** Modos que geram SQL. "compare" só confronta duas listas. */
-export type SqlMode = Exclude<Mode, 'compare'>
+/** Modos que geram SQL. "compare" confronta duas listas e "xml" valida notas fiscais. */
+export type SqlMode = Exclude<Mode, 'compare' | 'xml'>
 
-export type IssueLevel = 'error' | 'warning' | 'info'
+export const isSqlMode = (mode: Mode): mode is SqlMode => mode !== 'compare' && mode !== 'xml'
+
+export type IssueLevel = 'error' | 'warning' | 'info' | 'success'
+
+/** Página que explica como resolver um aviso. */
+export interface HelpLink {
+  label: string
+  title: string
+  url: string
+}
 
 /** Aviso exibido na conferência. `lines` aponta para as linhas coladas (a partir de 1). */
 export interface Issue {
   level: IssueLevel
   message: string
   lines?: number[]
+  help?: HelpLink
 }
 
 /** Totais da entrada, mostrados na faixa abaixo do editor. */
@@ -22,6 +32,8 @@ export interface InputSummary {
   /** null quando o modo não remove duplicados. */
   duplicates: number | null
   invalid: number
+  /** Nome dos inválidos, quando não é "inválido". */
+  invalidNoun?: [one: string, many: string]
   /** Linhas com algum item inválido, em ordem. */
   invalidLines: number[]
 }

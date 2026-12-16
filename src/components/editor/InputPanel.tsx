@@ -20,6 +20,8 @@ interface InputPanelProps {
   language?: EditorLanguage
   tab?: TabBehavior
   indent?: string
+  /** Tipos de arquivo aceitos em "Abrir arquivo". */
+  accept?: string
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void
   ref?: Ref<CodeEditorHandle>
@@ -35,15 +37,13 @@ export function InputPanel({
   language = 'data',
   tab,
   indent,
+  accept,
   view,
   onViewChange,
   ref,
 }: InputPanelProps) {
   const editorRef = useRef<CodeEditorHandle>(null)
-  useImperativeHandle(ref, () => ({
-    goToLine: (line) => editorRef.current?.goToLine(line),
-    openSearch: () => editorRef.current?.openSearch(),
-  }))
+  useImperativeHandle(ref, () => editorRef.current!)
 
   const marks = useMemo(
     () => ({
@@ -60,7 +60,7 @@ export function InputPanel({
       actions={
         <>
           {!value && <Button onClick={() => onChange(guide.example)}>Usar exemplo</Button>}
-          <FileButton onLoad={onChange} />
+          <FileButton accept={accept} onLoad={onChange} />
           <Button icon="clear" disabled={!value} onClick={() => onChange('')}>
             Limpar
           </Button>

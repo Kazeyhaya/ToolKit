@@ -10,6 +10,8 @@ import { baseExtensions, minimapExtension, openSearch, tabExtension, type TabBeh
 export interface CodeEditorHandle {
   /** Seleciona a linha (a partir de 1) e rola até ela. */
   goToLine: (line: number) => void
+  /** Seleciona um trecho e rola até ele, sem tirar o foco de onde está. */
+  select: (from: number, to: number) => void
   openSearch: () => void
 }
 
@@ -111,6 +113,14 @@ export function CodeEditor({
         effects: EditorView.scrollIntoView(from, { y: 'center' }),
       })
       view.focus()
+    },
+    select(from, to) {
+      const view = viewRef.current
+      if (!view || to > view.state.doc.length) return
+      view.dispatch({
+        selection: { anchor: from, head: to },
+        effects: EditorView.scrollIntoView(from, { y: 'center', x: 'center' }),
+      })
     },
     openSearch() {
       if (viewRef.current) openSearch(viewRef.current)

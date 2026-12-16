@@ -3,11 +3,13 @@ import { readTextFile } from '../../utils/files'
 import { Button } from '../ui/Button'
 
 interface FileButtonProps {
+  /** Tipos mostrados na janela de abrir. */
+  accept?: string
   onLoad: (text: string) => void
 }
 
 /** Abre um arquivo de texto do computador. O conteúdo não sai do navegador. */
-export function FileButton({ onLoad }: FileButtonProps) {
+export function FileButton({ accept = '.sql,.txt,.csv,.tsv,text/plain,text/csv', onLoad }: FileButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null)
 
   const handleFile = async (input: HTMLInputElement) => {
@@ -24,7 +26,7 @@ export function FileButton({ onLoad }: FileButtonProps) {
       <input
         ref={inputRef}
         type="file"
-        accept=".sql,.txt,.csv,.tsv,text/plain,text/csv"
+        accept={accept}
         hidden
         onChange={(event) => void handleFile(event.currentTarget)}
       />
