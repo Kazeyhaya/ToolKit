@@ -1,0 +1,48 @@
+/*
+ * Cores, fontes e medidas do sistema. Mude a aparência geral por aqui.
+ * light-dark(claro, escuro) segue o tema do sistema ou o escolhido no cabeçalho.
+ */
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#e8eef3, #0f1720);
+  --panel: light-dark(#ffffff, #1a212d);
+  --field: light-dark(#f5f7fa, #141a24);
+  --hover: light-dark(#e6ecf2, #263042);
+
+  --ink: light-dark(#18212f, #e7ecf3);
+  --muted: light-dark(#566175, #9aa6b8);
+  --line: light-dark(#d3dbe5, #2e3849);
+  --line-strong: light-dark(#8794a8, #65738a);
+
+  --accent: light-dark(#0e6b73, #4db6bc);
+  --accent-ink: light-dark(#ffffff, #06141a);
+  --accent-soft: light-dark(#dceff0, #173a40);
+  --brand: linear-gradient(135deg, light-dark(#0e6b73, #34a9b2), light-dark(#3f51c4, #7483ff));
+
+  --danger: light-dark(#b3261e, #ff9a92);
+  --warning: light-dark(#8a5300, #f2bd6b);
+  --info: var(--accent);
+
+  --sql-keyword: light-dark(#3f51c4, #9aa6ff);
+  --sql-string: light-dark(#0b6e4f, #74d3ae);
+  --sql-number: light-dark(#a1440b, #f0a878);
+
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  --radius: 12px;
+  --radius-small: 7px;
+  --shadow: 0 1px 2px rgb(24 33 47 / 6%), 0 6px 20px rgb(24 33 47 / 5%);
+
+  /* Altura da linha nos editores; a numeração de linhas depende dela. */
+  --code-line: 22px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

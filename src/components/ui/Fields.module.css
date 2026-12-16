@@ -1,0 +1,70 @@
+/* Estilo comum a todos os campos de formulário. */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.control {
+  width: 100%;
+  min-height: 34px;
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--field);
+  font-size: 0.9rem;
+}
+
+.control:hover {
+  border-color: var(--line-strong);
+}
+
+.control::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+select.control {
+  text-overflow: ellipsis;
+}
+
+select.control option {
+  background: var(--panel);
+}
+
+.check {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 9px;
+  min-height: 26px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}

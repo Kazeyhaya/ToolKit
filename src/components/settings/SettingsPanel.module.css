@@ -1,0 +1,17 @@
+.groups {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* Em telas médias o painel fica embaixo: os grupos se dividem em colunas. */
+@media (min-width: 700px) and (max-width: 1099px) {
+  .groups {
+    columns: 2;
+    column-gap: 0;
+  }
+
+  .groups > * {
+    break-inside: avoid;
+  }
+}

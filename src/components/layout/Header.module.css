@@ -1,0 +1,27 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+
+.title {
+  background: var(--brand);
+  background-clip: text;
+  color: transparent;
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.theme {
+  margin-left: auto;
+}
+
+/* No celular, título e tema ficam na primeira linha e o modo na segunda. */
+@media (max-width: 620px) {
+  .header > [role='radiogroup'] {
+    order: 1;
+  }
+}

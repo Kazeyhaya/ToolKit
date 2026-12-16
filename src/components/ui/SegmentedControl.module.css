@@ -1,0 +1,51 @@
+.group {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+}
+
+.option {
+  position: relative;
+  cursor: pointer;
+}
+
+.option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.option span {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 3px 14px;
+  border-radius: var(--radius-small);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.option span:has(svg) {
+  padding-inline: 9px;
+}
+
+.option:hover span {
+  color: var(--ink);
+}
+
+.option input:checked + span {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

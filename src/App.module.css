@@ -1,0 +1,68 @@
+/* Telas largas: a página ocupa a janela e cada painel rola por dentro. */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100dvh;
+  min-height: 560px;
+  padding: 14px 18px 18px;
+}
+
+.main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+.workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace > :last-child:not(.editors) {
+  flex: none;
+}
+
+.editors {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+
+/* Telas médias e celular: os painéis se empilham e a página rola. */
+
+@media (max-width: 1099px) {
+  .app {
+    height: auto;
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .editors {
+    grid-template-rows: 400px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app {
+    padding: 12px;
+  }
+
+  .editors {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 320px 340px;
+  }
+}
