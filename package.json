@@ -1,5 +1,5 @@
 {
-  "name": "sqlformater",
+  "name": "toolkit",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -41,5 +41,5 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
-  "description": "Gerador de scripts SQL a partir de listas e planilhas"
+  "description": "Ferramentas para gerar e formatar SQL, comparar listas e validar XML de nota fiscal"
 }

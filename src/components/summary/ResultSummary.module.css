@@ -20,10 +20,53 @@
 
 .title {
   position: sticky;
+  z-index: 1;
   top: 0;
   flex: none;
+  align-self: flex-start;
+  background: var(--panel);
   font-size: 1rem;
+}
+
+.title button {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin: -3px 0 -3px -8px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.title button:hover {
+  background: var(--hover);
+}
+
+.title svg {
+  flex: none;
+  color: var(--muted);
+  transform: rotate(-90deg);
+  transition: transform 0.18s var(--ease);
+}
+
+.title [aria-expanded='true'] svg {
+  transform: none;
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin-left: 10px;
+  font-size: 0.93rem;
+  font-weight: 600;
 }
 
 .issues {
@@ -32,6 +75,10 @@
   flex-direction: column;
   gap: 5px;
   list-style: none;
+}
+
+.issues[hidden] {
+  display: none;
 }
 
 .issue {

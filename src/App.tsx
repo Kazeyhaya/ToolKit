@@ -7,7 +7,7 @@ import { InputPanel } from './components/editor/InputPanel'
 import { SqlOutputPanel } from './components/editor/SqlOutputPanel'
 import { Header } from './components/layout/Header'
 import { SettingsPanel } from './components/settings/SettingsPanel'
-import { ResultSummary } from './components/summary/ResultSummary'
+import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
 import { XmlTool } from './components/xml/XmlTool'
 import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
@@ -29,7 +29,12 @@ export default function App() {
   const [xml, setXml] = useState('')
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
 
-  const inputProps = {
+  const summaryKey = `${mode}:Conferência`
+  const toolProps = {
+    summary: {
+      isOpen: layout.groups[summaryKey] ?? true,
+      onToggle: (isOpen: boolean) => setGroupOpen(summaryKey, isOpen),
+    },
     view: layout.editors.input,
     onViewChange: (changes: Partial<EditorView>) => setEditorView('input', changes),
   }
@@ -48,10 +53,10 @@ export default function App() {
               settings={settings}
               lists={lists}
               onChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
-              {...inputProps}
+              {...toolProps}
             />
           ) : mode === 'xml' ? (
-            <XmlTool settings={settings} input={xml} onChange={setXml} {...inputProps} {...outputProps} />
+            <XmlTool settings={settings} input={xml} onChange={setXml} {...toolProps} {...outputProps} />
           ) : (
             <SqlTool
               key={mode}
@@ -59,7 +64,7 @@ export default function App() {
               settings={settings}
               input={inputs[mode]}
               onChange={(text) => setInputs((current) => ({ ...current, [mode]: text }))}
-              {...inputProps}
+              {...toolProps}
               {...outputProps}
             />
           )}
@@ -83,6 +88,7 @@ export default function App() {
 
 interface ToolProps {
   settings: Settings
+  summary: SummaryState
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void
 }
@@ -108,6 +114,7 @@ interface SqlToolProps extends ToolProps {
 function SqlTool({
   mode,
   settings,
+  summary,
   input,
   onChange,
   view,
@@ -146,6 +153,7 @@ function SqlTool({
         />
       </div>
       <ResultSummary
+        {...summary}
         sources={[{ issues: result.issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]}
       />
     </>
@@ -157,7 +165,7 @@ interface CompareToolProps extends ToolProps {
   onChange: (changes: Partial<ListPair>) => void
 }
 
-function CompareTool({ settings, lists, onChange, view, onViewChange }: CompareToolProps) {
+function CompareTool({ settings, summary, lists, onChange, view, onViewChange }: CompareToolProps) {
   const aRef = useRef<CodeEditorHandle>(null)
   const bRef = useRef<CodeEditorHandle>(null)
   const deferred = useDeferredValue(lists)
@@ -177,6 +185,7 @@ function CompareTool({ settings, lists, onChange, view, onViewChange }: CompareT
         bRef={bRef}
       />
       <ResultSummary
+        {...summary}
         sources={[
           { label: 'Lista A', issues: comparison.a.issues, onSelectLine: (line) => aRef.current?.goToLine(line) },
           { label: 'Lista B', issues: comparison.b.issues, onSelectLine: (line) => bRef.current?.goToLine(line) },

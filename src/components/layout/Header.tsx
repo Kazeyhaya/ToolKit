@@ -13,7 +13,7 @@ interface HeaderProps {
 export function Header({ mode, panelId, onModeChange }: HeaderProps) {
   return (
     <header className={styles.header}>
-      <h1 className={styles.title}>Formatador de SQL</h1>
+      <h1 className={styles.title}>ToolKit</h1>
       <ToolTabs mode={mode} panelId={panelId} onChange={onModeChange} />
       <div className={styles.tools}>
         <ShortcutsHelp />

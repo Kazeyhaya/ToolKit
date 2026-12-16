@@ -11,11 +11,12 @@ import { useXmlCheck, type XmlCheck } from '../../hooks/useXmlCheck'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
 import { InputPanel } from '../editor/InputPanel'
 import { OutputPanel } from '../editor/OutputPanel'
-import { ResultSummary, type IssueSource } from '../summary/ResultSummary'
+import { ResultSummary, type IssueSource, type SummaryState } from '../summary/ResultSummary'
 import { Button } from '../ui/Button'
 
 interface XmlToolProps {
   settings: Settings
+  summary: SummaryState
   input: string
   onChange: (input: string) => void
   view: EditorView
@@ -29,6 +30,7 @@ const NO_ISSUES: Issue[] = []
 /** Aba "Validar XML": formata, confere o esquema da NF-e e as regras da SEFAZ. */
 export function XmlTool({
   settings,
+  summary,
   input,
   onChange,
   view,
@@ -106,6 +108,7 @@ export function XmlTool({
         />
       </div>
       <ResultSummary
+        {...summary}
         size="large"
         sources={groupIssues(check).map((group) => ({
           ...group,

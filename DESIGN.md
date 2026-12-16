@@ -1,6 +1,6 @@
 ---
-name: Formatador de SQL
-description: Bancada de trabalho para transformar planilhas em SQL
+name: ToolKit
+description: Bancada de trabalho para gerar SQL e conferir notas fiscais
 colors:
   accent: "#0e6b73"
   accent-ink: "#ffffff"
@@ -42,7 +42,7 @@ components:
     padding: "0 16px"
 ---
 
-# Design System: Formatador de SQL
+# Design System: ToolKit
 
 Os valores acima são do tema claro. A fonte de verdade, com os dois temas, é `src/styles/tokens.css`.
 

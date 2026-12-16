@@ -9,6 +9,7 @@ import type { Mode } from '../core/types'
 import { readStorage } from '../utils/storage'
 import { useStored } from './useStored'
 
+// O prefixo é o nome antigo do site. Trocá-lo apagaria o que cada pessoa já salvou no navegador.
 const STORAGE_KEY = 'sqlformater:settings:v3'
 const OLD_STORAGE_KEY = 'sqlformater:settings:v2'
 
