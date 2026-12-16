@@ -226,7 +226,7 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
   (key): key is SettingsSection => key !== 'mode',
 )
 
-const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare', 'xml']
+const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare', 'xml', 'nfe', 'cnpj']
 
 const isMode = (value: unknown): value is Mode =>
   typeof value === 'string' && (MODES as readonly string[]).includes(value)
@@ -251,6 +251,8 @@ export function mergeWorkspace(saved: unknown): Workspace {
       format: read('format'),
       compare: read('compare'),
       xml: read('xml'),
+      nfe: read('nfe'),
+      cnpj: read('cnpj'),
     },
   }
 }

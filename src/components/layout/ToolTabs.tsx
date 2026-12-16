@@ -1,17 +1,26 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
-import { MODE_OPTIONS } from '../../core/modes'
-import type { Mode } from '../../core/types'
 import styles from './ToolTabs.module.css'
 
-interface ToolTabsProps {
-  mode: Mode
+interface ToolTabsProps<T extends string> {
+  label: string
+  options: { value: T; label: string }[]
+  value: T
+  /** "sub" é a versão discreta, para as divisões de uma ferramenta. */
+  variant?: 'main' | 'sub'
   /** Elemento que mostra a ferramenta escolhida. */
   panelId: string
-  onChange: (mode: Mode) => void
+  onChange: (value: T) => void
 }
 
-/** Abas das ferramentas. As setas do teclado passam de uma para outra. */
-export function ToolTabs({ mode, panelId, onChange }: ToolTabsProps) {
+/** Abas. As setas do teclado passam de uma para outra. */
+export function ToolTabs<T extends string>({
+  label,
+  options,
+  value,
+  variant = 'main',
+  panelId,
+  onChange,
+}: ToolTabsProps<T>) {
   const tabsRef = useRef<HTMLDivElement>(null)
 
   // No celular nem todas as abas cabem: a atual precisa estar à vista.
@@ -19,15 +28,15 @@ export function ToolTabs({ mode, panelId, onChange }: ToolTabsProps) {
     tabsRef.current
       ?.querySelector('[aria-selected=true]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [mode])
+  }, [value])
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]
     if (!step) return
     event.preventDefault()
-    const index = MODE_OPTIONS.findIndex((option) => option.value === mode)
-    const next = (index + step + MODE_OPTIONS.length) % MODE_OPTIONS.length
-    onChange(MODE_OPTIONS[next].value)
+    const index = options.findIndex((option) => option.value === value)
+    const next = (index + step + options.length) % options.length
+    onChange(options[next].value)
     event.currentTarget.querySelectorAll<HTMLElement>('[role=tab]')[next].focus()
   }
 
@@ -36,11 +45,12 @@ export function ToolTabs({ mode, panelId, onChange }: ToolTabsProps) {
       ref={tabsRef}
       className={styles.tabs}
       role="tablist"
-      aria-label="Ferramentas"
+      data-variant={variant}
+      aria-label={label}
       onKeyDown={handleKeyDown}
     >
-      {MODE_OPTIONS.map((option) => {
-        const isSelected = option.value === mode
+      {options.map((option) => {
+        const isSelected = option.value === value
         return (
           <button
             key={option.value}

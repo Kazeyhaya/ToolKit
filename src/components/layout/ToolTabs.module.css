@@ -40,3 +40,29 @@
 .tab[aria-selected='true']:focus-visible {
   outline-color: var(--accent-ink);
 }
+
+/* Divisões de uma ferramenta: sublinhado em vez de fundo, para não competir com as abas de cima. */
+.tabs[data-variant='sub'] {
+  align-self: stretch;
+}
+
+.tabs[data-variant='sub'] .tab {
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
+  border-radius: 0;
+  color: var(--muted);
+}
+
+.tabs[data-variant='sub'] .tab:hover {
+  color: var(--ink);
+}
+
+.tabs[data-variant='sub'] .tab[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  background: transparent;
+  color: var(--ink);
+}
+
+.tabs[data-variant='sub'] .tab:focus-visible {
+  outline-color: var(--focus);
+}

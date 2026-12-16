@@ -27,7 +27,7 @@
 }
 
 /* Em telas estreitas, as abas descem para a própria linha. */
-@media (max-width: 900px) {
+@media (max-width: 1240px) {
   .header {
     flex-wrap: wrap;
   }

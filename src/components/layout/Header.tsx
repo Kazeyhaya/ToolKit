@@ -1,3 +1,4 @@
+import { MODE_OPTIONS } from '../../core/modes'
 import type { Mode } from '../../core/types'
 import styles from './Header.module.css'
 import { ShortcutsHelp } from './ShortcutsHelp'
@@ -14,7 +15,13 @@ export function Header({ mode, panelId, onModeChange }: HeaderProps) {
   return (
     <header className={styles.header}>
       <h1 className={styles.title}>ToolKit</h1>
-      <ToolTabs mode={mode} panelId={panelId} onChange={onModeChange} />
+      <ToolTabs
+        label="Ferramentas"
+        options={MODE_OPTIONS}
+        value={mode}
+        panelId={panelId}
+        onChange={onModeChange}
+      />
       <div className={styles.tools}>
         <ShortcutsHelp />
         <ThemeSwitch />

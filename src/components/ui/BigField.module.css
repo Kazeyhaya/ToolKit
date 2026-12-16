@@ -1,0 +1,73 @@
+.label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+/* Quem usa o campo pode mudar a largura com --field-width. */
+.row {
+  display: flex;
+  gap: 8px;
+  max-width: var(--field-width, 480px);
+}
+
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 40px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.input:hover {
+  border-color: var(--ink);
+}
+
+.input:focus-visible {
+  outline-offset: -1px;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+button.clear {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+}
+
+.hint {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.hint[data-error='true'] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* O CNPJ completo precisa caber no campo. */
+@container workspace (max-width: 420px) {
+  .input {
+    padding: 0 34px 0 8px;
+    font-size: 1.07rem;
+  }
+}

@@ -1,0 +1,15 @@
+button.copy {
+  flex: none;
+  width: 26px;
+  min-height: 26px;
+  margin: -4px 0;
+  vertical-align: middle;
+}
+
+button.copy[data-status='copied'] {
+  color: var(--success);
+}
+
+button.copy[data-status='failed'] {
+  color: var(--danger);
+}

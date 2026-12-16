@@ -1,11 +1,11 @@
 /** Tipos compartilhados por toda a lógica das ferramentas. */
 
-export type Mode = 'in' | 'update' | 'format' | 'compare' | 'xml'
+export type Mode = 'in' | 'update' | 'format' | 'compare' | 'xml' | 'nfe' | 'cnpj'
 
-/** Modos que geram SQL. "compare" confronta duas listas e "xml" valida notas fiscais. */
-export type SqlMode = Exclude<Mode, 'compare' | 'xml'>
+/** Modos que geram SQL. "compare" confronta listas, "xml" e "nfe" tratam notas fiscais e "cnpj" consulta empresas. */
+export type SqlMode = Exclude<Mode, 'compare' | 'xml' | 'nfe' | 'cnpj'>
 
-export const isSqlMode = (mode: Mode): mode is SqlMode => mode !== 'compare' && mode !== 'xml'
+export const isSqlMode = (mode: Mode): mode is SqlMode => mode === 'in' || mode === 'update' || mode === 'format'
 
 export type IssueLevel = 'error' | 'warning' | 'info' | 'success'
 

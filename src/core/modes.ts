@@ -8,6 +8,8 @@ export const MODE_OPTIONS: { value: Mode; label: string }[] = [
   { value: 'format', label: 'Formatar SQL' },
   { value: 'compare', label: 'Comparar listas' },
   { value: 'xml', label: 'Validar XML' },
+  { value: 'nfe', label: 'NF-e Toolkit' },
+  { value: 'cnpj', label: 'Consultar CNPJ' },
 ]
 
 export interface InputGuide {
@@ -31,6 +33,18 @@ export const COMPARE_GUIDES: Record<'a' | 'b', InputGuide> = {
     description: 'Cole os códigos da segunda lista.',
     example: 'CodProd\n00378\n157\n13941',
   },
+}
+
+/** Textos do formatador de chaves, no "NF-e Toolkit". */
+export const KEY_LIST_GUIDE: InputGuide = {
+  title: 'Chaves coladas',
+  description: 'Cole de qualquer lugar, uma ou várias, com espaços, pontos, texto em volta ou quebras de linha.',
+  example:
+    'Chave de acesso: 3526 1211 2223 3300 0181 5500 1000 0012 3414 8151 6234\n' +
+    '35-2612-11.222.333/0001-81-55-001-000.000.777-1-48151623-4\n' +
+    '3526121122233300018155001000001234\n1481516234\n' +
+    '3526 1211 2223 3300 0181 5500 1000 0012 3414 8151 623',
+  placeholder: 'Chave de acesso: 3526 1211 2223 3300 0181\n5500 1000 0012 3414 8151 6234',
 }
 
 /** Textos da área de entrada conforme o modo e a origem dos dados. */

@@ -61,17 +61,19 @@ Uma tela densa e calma, em que os dados e o SQL chamam mais atenção que a inte
 
 **The One Action Rule.** Cada painel tem no máximo um botão com o degradê. Opções ligadas usam `--accent-soft`.
 
+**Exceção: Visualizador DANFe.** É sempre azul-marinho, nos dois temas, a pedido de quem usa, para não ser confundido com o documento impresso. As cores ficam em `components/nfe/DanfeViewer.module.css`, que troca os tokens só ali dentro.
+
 ### Sintaxe
 
 SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais comandos em violeta, funções em magenta, tabelas em ciano e negrito, colunas em azul-aço, textos em terra, números em oliva e comentários em cinza. Tokens `--sql-*`. No XML, tags em azul e atributos em magenta (`--xml-*`).
 
 ## Typography
 
-Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e não de tamanhos grandes.
+Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e não de tamanhos grandes. A exceção é a razão social em "Consultar CNPJ" (1.45rem), que é o resultado da tela.
 
 ## Layout
 
-A tela é dividida por linhas de 1px, sem cartões flutuantes. Os parâmetros ficam à direita (360px, 680px expandido ou 36px recolhido). Com menos de 760px de área útil, os editores se empilham; abaixo de 1024px de janela, o painel desce para o fim da página.
+A tela é dividida por linhas de 1px, sem cartões flutuantes. Os parâmetros ficam à direita (360px, 680px expandido ou 36px recolhido). Com menos de 760px de área útil, os editores se empilham; abaixo de 1024px de janela, o painel desce para o fim da página. "Consultar CNPJ" e "NF-e Toolkit" não têm parâmetros e usam a largura toda: campo no alto e dados em seções separadas pelas mesmas linhas de 1px. As divisões de uma aba usam a versão discreta das abas, sublinhada.
 
 ## Elevation & Depth
 
@@ -87,6 +89,7 @@ Cantos de 4px em tudo. Áreas de trabalho têm cantos retos.
 
 - **Do** mostrar o motivo ao lado de todo botão bloqueado.
 - **Do** manter a largura do botão de copiar quando o texto muda para "Copiado".
+- **Do** pôr o botão de copiar ao lado de cada dado que alguém vai levar para outro sistema, e escrever "Não informado" quando ele falta.
 - **Do** usar os ícones de `components/ui/Icon.tsx`, de traço único.
 
 ### Don't:

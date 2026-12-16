@@ -1,0 +1,84 @@
+import type { EditorView } from '../../hooks/useLayout'
+import type { NfeState, NfeTool as NfeToolName } from '../../hooks/useNfeToolkit'
+import { ToolTabs } from '../layout/ToolTabs'
+import type { SummaryState } from '../summary/ResultSummary'
+import { DanfeViewer } from './DanfeViewer'
+import { KeyAnalyzer } from './KeyAnalyzer'
+import { KeyFormatter } from './KeyFormatter'
+import styles from './NfeTool.module.css'
+
+const PANEL_ID = 'nfe-toolkit'
+
+const TOOLS: { value: NfeToolName; label: string }[] = [
+  { value: 'key', label: 'Analisador de chave' },
+  { value: 'list', label: 'Formatador de chave' },
+  { value: 'danfe', label: 'Visualizador DANFe' },
+]
+
+interface NfeToolProps {
+  state: NfeState
+  onChange: (changes: Partial<NfeState>) => void
+  /** O mesmo XML da aba "Validar XML". */
+  xml: string
+  onXmlChange: (xml: string) => void
+  onOpenXmlTool: () => void
+  summary: SummaryState
+  view: EditorView
+  onViewChange: (changes: Partial<EditorView>) => void
+  outputView: EditorView
+  onOutputViewChange: (changes: Partial<EditorView>) => void
+}
+
+/** Aba "NF-e Toolkit": ferramentas de chave de acesso e a visualização da nota. */
+export function NfeTool({ state, onChange, xml, onXmlChange, onOpenXmlTool, ...panels }: NfeToolProps) {
+  return (
+    <>
+      <nav className={styles.nav}>
+        <ToolTabs
+          variant="sub"
+          label="Ferramentas de NF-e"
+          options={TOOLS}
+          value={state.tool}
+          panelId={PANEL_ID}
+          onChange={(tool) => onChange({ tool })}
+        />
+      </nav>
+      <div
+        id={PANEL_ID}
+        className={styles.content}
+        role="tabpanel"
+        aria-label={TOOLS.find(({ value }) => value === state.tool)?.label}
+      >
+        {state.tool === 'key' && (
+          <KeyAnalyzer
+            text={state.key}
+            onChange={(key) => onChange({ key })}
+            onOpenList={(list) => onChange({ list, tool: 'list' })}
+          />
+        )}
+        {state.tool === 'list' && (
+          <KeyFormatter
+            text={state.list}
+            dedupe={state.dedupe}
+            onlyValid={state.onlyValid}
+            onChange={onChange}
+            onAnalyze={(key) => onChange({ key, tool: 'key' })}
+            {...panels}
+          />
+        )}
+        {state.tool === 'danfe' && (
+          <DanfeViewer
+            xml={xml}
+            invoice={state.invoice}
+            onXmlChange={(text) => {
+              onXmlChange(text)
+              onChange({ invoice: 0 })
+            }}
+            onInvoiceChange={(invoice) => onChange({ invoice })}
+            onOpenXmlTool={onOpenXmlTool}
+          />
+        )}
+      </div>
+    </>
+  )
+}

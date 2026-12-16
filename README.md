@@ -1,6 +1,6 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, compara listas de códigos e valida XML de nota fiscal. Roda inteiro no navegador: nenhum dado colado sai do computador.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Na aba **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
@@ -11,6 +11,8 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
 | **Comparar listas** | Duas listas de códigos | O que está só em A, só em B e em ambas |
 | **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
+| **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML da aba anterior | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
+| **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
 
 **Validação:** códigos com letra, espaço no meio ou mais de 5 dígitos ficam fora do script, com a linha destacada. A faixa abaixo do editor mostra itens, duplicados removidos e inválidos. A área **Conferência** explica cada caso; clique no número de uma linha para ir até ela, ou no título para recolher a área, que continua mostrando o total de erros.
 
@@ -31,6 +33,16 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 Cadastro, NCM vigente, regras de IBS e CBS, regras próprias de cada UF e a validade da assinatura **não** são conferidos: passar aqui não garante a autorização. Eventos (cancelamento, carta de correção) e outros documentos, como CT-e, só têm a escrita conferida. Indentar um XML assinado invalida a assinatura, então envie sempre o arquivo original.
 
 Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompany.com.br/base-wcompany/categoria/rejeicoes-nf-e/): **Como resolver** abre o artigo daquele número e **Procurar na base** abre a busca, quando ainda não há artigo. Isso vale também para a rejeição gravada no retorno da SEFAZ (`cStat`). Só o número vai no endereço, nada da nota. Quando publicar artigos novos, rode `npm run rejeicoes` para atualizar a lista.
+
+**NF-e Toolkit** reúne três ferramentas, todas no navegador:
+
+- **Analisador de chave:** separa os 44 dígitos e explica UF, data, emitente, modelo, série, número, tipo de emissão e dígito verificador. Diferencia formato incorreto, dígito verificador incorreto e componente inválido ou desconhecido.
+- **Formatador de chave:** acha as chaves em qualquer texto, mesmo quebradas em linhas ou grudadas, e devolve uma por linha. Nada é completado nem corrigido: chave incompleta fica fora do resultado, com a linha apontada.
+- **Visualizador DANFe:** mostra o XML da aba **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
+
+Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Na aba **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
+
+**Consultar CNPJ** usa a [API pública da CNPJá](https://cnpja.com/docs/api/public-access), sem chave nem cadastro, com limite de 5 consultas por segundo em cada IP. Aceita o CNPJ com ou sem pontuação, no meio de um texto, alfanumérico ou sem os zeros que o Excel apaga, e confere os dígitos antes de enviar. Empresa baixada, inapta ou em recuperação judicial aparece com um aviso no alto. Inscrição estadual, Simples Nacional e Suframa exigem uma chave paga e não são mostrados. As últimas consultas somem ao fechar a página.
 
 **Editores** usam o [CodeMirror](https://codemirror.net): realce de sintaxe, vários cursores, localizar e substituir (Ctrl+H), quebra de linhas e minimapa. A lista de atalhos está no cabeçalho.
 
@@ -69,6 +81,8 @@ src/
       nfeRules.ts         Regras da SEFAZ
       nfeSchema.ts        Validador do esquema, baixado só quando é usado
       schemas/            Esquemas oficiais (.xsd), sem alteração
+    cnpj/               Leitura do CNPJ, consulta à CNPJá e dados da empresa
+    nfe/                Chave de acesso, comparação com o XML e dados do DANFE
     generators/         Leitura dos dados e montagem de cada script
   components/
     ui/                 Campos, botões e painéis reutilizáveis
@@ -77,6 +91,8 @@ src/
       codemirror/         Configuração do editor: atalhos, tema e destaques
     compare/            Aba "Comparar listas"
     xml/                Aba "Validar XML"
+    nfe/                Aba "NF-e Toolkit" e área "Chave de acesso"
+    cnpj/               Aba "Consultar CNPJ"
     settings/           Grupos de parâmetros
     summary/            Conferência
   hooks/              Parâmetros e arrumação da tela salvos, tema e cópia
@@ -97,6 +113,9 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 | Ordem dos grupos de parâmetros | `components/settings/SettingsPanel.tsx` |
 | Um banco de dados novo | `core/dialects.ts` |
 | Uma regra da NF-e | `core/xml/nfeRules.ts` |
+| Os campos da visualização do DANFE | `core/nfe/danfe.ts` e `core/nfe/itemTaxes.ts` |
+| As tabelas da chave de acesso | `core/nfe/accessKey.ts` |
+| Os dados mostrados de uma empresa | `core/cnpj/company.ts` |
 | O esquema da NF-e, quando sair um pacote novo | Os arquivos de `core/xml/schemas/` (link em `core/xml/nfeSchema.ts`) |
 
 **Novo parâmetro:** declare o tipo e o padrão em `core/settings.ts`, use-o no gerador em `core/generators/` e acrescente o campo em `components/settings/`, incluindo-o em `fields` do grupo para o **Restaurar** da seção alcançá-lo.

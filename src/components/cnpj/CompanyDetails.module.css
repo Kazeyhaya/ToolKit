@@ -1,0 +1,153 @@
+.company {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 20px;
+  padding: 18px 20px 16px;
+}
+
+.identity {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.name {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.name button {
+  margin-top: 1px;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin-top: 6px;
+  font-size: 1.07rem;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.status[data-level='success'] {
+  color: var(--success);
+}
+
+.status[data-level='warning'] {
+  color: var(--warning);
+}
+
+.status[data-level='error'] {
+  color: var(--danger);
+}
+
+.alert {
+  display: flex;
+  gap: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+}
+
+.alert svg {
+  flex: none;
+  margin-top: 1px;
+}
+
+.alert[data-level='error'] {
+  background: var(--danger-soft);
+}
+
+.alert[data-level='error'] svg {
+  color: var(--danger);
+}
+
+.alert[data-level='warning'] {
+  background: var(--warning-soft);
+}
+
+.alert[data-level='warning'] svg {
+  color: var(--warning);
+}
+
+/* As linhas entre as seções são o fundo aparecendo no espaço de 1px. */
+.sections {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  gap: 1px;
+  border-block: 1px solid var(--line);
+  background: var(--line);
+}
+
+.sections > * {
+  grid-column: span 2;
+}
+
+.sections > [data-section='partners'],
+.sections > [data-section='activities'] {
+  grid-column: span 3;
+}
+
+@container workspace (max-width: 1080px) {
+  .sections {
+    grid-template-rows: none;
+  }
+
+  .sections > *,
+  .sections > [data-section='partners'] {
+    grid-column: span 3;
+  }
+
+  .sections > [data-section='activities'] {
+    grid-column: 1 / -1;
+  }
+}
+
+@container workspace (max-width: 680px) {
+  .sections > *,
+  .sections > [data-section='partners'] {
+    grid-column: 1 / -1;
+  }
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 10px 20px;
+  background: var(--side);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  font-size: 0.93rem;
+  font-weight: 600;
+  text-underline-offset: 2px;
+}

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
 import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
+import { CnpjTool } from './components/cnpj/CnpjTool'
 import type { CodeEditorHandle } from './components/editor/CodeEditor'
 import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
@@ -8,13 +9,17 @@ import { SqlOutputPanel } from './components/editor/SqlOutputPanel'
 import { Header } from './components/layout/Header'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
+import { NfeTool } from './components/nfe/NfeTool'
 import { XmlTool } from './components/xml/XmlTool'
 import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
+import { groupKey } from './core/nfe/accessKey'
 import type { Settings } from './core/settings'
 import type { SqlMode } from './core/types'
+import { useCnpjLookup } from './hooks/useCnpjLookup'
 import { useLayout, type EditorView } from './hooks/useLayout'
+import { useNfeToolkit } from './hooks/useNfeToolkit'
 import { useWorkspace } from './hooks/useWorkspace'
 
 const PANEL_ID = 'ferramenta'
@@ -27,14 +32,23 @@ export default function App() {
   // Cada aba guarda o próprio texto enquanto a página está aberta.
   const [inputs, setInputs] = useState<Record<SqlMode, string>>({ in: '', update: '', format: '' })
   const [xml, setXml] = useState('')
+  const cnpj = useCnpjLookup()
+  const nfe = useNfeToolkit()
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
 
-  const summaryKey = `${mode}:Conferência`
+  // Estas abas não têm parâmetros: os dados usam a largura toda.
+  const hasSettings = mode !== 'cnpj' && mode !== 'nfe'
+
+  /** Área aberta ou recolhida, lembrada em cada aba. */
+  const areaState = (title: string, isOpenAtFirst: boolean): SummaryState => {
+    const key = `${mode}:${title}`
+    return {
+      isOpen: layout.groups[key] ?? isOpenAtFirst,
+      onToggle: (isOpen) => setGroupOpen(key, isOpen),
+    }
+  }
   const toolProps = {
-    summary: {
-      isOpen: layout.groups[summaryKey] ?? true,
-      onToggle: (isOpen: boolean) => setGroupOpen(summaryKey, isOpen),
-    },
+    summary: areaState('Conferência', true),
     view: layout.editors.input,
     onViewChange: (changes: Partial<EditorView>) => setEditorView('input', changes),
   }
@@ -46,7 +60,7 @@ export default function App() {
   return (
     <div className={styles.app}>
       <Header mode={mode} panelId={PANEL_ID} onModeChange={setMode} />
-      <main className={styles.main} data-panel={layout.panel}>
+      <main className={styles.main} data-panel={hasSettings ? layout.panel : 'none'}>
         <div id={PANEL_ID} className={styles.workspace} role="tabpanel" aria-label="Ferramenta">
           {mode === 'compare' ? (
             <CompareTool
@@ -56,7 +70,34 @@ export default function App() {
               {...toolProps}
             />
           ) : mode === 'xml' ? (
-            <XmlTool settings={settings} input={xml} onChange={setXml} {...toolProps} {...outputProps} />
+            <XmlTool
+              settings={settings}
+              input={xml}
+              onChange={setXml}
+              keyArea={areaState('Chave de acesso', false)}
+              onAnalyzeKey={(key) => {
+                nfe.update({ tool: 'key', key: groupKey(key) })
+                setMode('nfe')
+              }}
+              onOpenDanfe={(invoice) => {
+                nfe.update({ tool: 'danfe', invoice })
+                setMode('nfe')
+              }}
+              {...toolProps}
+              {...outputProps}
+            />
+          ) : mode === 'nfe' ? (
+            <NfeTool
+              state={nfe.state}
+              onChange={nfe.update}
+              xml={xml}
+              onXmlChange={setXml}
+              onOpenXmlTool={() => setMode('xml')}
+              {...toolProps}
+              {...outputProps}
+            />
+          ) : mode === 'cnpj' ? (
+            <CnpjTool {...cnpj} />
           ) : (
             <SqlTool
               key={mode}
@@ -69,18 +110,20 @@ export default function App() {
             />
           )}
         </div>
-        <SettingsPanel
-          settings={settings}
-          size={layout.panel}
-          groups={layout.groups}
-          onChange={updateSection}
-          onReset={() => {
-            resetAll()
-            resetLayout()
-          }}
-          onResize={setPanel}
-          onGroupToggle={setGroupOpen}
-        />
+        {hasSettings && (
+          <SettingsPanel
+            settings={settings}
+            size={layout.panel}
+            groups={layout.groups}
+            onChange={updateSection}
+            onReset={() => {
+              resetAll()
+              resetLayout()
+            }}
+            onResize={setPanel}
+            onGroupToggle={setGroupOpen}
+          />
+        )}
       </main>
     </div>
   )

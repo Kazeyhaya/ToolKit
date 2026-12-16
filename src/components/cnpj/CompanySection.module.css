@@ -1,0 +1,75 @@
+.section {
+  min-width: 0;
+  padding: 14px 20px 18px;
+  background: var(--panel);
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  font-size: 1.07rem;
+  font-weight: 700;
+}
+
+.count {
+  padding: 0 7px;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: 0.93rem;
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(96px, 148px) minmax(0, 1fr);
+  gap: 0 12px;
+  padding: 5px 0;
+}
+
+.field dt {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.field dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.field .empty,
+.empty {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.value {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.value button {
+  margin-top: -2px;
+}
+
+.detail {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+button.more {
+  margin: 6px 0 0 -10px;
+  color: var(--accent);
+}

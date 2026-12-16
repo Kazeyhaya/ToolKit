@@ -1,0 +1,107 @@
+/*
+ * A visualização é sempre azul-marinho, nos dois temas, para ninguém confundi-la
+ * com o documento impresso. Trocar os tokens aqui muda também os botões de dentro.
+ */
+.viewer {
+  --panel: #0b1730;
+  --side: #081126;
+  --field: #11234a;
+  --hover: #1c3466;
+  --line: #24407a;
+  --line-strong: #5f80bf;
+  --ink: #eef4ff;
+  --muted: #a3bde8;
+  --accent: #8abaff;
+  --accent-ink: #06122b;
+  --accent-soft: #1b3770;
+
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+  color: var(--ink);
+  color-scheme: dark;
+}
+
+.banner {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  min-height: 46px;
+  padding: 6px 10px 6px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+
+.banner strong {
+  letter-spacing: 0.02em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.actions button {
+  color: var(--ink);
+}
+
+.select {
+  min-height: 32px;
+  padding: 2px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 68ch;
+  padding: 24px 20px;
+  color: var(--muted);
+}
+
+.failure {
+  display: flex;
+  gap: 8px;
+  color: var(--ink);
+}
+
+.failure svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--danger);
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.start > button:first-child {
+  border-color: var(--line-strong);
+  background: var(--field);
+  color: var(--ink);
+}
+
+/* O papel daria a esta tela a aparência de um documento. */
+@media print {
+  .viewer {
+    display: none;
+  }
+}

@@ -1,0 +1,154 @@
+.tool {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.search {
+  --field-width: 690px;
+
+  flex: none;
+  padding: 16px 20px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--side);
+}
+
+.several {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+
+.result {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 62ch;
+  padding: 24px 20px;
+  color: var(--muted);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 20px;
+  padding: 18px 20px 14px;
+}
+
+.verdict {
+  flex: 1 1 280px;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.status[data-level='success'] {
+  color: var(--success);
+}
+
+.status[data-level='error'] {
+  color: var(--danger);
+}
+
+/* A chave inteira, com um traço sob cada componente, na ordem dos campos abaixo. */
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 20px 18px;
+  font-family: var(--mono);
+  font-size: 1.15rem;
+}
+
+.strip span {
+  border-bottom: 3px solid var(--accent);
+  line-height: 1.5;
+}
+
+.strip span[data-problem='true'] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.parts {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  border-block: 1px solid var(--line);
+  background: var(--line);
+}
+
+.part {
+  padding: 12px 20px 14px;
+  background: var(--panel);
+}
+
+.part[data-problem='true'] {
+  background: var(--danger-soft);
+}
+
+.part dt {
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
+.value {
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.meaning {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  color: var(--muted);
+}
+
+.part[data-problem='true'] .meaning {
+  color: var(--ink);
+}
+
+.problem {
+  display: flex;
+  gap: 5px;
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.problem svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--danger);
+}
+
+@container workspace (max-width: 1080px) {
+  .parts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container workspace (max-width: 420px) {
+  .parts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

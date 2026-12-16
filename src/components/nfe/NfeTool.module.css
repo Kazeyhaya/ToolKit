@@ -1,0 +1,15 @@
+.nav {
+  display: flex;
+  flex: none;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  background: var(--side);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}

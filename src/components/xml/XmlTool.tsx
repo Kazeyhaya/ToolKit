@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import appStyles from '../../App.module.css'
 import { getInputGuide } from '../../core/modes'
 import type { Settings } from '../../core/settings'
+import { findXmlKeys } from '../../core/nfe/xmlKey'
 import { splitLines } from '../../core/text'
 import type { InputSummary, Issue } from '../../core/types'
 import { childElements, type XmlElement } from '../../core/xml/parseXml'
@@ -11,6 +12,7 @@ import { useXmlCheck, type XmlCheck } from '../../hooks/useXmlCheck'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
 import { InputPanel } from '../editor/InputPanel'
 import { OutputPanel } from '../editor/OutputPanel'
+import { XmlKeyArea } from '../nfe/XmlKeyArea'
 import { ResultSummary, type IssueSource, type SummaryState } from '../summary/ResultSummary'
 import { Button } from '../ui/Button'
 
@@ -19,6 +21,10 @@ interface XmlToolProps {
   summary: SummaryState
   input: string
   onChange: (input: string) => void
+  /** Comparação da chave de acesso, aberta ou recolhida. */
+  keyArea: SummaryState
+  onAnalyzeKey: (key: string) => void
+  onOpenDanfe: (invoice: number) => void
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void
   outputView: EditorView
@@ -33,6 +39,9 @@ export function XmlTool({
   summary,
   input,
   onChange,
+  keyArea,
+  onAnalyzeKey,
+  onOpenDanfe,
   view,
   onViewChange,
   outputView,
@@ -49,6 +58,8 @@ export function XmlTool({
   const reading = 'reading' in check ? check.reading : null
   const malformed = check.status === 'malformed' ? check.result.issue : null
   const text = reading ? (isCompact ? reading.compact : reading.formatted.text) : ''
+
+  const keys = useMemo(() => (reading ? findXmlKeys(reading.root, reading.invoices) : []), [reading])
 
   const marks = useMemo(() => {
     const issues = check.status === 'done' ? allIssues(check) : []
@@ -107,6 +118,9 @@ export function XmlTool({
           onViewChange={onOutputViewChange}
         />
       </div>
+      {keys.length > 0 && (
+        <XmlKeyArea keys={keys} {...keyArea} onAnalyze={onAnalyzeKey} onOpenDanfe={onOpenDanfe} />
+      )}
       <ResultSummary
         {...summary}
         size="large"

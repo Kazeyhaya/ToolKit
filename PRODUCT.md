@@ -18,7 +18,7 @@ Transformar códigos e valores colados em SQL pronto para executar, sem erro de 
 
 ## Positioning
 
-Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tudo roda no navegador; nada do que é colado sai do computador.
+Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tudo roda no navegador; nada do que é colado sai do computador. A única exceção é o CNPJ digitado na aba "Consultar CNPJ", enviado à CNPJá, e a tela diz isso.
 
 ## Capabilities and Constraints
 
@@ -26,6 +26,8 @@ Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tud
 - O banco padrão é o SQL Server; há suporte a PostgreSQL, MySQL, Oracle e SQL padrão.
 - Precisa funcionar mesmo com o localStorage bloqueado.
 - Notas fiscais são conferidas no esquema 4.00 e nas regras que só dependem do XML; nada é consultado na SEFAZ.
+- A visualização do DANFE é só para conferência: sem validade fiscal, impressão ou exportação, e com essa identificação sempre à vista.
+- Empresas são consultadas na API pública da CNPJá, sem chave: não traz inscrição estadual nem Simples Nacional.
 - Interface em português do Brasil.
 
 ## Product Principles
@@ -33,6 +35,7 @@ Aponta a linha exata de cada problema e nunca descarta um dado em silêncio. Tud
 1. Na dúvida, bloquear e explicar: um UPDATE incompleto não pode ser copiado.
 2. Todo aviso diz o problema e leva à linha que o causou.
 3. Formatar nunca muda o que o SQL faz.
+4. Nunca inventar: o que falta em uma chave ou em um XML é mostrado como falta.
 
 ## Accessibility & Inclusion
 

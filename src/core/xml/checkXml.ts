@@ -24,7 +24,7 @@ const LAST_ACCEPTED = 200
 const NFE_ROOTS = ['NFe', 'nfeProc', 'enviNFe']
 
 /** Uma nota do XML: avulsa, autorizada ou dentro de um lote. */
-interface Invoice {
+export interface Invoice {
   /** Ex.: "NF-e 1234". */
   label: string
   nfe: XmlElement
@@ -227,7 +227,7 @@ class IssueList {
   }
 }
 
-function findInvoices(root: XmlElement): Invoice[] {
+export function findInvoices(root: XmlElement): Invoice[] {
   const name = localName(root)
   const found =
     name === 'NFe'

@@ -25,6 +25,10 @@
   grid-template-columns: minmax(0, 1fr) 36px;
 }
 
+.main[data-panel='none'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .workspace {
   display: flex;
   flex-direction: column;
@@ -45,7 +49,8 @@
 
 /* O texto de entrada e o formatado têm o mesmo peso. */
 .editors[data-mode='format'],
-.editors[data-mode='xml'] {
+.editors[data-mode='xml'],
+.editors[data-mode='nfe'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
@@ -53,7 +58,8 @@
 @container workspace (max-width: 760px) {
   .editors,
   .editors[data-mode='format'],
-  .editors[data-mode='xml'] {
+  .editors[data-mode='xml'],
+  .editors[data-mode='nfe'] {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
   }

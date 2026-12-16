@@ -41,5 +41,5 @@
     "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
-  "description": "Ferramentas para gerar e formatar SQL, comparar listas e validar XML de nota fiscal"
+  "description": "Ferramentas para gerar e formatar SQL, comparar listas, validar XML de nota fiscal, analisar chaves de acesso e consultar CNPJ"
 }
