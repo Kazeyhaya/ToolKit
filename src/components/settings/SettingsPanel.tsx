@@ -7,6 +7,7 @@ import { Button } from '../ui/Button'
 import { CodeSettingsGroup } from './CodeSettingsGroup'
 import { CompareSettingsGroup } from './CompareSettingsGroup'
 import { DatabaseSettingsGroup } from './DatabaseSettingsGroup'
+import { ExcelSettingsGroup } from './ExcelSettingsGroup'
 import { FormatSettingsGroup } from './FormatSettingsGroup'
 import { GroupStateContext, type GroupState } from './groupState'
 import { InClauseGroup, InLayoutGroup, InReadingGroup } from './InSettingsGroups'
@@ -55,7 +56,7 @@ export function SettingsPanel({
   const database = (
     <DatabaseSettingsGroup
       database={settings.database}
-      isFormatting={mode === 'format'}
+      isFormatting={mode === 'format' || mode === 'excel'}
       onChange={(changes) => onChange('database', changes)}
     />
   )
@@ -126,6 +127,21 @@ export function SettingsPanel({
           {mode === 'format' && (
             <>
               <FormatSettingsGroup
+                options={settings.format}
+                onChange={(changes) => onChange('format', changes)}
+              />
+              {database}
+            </>
+          )}
+          {mode === 'excel' && (
+            <>
+              <ExcelSettingsGroup
+                options={settings.excel}
+                onChange={(changes) => onChange('excel', changes)}
+              />
+              <FormatSettingsGroup
+                title="Formatação do SQL"
+                defaultOpen={false}
                 options={settings.format}
                 onChange={(changes) => onChange('format', changes)}
               />

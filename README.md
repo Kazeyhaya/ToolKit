@@ -1,6 +1,6 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
@@ -9,6 +9,7 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 | **Lista para IN** | Códigos, um por linha ou separados por vírgula | `IN (...)`, `WHERE`, `AND` ou `SELECT` completo, em blocos de até 1000 códigos |
 | **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` ou `JOIN` + `VALUES` |
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
+| **SQL e Excel** | O comando SQL de uma linha, ou uma fórmula do Excel | A fórmula que gera um comando por linha da planilha, ou o SQL que a fórmula gera |
 | **Comparar listas** | Duas listas de códigos | O que está só em A, só em B e em ambas |
 | **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
 | **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML de **Validar XML** | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
@@ -23,6 +24,11 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 **Prefixos e sufixos** completam os nomes: com `a_` e `c_`, `produt` vira `a_produt` e `codigo` vira `c_codigo`.
 
 **Formatar SQL** usa a biblioteca [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) e confere o resultado: se algo além de espaços, quebras de linha e maiúsculas mudar, nada é gerado. Nomes de colunas, textos e comentários ficam como foram colados.
+
+**SQL e Excel** decide a direção pelo texto colado: o que começa com `=` é fórmula, o resto é SQL.
+
+- **SQL para fórmula:** cada valor do comando ganha uma coluna da planilha e um tratamento (texto, código com zeros, número ou data). Coluna em branco deixa o valor fixo. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
+- **Fórmula para SQL:** o comando sai organizado, com cada célula entre chaves (`{E4}`). Preencha valores de exemplo para ver o SQL final. Entende funções em inglês e em português; função desconhecida é apontada, sem resultado inventado.
 
 **Validar XML** confere três coisas, nesta ordem:
 
@@ -81,6 +87,7 @@ src/
       nfeRules.ts         Regras da SEFAZ
       nfeSchema.ts        Validador do esquema, baixado só quando é usado
       schemas/            Esquemas oficiais (.xsd), sem alteração
+    excel/              Leitura e montagem de fórmulas do Excel
     cnpj/               Leitura do CNPJ, consulta à CNPJá e dados da empresa
     nfe/                Chave de acesso, comparação com o XML e dados do DANFE
     generators/         Leitura dos dados e montagem de cada script
@@ -91,6 +98,7 @@ src/
     editor/             Entrada dos dados e SQL gerado
       codemirror/         Configuração do editor: atalhos, tema e destaques
     compare/            "Comparar listas"
+    excel/              "SQL e Excel"
     xml/                "Validar XML"
     nfe/                "NF-e Toolkit" e área "Chave de acesso"
     cnpj/               "Consultar CNPJ"
@@ -115,6 +123,7 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 | Um banco de dados novo | `core/dialects.ts` |
 | Uma regra da NF-e | `core/xml/nfeRules.ts` |
 | Os campos da visualização do DANFE | `core/nfe/danfe.ts` e `core/nfe/itemTaxes.ts` |
+| As funções do Excel que a ferramenta entende | `core/excel/functions.ts` e `core/excel/evaluate.ts` |
 | As tabelas da chave de acesso | `core/nfe/accessKey.ts` |
 | Os dados mostrados de uma empresa | `core/cnpj/company.ts` |
 | O esquema da NF-e, quando sair um pacote novo | Os arquivos de `core/xml/schemas/` (link em `core/xml/nfeSchema.ts`) |

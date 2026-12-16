@@ -54,6 +54,14 @@ export function getInputGuide({ mode, update }: Settings): InputGuide {
       example: UGLY_SQL,
     }
   }
+  if (mode === 'excel') {
+    return {
+      title: 'SQL ou fórmula',
+      description: 'Cole o comando de uma linha para virar fórmula, ou uma fórmula, que começa com =, para virar SQL.',
+      example: EXCEL_EXAMPLE,
+      placeholder: "UPDATE a_tabncm SET c_seqtrib = '...' WHERE c_codigo = '...'\n\nou\n\n=\"UPDATE a_tabncm SET ...\"&A2&\"...\"",
+    }
+  }
   if (mode === 'xml') {
     return {
       title: 'XML original',
@@ -75,6 +83,10 @@ export function getInputGuide({ mode, update }: Settings): InputGuide {
     example: buildColumnExample(update.keyColumn, update.valueColumn, EXAMPLE_VALUES[update.valueType]),
   }
 }
+
+const EXCEL_EXAMPLE = `UPDATE a_tabncm SET c_seqtrib = (
+  SELECT c_seq FROM a_trib_rt WHERE c_ibs_cst = '200' AND c_ibs_classtrib = '200032'
+) WHERE c_codigo = '30049099';`
 
 const UGLY_SQL = `select p.c_codigo,p.c_descr, sum(v.n_qtde) as total,case when p.c_status='A' then 'Ativo' else 'Inativo' end situacao
 from a_produt p inner join a_venda v on v.c_codprod=p.c_codigo

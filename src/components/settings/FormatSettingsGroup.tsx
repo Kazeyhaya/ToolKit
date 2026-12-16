@@ -6,15 +6,18 @@ import { INDENT_STYLE_OPTIONS, LOGICAL_OPERATOR_OPTIONS, TEXT_CASE_OPTIONS } fro
 import { SettingsGroup } from './SettingsGroup'
 
 interface FormatSettingsGroupProps {
+  title?: string
+  defaultOpen?: boolean
   options: FormatSettings
   onChange: (changes: Partial<FormatSettings>) => void
 }
 
-/** Aparência do SQL no modo "Formatar SQL". */
-export function FormatSettingsGroup({ options, onChange }: FormatSettingsGroupProps) {
+/** Aparência do SQL em "Formatar SQL" e "SQL e Excel". */
+export function FormatSettingsGroup({ title = 'Formatação', defaultOpen, options, onChange }: FormatSettingsGroupProps) {
   return (
     <SettingsGroup
-      title="Formatação"
+      title={title}
+      defaultOpen={defaultOpen}
       values={options}
       defaults={DEFAULT_SETTINGS.format}
       fields={['keywordCase', 'functionCase', 'indentStyle', 'logicalOperator', 'indent', 'useTabs', 'linesBetween', 'expressionWidth']}

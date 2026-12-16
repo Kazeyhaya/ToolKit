@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_SETTINGS, type ExcelSettings } from '../settings'
+import { evaluate, type CellValues } from './evaluate'
+import { parseFormula } from './parseFormula'
+import { readSqlValues } from './sqlValues'
+import { columnName, sqlToFormula, type ValueChoices } from './toFormula'
+import { formulaToSql, isFormula } from './toSql'
+
+const toFormula = (sql: string, choices: ValueChoices = {}, options: Partial<ExcelSettings> = {}) =>
+  sqlToFormula(sql, { ...DEFAULT_SETTINGS.excel, ...options }, choices)
+
+const calculate = (source: string, cells: CellValues = {}) => {
+  const formula = parseFormula(source)
+  return evaluate(formula.root, formula, cells)
+}
+const toSql = (formula: string, cells: CellValues = {}) =>
+  formulaToSql(formula, { ...DEFAULT_SETTINGS, mode: 'excel' }, cells)
+const flat = (sql: string) => sql.replace(/\s+/g, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
+
+/** Fórmula enviada por quem pediu a ferramenta. */
+const REAL_FORMULA = `="UPDATE a_tabncm SET c_seqtrib = (SELECT c_seq FROM a_trib_rt WHERE c_ibs_cst = '"&SUBSTITUTE(E4;"'";"")&"' AND c_ibs_classtrib = '"&SUBSTITUTE(F4;"'";"")&"') WHERE c_codigo = '"&TEXT(VALUE(SUBSTITUTE(A4;"'";""));"00000")&"';"`
+const REAL_SQL =
+  "UPDATE a_tabncm SET c_seqtrib = (SELECT c_seq FROM a_trib_rt WHERE c_ibs_cst = '200' AND c_ibs_classtrib = '200032') WHERE c_codigo = '30049099';"
+
+describe('SQL para fórmula', () => {
+  it('monta a fórmula pedida', () => {
+    const { text, issues } = toFormula(
+      REAL_SQL,
+      {
+        'c_ibs_cst#1': { column: 'e', treatment: 'text' },
+        'c_ibs_classtrib#1': { column: 'F', treatment: 'text' },
+        'c_codigo#1': { column: 'A', digits: 5 },
+      },
+      { row: 4, apostrophe: 'remove' },
+    )
+    expect(text).toBe(REAL_FORMULA)
+    const multiline = toFormula(REAL_SQL.replace('(SELECT', '(\n  SELECT').replace("') WHERE", "'\n) WHERE"))
+    expect(multiline.text).toBe(toFormula(REAL_SQL).text)
+    expect(issues).toMatchObject([{ level: 'success' }])
+  })
+
+  it('sugere colunas em ordem e o tratamento pelo valor', () => {
+    const { values } = toFormula("update t set a = 'x', b = 1.5, d = '2026-12-31', e = -3 where cod = '00389'")
+    expect(values.map(({ value, column, treatment }) => [value.field, value.raw, column, treatment])).toEqual([
+      ['a', "'x'", 'A', 'text'],
+      ['b', '1.5', 'B', 'number'],
+      ['d', "'2026-12-31'", 'C', 'date'],
+      ['e', '-3', 'D', 'number'],
+      ['cod', "'00389'", 'E', 'code'],
+    ])
+    expect(values[4].digits).toBe(5)
+  })
+
+  it('devolve o SQL original quando as células têm os mesmos valores', () => {
+    const cases: [sql: string, cells: CellValues][] = [
+      [REAL_SQL, { A2: '200', B2: '200032', C2: '30049099' }],
+      ["update t set a = 'Copo d''água', b = 12.5 where c = '00007'", { A2: "Copo d'água", B2: '12,5', C2: '7' }],
+      ["insert into t (a, b) values ('x', '20261231')", { A2: 'x', B2: '31/12/2026' }],
+      ["update t set a = '2026-01-05' where b = N'y'", { A2: '05/01/2026', B2: 'y' }],
+      [`update [t] set "col" = '5"' where a = 1`, { A2: '5"', B2: '1' }],
+      [`update t set a = 'x', ${'b = b + 0, '.repeat(60)}c = 2 where d = -3`, { A2: 'x', B2: '2', C2: '-3' }],
+    ]
+    for (const language of ['en', 'pt'] as const) {
+      for (const [sql, cells] of cases) {
+        expect(calculate(toFormula(sql, {}, { language }).text, cells)).toBe(sql)
+      }
+    }
+  })
+
+  it('reconhece os campos de INSERT, IN, LIKE e BETWEEN', () => {
+    const fields = (sql: string) =>
+      readSqlValues(sql).values.map(({ field, raw, isCandidate }) => `${field} ${raw} ${isCandidate}`)
+    expect(fields("insert into t (a, [b c]) values ('1', isnull(2, 3)), ('4', 5)")).toEqual([
+      "a '1' true",
+      'isnull 2 false',
+      'isnull 3 false',
+      "a '4' true",
+      'b c 5 true',
+    ])
+    expect(
+      fields("select top 10 * from t where a in ('1','2') and b like '%x%' and c between 1 and 2 and d = 'y'"),
+    ).toEqual(['top 10 false', "a '1' false", "a '2' false", "b '%x%' true", 'c 1 true', 'c 2 true', "d 'y' true"])
+    expect(fields('update t set n = n + 5 where 1 = 1')).toEqual(['n 5 false', 'n 1 false', 'n 1 false'])
+  })
+
+  it('aceita células escritas no SQL', () => {
+    const { text } = toFormula("update t set a = '{E4}', b = {$C$4} where c like '%{D4}%'")
+    expect(text).toBe(
+      `="update t set a = '"&SUBSTITUTE(E4;"'";"''")&"', b = "&SUBSTITUTE(C4;",";".")&" where c like '%"&SUBSTITUTE(D4;"'";"''")&"%'"`,
+    )
+    expect(toFormula("update t set a = '{E}' where b = 'x'", {}, { row: 9 }).text).toContain('SUBSTITUTE(E9;')
+  })
+
+  it('usa funções em português e vírgula', () => {
+    const { text } = toFormula("delete from t where c = '007'", {}, { language: 'pt', separator: 'comma' })
+    expect(text).toBe(`="delete from t where c = '"&TEXTO(VALOR(SUBSTITUIR(A2,"'","")),"000")&"'"`)
+  })
+
+  it('fica em uma linha e divide textos longos', () => {
+    const { text, issues } = toFormula(
+      `update t -- nota\nset a = 'x',\n  ${'"nome" = null, '.repeat(40)}\n  b = 'l1\nl2'\nwhere c = 1`,
+      { 'b#1': { column: '' } },
+    )
+    expect(text).not.toMatch(/[\r\n]/)
+    expect(text).not.toContain('nota')
+    expect(text).toContain(`'l1"&CHAR(10)&"l2'`)
+    for (const piece of text.match(/"(?:[^"]|"")*"/g) ?? []) expect(piece.length - 2).toBeLessThanOrEqual(255)
+    expect(issues.some(({ message }) => message.includes('comentários'))).toBe(true)
+  })
+
+  it('bloqueia o que o Excel não aceita e avisa sobre riscos', () => {
+    const sql = 'update t set a = 1 where b = 2'
+    expect(toFormula(sql, { 'a#1': { column: 'A1' } }).blocked).toContain('coluna')
+    expect(toFormula(sql, { 'a#1': { column: 'XFE' } }).blocked).toContain('coluna')
+    const long = `update t set a = '${'x'.repeat(9000)}' where b = 1`
+    expect(toFormula(long, { 'a#1': { column: '' } }).blocked).toContain('longa')
+    expect(toFormula("update t\nset a = 'x").issues[0]).toMatchObject({ level: 'error', lines: [2] })
+    expect(toFormula("update t set a = 'sem where'").issues[0].message).toContain('não tem WHERE')
+    expect(toFormula('select a from t').issues[0].message).toContain('Nenhum valor')
+  })
+
+  it('avisa quando campos diferentes usam a mesma coluna', () => {
+    const sql = "update t set a = 'x' where cod = '00389'"
+    expect(toFormula(sql).issues).toHaveLength(1)
+    expect(toFormula(sql, { 'cod#1': { column: 'a' } }).issues[0]).toMatchObject({
+      level: 'warning',
+      message: 'A coluna A está em mais de um campo: a, cod. Confira se é isso mesmo.',
+    })
+  })
+
+  it('nomeia as colunas como o Excel', () => {
+    expect([0, 25, 26, 701, 702].map(columnName)).toEqual(['A', 'Z', 'AA', 'ZZ', 'AAA'])
+  })
+})
+
+describe('Fórmula para SQL', () => {
+  it('calcula a fórmula pedida', () => {
+    const { text, issues, cells } = toSql(REAL_FORMULA, { E4: '200', F4: '200032', A4: "'30049099" })
+    expect(flat(text)).toBe(REAL_SQL)
+    expect(text.split('\n').length).toBeGreaterThan(5)
+    expect(issues).toEqual([])
+    expect(cells).toEqual([
+      { name: 'E4', usage: `SUBSTITUTE(E4;"'";"")` },
+      { name: 'F4', usage: `SUBSTITUTE(F4;"'";"")` },
+      { name: 'A4', usage: `TEXT(VALUE(SUBSTITUTE(A4;"'";""));"00000")` },
+    ])
+  })
+
+  it('mostra as células que ainda não têm valor', () => {
+    const { text, issues } = toSql(REAL_FORMULA, { E4: '200', F4: '' })
+    expect(text).toContain("c_ibs_cst = '200'")
+    expect(text).toContain("c_ibs_classtrib = '{F4}'")
+    expect(text).toContain("c_codigo = '{A4}'")
+    expect(issues[0].message).toContain('{F4}, {A4} marcam')
+  })
+
+  it('lê português, CONCATENAR, outra aba e cifrões', () => {
+    const formula = `=CONCATENAR("delete from t where a = '";TEXTO($A$1;"00000");"' and b = ";'Minha aba'!b2)`
+    expect(toSql(formula, { A1: '7', "'Minha aba'!B2": '3' }).text).toBe(
+      "DELETE FROM t\nWHERE\n  a = '00007'\n  AND b = 3",
+    )
+  })
+
+  it('escolhe o comando completo quando há condição sem valor', () => {
+    const formula = `=IF(A1="";"";"update t set a = "&IF(B1="";"NULL";"'"&B1&"'")&" where c = "&A1)`
+    const { text, issues } = toSql(formula)
+    expect(flat(text)).toBe("UPDATE t SET a = '{B1}' WHERE c = {A1}")
+    expect(issues[0].message).toContain('condição')
+    expect(flat(toSql(formula, { A1: '5', B1: 'x' }).text)).toBe("UPDATE t SET a = 'x' WHERE c = 5")
+  })
+
+  it('explica fórmulas com problema', () => {
+    expect(toSql('="update t set a = 1').issues[0].message).toContain('aspas')
+    expect(toSql('=“update”').issues[0].message).toContain('aspas curvas')
+    expect(toSql('="a"&TEXT(A1;"0"').issues[0].message).toContain('parêntese')
+    expect(toSql('="a"&').issues[0].message).toContain('termina antes')
+    expect(toSql('="a = "&VALUE(A1)', { A1: 'abc' }).issues[0].message).toContain('#VALOR!')
+    const lookup = toSql('="update t set a = "&VLOOKUP(A1;Plan2!B:C;2)&" where b = 1"', { A1: '1' })
+    expect(lookup.issues[0].message).toContain('VLOOKUP')
+    expect(lookup.text).toContain('a = {A1}')
+  })
+
+  it('calcula como o Excel', () => {
+    expect(calculate('=TEXT(1234,5;"#.##0,00")')).toBe('1.234,50')
+    expect(calculate('=TEXT(A1;"aaaa-mm-dd")', { A1: '05/01/2026' })).toBe('2026-01-05')
+    expect(calculate('=TEXT(A1,"yyyymmdd")', { A1: '2026-12-31' })).toBe('20261231')
+    expect(calculate('=LEFT("abcd",2)&RIGHT("abcd",1)&MID("abcd",2,2)&LEN("abc")')).toBe('abdbc3')
+    expect(calculate('=1+2*3&"-"&-2^2')).toBe('7-4')
+    expect(calculate('=SUBSTITUTE("a-b-c","-","",2)&UPPER(TRIM(" x  y "))')).toBe('a-bcX Y')
+    expect(calculate('=IFERROR(VALUE("x"),"erro")')).toBe('erro')
+    expect(calculate('=A1*2', { A1: '1,5' })).toBe('3')
+    expect(calculate('=VALUE(A1)&"x"', { A1: '1.250' })).toBe('1.25x')
+    expect(calculate('=TEXT(VALUE(A1);"0000")', { A1: '1.250' })).toBe('1250')
+  })
+
+  it('separa fórmula de SQL', () => {
+    expect(isFormula(REAL_FORMULA)).toBe(true)
+    expect(isFormula('"=""update""&A1"')).toBe(true)
+    expect(isFormula(REAL_SQL)).toBe(false)
+    expect(toSql('"=""delete from t where a = ""&A1"', { A1: '1' }).text).toContain('a = 1')
+  })
+})

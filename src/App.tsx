@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
 import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
 import { CnpjTool } from './components/cnpj/CnpjTool'
+import { ExcelTool } from './components/excel/ExcelTool'
 import type { CodeEditorHandle } from './components/editor/CodeEditor'
 import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
@@ -18,6 +19,7 @@ import { getInputGuide } from './core/modes'
 import type { Settings } from './core/settings'
 import type { SqlMode } from './core/types'
 import { useCnpjLookup } from './hooks/useCnpjLookup'
+import { useExcelTool } from './hooks/useExcelTool'
 import { useLayout, type EditorView } from './hooks/useLayout'
 import { useNfeToolkit } from './hooks/useNfeToolkit'
 import { useWorkspace } from './hooks/useWorkspace'
@@ -30,6 +32,7 @@ export default function App() {
   // Cada ferramenta guarda o próprio texto enquanto a página está aberta.
   const [inputs, setInputs] = useState<Record<SqlMode, string>>({ in: '', update: '', format: '' })
   const [xml, setXml] = useState('')
+  const excel = useExcelTool()
   const cnpj = useCnpjLookup()
   const nfe = useNfeToolkit()
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
@@ -82,6 +85,8 @@ export default function App() {
                 onChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
                 {...toolProps}
               />
+            ) : mode === 'excel' ? (
+              <ExcelTool {...excel} settings={settings} {...toolProps} {...outputProps} />
             ) : mode === 'xml' ? (
               <XmlTool
                 settings={settings}

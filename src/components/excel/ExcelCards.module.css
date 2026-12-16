@@ -1,0 +1,139 @@
+.card {
+  composes: card from '../ui/Card.module.css';
+  position: relative;
+  flex: none;
+  max-height: 38%;
+  padding: 11px 16px 10px;
+  overflow: auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+  margin-bottom: 4px;
+}
+
+.header h2 {
+  font-size: 1rem;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.table {
+  width: 100%;
+  max-width: 900px;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 4px 16px 4px 0;
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.table tbody th,
+.table tbody td {
+  border-top: 1px solid var(--line);
+}
+
+.table tbody th {
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: 0.93rem;
+  overflow-wrap: anywhere;
+}
+
+.table .code {
+  min-width: 110px;
+}
+
+.column,
+.treatment,
+.treatment label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.treatment {
+  flex-wrap: wrap;
+}
+
+.column input {
+  width: 62px;
+  text-transform: uppercase;
+}
+
+.column input::placeholder {
+  text-transform: none;
+}
+
+/* A célula que entra na fórmula, ao lado da letra digitada. */
+.cell {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.93rem;
+}
+
+.treatment select {
+  width: 170px;
+}
+
+.treatment input {
+  width: 62px;
+}
+
+.fixed {
+  color: var(--muted);
+}
+
+.sample {
+  width: 240px;
+}
+
+/* Empilhado no celular, cada valor vira um bloco. */
+@media (max-width: 1023px) {
+  .card {
+    max-height: none;
+  }
+}
+
+@container workspace (max-width: 560px) {
+  .table thead {
+    display: none;
+  }
+
+  .table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 10px;
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .table tbody th,
+  .table tbody td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .treatment select {
+    width: 100%;
+  }
+}

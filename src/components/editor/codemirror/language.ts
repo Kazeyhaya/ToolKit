@@ -10,7 +10,7 @@ import {
 import { EditorState, type Extension } from '@codemirror/state'
 import { keymap } from '@codemirror/view'
 import { Tag, tags } from '@lezer/highlight'
-import { dataParser, sqlParser, type SqlTokenKind } from '../../../core/sqlHighlight'
+import { dataParser, formulaParser, sqlParser, type SqlTokenKind } from '../../../core/sqlHighlight'
 
 /** Liga a classificação de core/sqlHighlight.ts às cores de styles/tokens.css. */
 
@@ -59,16 +59,17 @@ const xmlLanguage: Extension = [
   keymap.of(foldKeymap),
 ]
 
-export type EditorLanguage = 'sql' | 'data' | 'xml'
+export type EditorLanguage = 'sql' | 'data' | 'xml' | 'formula'
 
 const LANGUAGES: Record<EditorLanguage, Extension> = {
   sql: StreamLanguage.define({ ...sqlParser, tokenTable }),
   data: StreamLanguage.define({ ...dataParser, tokenTable }),
   xml: xmlLanguage,
+  formula: StreamLanguage.define({ ...formulaParser, tokenTable }),
 }
 
 /** Nos dados, o Tab separa colunas do Excel: largo o bastante para alinhar os valores. */
-const TAB_SIZE: Record<EditorLanguage, number> = { sql: 4, data: 12, xml: 4 }
+const TAB_SIZE: Record<EditorLanguage, number> = { sql: 4, data: 12, xml: 4, formula: 4 }
 
 export const languageExtension = (language: EditorLanguage): Extension => [
   LANGUAGES[language],

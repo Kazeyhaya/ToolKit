@@ -145,6 +145,25 @@ function readName(stream: StringStream, state: State): SqlTokenKind {
   return isTable ? 'table' : 'column'
 }
 
+/** Fórmula do Excel: textos, células e funções. */
+export const formulaParser: StreamParser<{ isOpen: boolean }> = {
+  name: 'fórmula',
+  startState: () => ({ isOpen: false }),
+  token(stream, state): SqlTokenKind | null {
+    if (state.isOpen || stream.eat('"')) {
+      stream.match(/^(?:[^"]|"")*/)
+      state.isOpen = !stream.eat('"')
+      return 'string'
+    }
+    if (stream.eatSpace()) return null
+    if (stream.match(/^\$?[A-Za-z]{1,3}\$?\d+(?![\p{L}\d_(.])/u)) return 'table'
+    if (stream.match(/^[\p{L}_][\p{L}\d_.]*/u)) return stream.peek() === '(' ? 'function' : 'column'
+    if (stream.match(/^\d+(?:[.,]\d+)?/)) return 'number'
+    stream.next()
+    return null
+  },
+}
+
 /** Dados colados: números em uma cor, textos em outra. */
 export const dataParser: StreamParser<null> = {
   name: 'dados',

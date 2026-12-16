@@ -24,6 +24,7 @@ const PATHS = {
   list: 'M9 6h11M9 12h11M9 18h11M4.5 6v.01M4.5 12v.01M4.5 18v.01',
   edit: 'M4 20h4L19.5 8.5l-4-4L4 16zM13 7l4 4',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14',
+  sheet: 'M4 4h16v16H4zM4 9.5h16M4 14.8h16M10 4v16',
   compare: 'M9 6a6 6 0 1 0 0 12A6 6 0 0 0 9 6zM15 6a6 6 0 1 0 0 12 6 6 0 0 0 0-12z',
   fileCheck: 'M14 3H6v18h12V7zM14 3v4h4M9 14l2 2 4-4',
   receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9.5 8h5M9.5 12h5',

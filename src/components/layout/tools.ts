@@ -33,6 +33,12 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         description: 'Organiza um SQL bagunçado sem mudar o que ele faz.',
       },
       {
+        value: 'excel',
+        label: 'SQL e Excel',
+        icon: 'sheet',
+        description: 'Transforma um SQL em fórmula do Excel, e uma fórmula no SQL que ela gera.',
+      },
+      {
         value: 'compare',
         label: 'Comparar listas',
         icon: 'compare',

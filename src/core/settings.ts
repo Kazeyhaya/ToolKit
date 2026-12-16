@@ -1,4 +1,5 @@
 import type { DialectId } from './dialects'
+import type { ExcelLanguage } from './excel/functions'
 import type { Mode } from './types'
 
 /*
@@ -126,6 +127,17 @@ export interface XmlSettings {
   checkRules: boolean
 }
 
+/** Ferramenta "SQL e Excel". */
+export interface ExcelSettings {
+  language: ExcelLanguage
+  /** Separador dos argumentos das funções. */
+  separator: 'semicolon' | 'comma'
+  /** Linha da planilha que recebe a fórmula. */
+  row: number
+  /** Apóstrofo dentro de um texto. "keep" dobra no SQL, como em D''Ávila. */
+  apostrophe: 'keep' | 'remove'
+}
+
 export interface Settings {
   mode: Mode
   codes: CodeSettings
@@ -136,6 +148,7 @@ export interface Settings {
   format: FormatSettings
   compare: CompareSettings
   xml: XmlSettings
+  excel: ExcelSettings
 }
 
 /** Seções que agrupam parâmetros (tudo menos o modo). */
@@ -199,6 +212,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   compare: { codeType: 'numeric', order: 'original', format: 'lines' },
   xml: { indent: 2, useTabs: false, checkRules: true },
+  excel: { language: 'en', separator: 'semicolon', row: 2, apostrophe: 'keep' },
 }
 
 /**
@@ -226,7 +240,7 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
   (key): key is SettingsSection => key !== 'mode',
 )
 
-const MODES: readonly Mode[] = ['in', 'update', 'format', 'compare', 'xml', 'nfe', 'cnpj']
+const MODES: readonly Mode[] = ['in', 'update', 'format', 'excel', 'compare', 'xml', 'nfe', 'cnpj']
 
 const isMode = (value: unknown): value is Mode =>
   typeof value === 'string' && (MODES as readonly string[]).includes(value)
@@ -249,6 +263,7 @@ export function mergeWorkspace(saved: unknown): Workspace {
       in: read('in'),
       update: read('update'),
       format: read('format'),
+      excel: read('excel'),
       compare: read('compare'),
       xml: read('xml'),
       nfe: read('nfe'),
