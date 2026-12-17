@@ -169,7 +169,8 @@ function suggestDigits({ content }: SqlValue, minimum: number): number {
 }
 
 function suggestTreatment({ content, isQuoted, cell }: SqlValue, isProduct: boolean): Treatment {
-  if (isProduct && (cell || /^\d+$/.test(content))) return 'code'
+  // Vazio ou com um texto de exemplo ('' ou 'codigo') também é código. Só letra com número, como A12, não é.
+  if (isProduct && (cell || /^(?:\d+|\D*)$/.test(content))) return 'code'
   if (!isQuoted) return 'number'
   if (ISO_DATE.test(content)) return 'date'
   return /^\d+$/.test(content) ? 'code' : 'text'

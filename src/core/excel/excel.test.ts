@@ -164,6 +164,21 @@ describe('SQL para fórmula', () => {
     ).toEqual(['code 5', 'code 2'])
   })
 
+  it('completa com zeros também quando o SQL vem com o código vazio', () => {
+    const sql = "update a_produt set c_codncm = '' where c_codigo = ''"
+    const { text, values } = toFormula(sql, { 'c_codncm#1': { column: 'B3' }, 'c_codigo#1': { column: 'A3' } })
+    expect(values.map(({ treatment }) => treatment)).toEqual(['text', 'code'])
+    for (const [typed, code] of [['7349', '07349'], ['453', '00453'], ['12448', '12448'], ['07349', '07349']]) {
+      expect(calculate(text, { A3: typed, B3: '15159090' })).toBe(
+        `update a_produt set c_codncm = '15159090' where c_codigo = '${code}'`,
+      )
+    }
+    const treatment = (code: string) =>
+      toFormula(`delete from a_produt where c_codigo = '${code}'`).values[0].treatment
+    expect(treatment('codigo')).toBe('code')
+    expect(treatment('A12')).toBe('text')
+  })
+
   it('coloca aspas no código que estava como número', () => {
     const { text, issues } = toFormula('delete from a_produt where c_codigo = 389')
     expect(calculate(text, { A2: '389' })).toBe("delete from a_produt where c_codigo = '00389'")
