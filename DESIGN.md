@@ -71,7 +71,7 @@ Uma tela calma, em que os dados e o SQL chamam mais atenção que a interface: m
 
 ### Sintaxe
 
-SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais comandos em violeta, funções em magenta, tabelas em ciano e negrito, colunas em azul-aço, textos em terra, números em oliva e comentários em cinza. Tokens `--sql-*`. No XML, tags em azul e atributos em magenta (`--xml-*`).
+SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais comandos em violeta, funções em magenta, tabelas em ciano e negrito, colunas em azul-aço, textos em terra, números em oliva e comentários em cinza. Tokens `--sql-*`. No XML, tags em azul e atributos em magenta (`--xml-*`). No JSON, nomes dos campos em azul e negrito (`--json-name`), `true`, `false` e `null` em violeta, pontuação em cinza e uma linha vertical por nível.
 
 ## Typography
 

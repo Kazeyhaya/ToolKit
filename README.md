@@ -1,6 +1,6 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso, consulta empresas pelo CNPJ, confere CPF e CNPJ, gera dados de teste, limpa e converte textos e calcula datas. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso, consulta empresas pelo CNPJ, confere CPF e CNPJ, gera dados de teste, organiza JSON, limpa e converte textos e calcula datas. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
@@ -16,6 +16,7 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 | **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
 | **Validar documentos** | Uma lista de CPF e CNPJ | A situação de cada um, com o motivo do erro |
 | **Dados de teste** | O tipo, a quantidade e o estado | CPF, CNPJ, pessoas ou empresas fictícios, em lista para o Excel ou `INSERT` |
+| **Formatar JSON** | Um JSON | O JSON organizado ou em uma linha, o erro com a linha, ou uma tabela para o Excel |
 | **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, ou o hash |
 | **Calcular datas** | Duas datas, ou uma data e um prazo | Dias corridos e úteis, ou a data final |
 
@@ -62,6 +63,8 @@ Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esq
 
 **Dados de teste** são sorteados. Os documentos passam na validação, mas um número pode coincidir com um real: use só em ambiente de teste. Os e-mails usam `example.com`, que não pertence a ninguém.
 
+**Formatar JSON** usa um leitor próprio, e não o do navegador: números longos não são arredondados, campos repetidos não somem e o erro vem em português, com a linha, a coluna e o trecho. Só o primeiro erro é mostrado, porque os seguintes costumam ser consequência dele. Um JSON guardado dentro de um texto, com `\"` no lugar das aspas, é aberto sozinho. Na tabela, objeto dentro de objeto vira coluna (`cliente.nome`), e listas de mesmo caminho, como os itens de cada pedido, viram uma só. A área **Conferência** diz quais colunas precisam estar no formato Texto antes de colar no Excel.
+
 **Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar.
 
 **Calcular datas** conta dias úteis de segunda a sexta, sem descontar feriados.
@@ -107,6 +110,7 @@ src/
     cnpj/               Leitura do CNPJ, consulta à CNPJá e dados da empresa
     nfe/                Chave de acesso, comparação com o XML e dados do DANFE
     documents/          Conferência de CPF e CNPJ em lista e dados de teste
+    json/               Leitura, formatação e tabela de JSON
     texts/              Limpeza de texto, Base64, URL e hashes
     dates/              Contas com datas
     generators/         Leitura dos dados e montagem de cada script
@@ -122,6 +126,7 @@ src/
     nfe/                "NF-e Toolkit" e área "Chave de acesso"
     cnpj/               "Consultar CNPJ"
     data/               "Validar documentos" e "Dados de teste"
+    json/               "Formatar JSON"
     texts/              "Textos e códigos"
     dates/              "Calcular datas"
     help/               Ícone de ajuda e página "Ajuda"

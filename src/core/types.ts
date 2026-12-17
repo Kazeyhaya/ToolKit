@@ -11,6 +11,7 @@ export type ToolMode =
   | 'cnpj'
   | 'documents'
   | 'testdata'
+  | 'json'
   | 'text'
   | 'dates'
 

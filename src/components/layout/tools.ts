@@ -90,6 +90,12 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
     title: 'Utilidades',
     tools: [
       {
+        value: 'json',
+        label: 'Formatar JSON',
+        icon: 'braces',
+        description: 'Organiza o JSON, aponta o erro e transforma listas em tabela para o Excel.',
+      },
+      {
         value: 'text',
         label: 'Textos e códigos',
         icon: 'text',

@@ -121,6 +121,20 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'No INSERT, troque os nomes das colunas pelos da sua tabela.',
     ],
   },
+  json: {
+    when: 'Uma API ou um log trouxe um JSON difícil de ler, ou você quer levar a lista dele para o Excel.',
+    steps: [
+      'Cole o JSON ou abra o arquivo. Se houver erro, a Conferência mostra a linha e o motivo.',
+      'Em O que gerar, escolha organizado, em uma linha ou a tabela para o Excel.',
+      'Na tabela, escolha em Lista o que vira linha. Copie o resultado.',
+    ],
+    tips: [
+      'Para ler melhor, recolha os grupos pelas setas ou marque Grupos curtos em uma linha.',
+      'Os valores não mudam: números longos e campos repetidos ficam como foram colados.',
+      'Repetir os dados de fora da lista põe, por exemplo, o número do pedido em cada item.',
+      'A Conferência diz quais colunas deixar no formato Texto do Excel antes de colar.',
+    ],
+  },
   text: {
     when: 'Um texto precisa de ajuste antes de ir para o banco, ou uma integração mandou um código que você quer abrir.',
     steps: [
@@ -148,12 +162,16 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
 export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Consultar vários códigos no banco', mode: 'in' },
   { need: 'Gravar no banco o que está na planilha', mode: 'update' },
+  { need: 'Entender um SQL bagunçado', mode: 'format' },
   { need: 'Gerar comandos SQL dentro do Excel', mode: 'excel' },
   { need: 'Entender por que a nota foi rejeitada', mode: 'xml' },
   { need: 'Saber o que falta entre duas listas', mode: 'compare' },
+  { need: 'Preencher o cadastro de uma empresa', mode: 'cnpj' },
   { need: 'Achar CPF ou CNPJ errado', mode: 'documents' },
   { need: 'Criar clientes para testar', mode: 'testdata' },
+  { need: 'Levar um JSON para o Excel', mode: 'json' },
   { need: 'Abrir um conteúdo em Base64', mode: 'text' },
+  { need: 'Calcular um prazo ou vencimento', mode: 'dates' },
 ]
 
 /** O que funciona do mesmo jeito em várias ferramentas. */

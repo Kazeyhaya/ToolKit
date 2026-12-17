@@ -53,6 +53,7 @@
   --sql-comment: light-dark(#5e6771, #8f99a4);
   --xml-tag: var(--sql-select);
   --xml-attribute: var(--sql-function);
+  --json-name: var(--sql-select);
 
   --sans: 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
   --mono: 'Cascadia Code', 'Cascadia Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;

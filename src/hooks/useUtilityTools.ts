@@ -1,11 +1,16 @@
 import { addToDate, parseDate, toIso, today, type DateUnit } from '../core/dates/dates'
 import { DEFAULT_DOCUMENT_OPTIONS, type DocumentOptions } from '../core/documents/checkDocuments'
 import { DEFAULT_TEST_DATA_OPTIONS, type TestDataOptions } from '../core/documents/testData'
+import { DEFAULT_JSON_OPTIONS, type JsonOptions } from '../core/json/processJson'
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions } from '../core/texts/cleanText'
 import type { Conversion } from '../core/texts/convertText'
 import { useToolState } from './useToolState'
 
 export interface DocumentsState extends DocumentOptions {
+  text: string
+}
+
+export interface JsonState extends JsonOptions {
   text: string
 }
 
@@ -33,6 +38,7 @@ export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 
 const INITIAL_DOCUMENTS: DocumentsState = { ...DEFAULT_DOCUMENT_OPTIONS, text: '' }
 const createTestData = (): TestDataOptions => ({ ...DEFAULT_TEST_DATA_OPTIONS, seed: newSeed() })
+const INITIAL_JSON: JsonState = { ...DEFAULT_JSON_OPTIONS, text: '' }
 const INITIAL_TEXT: TextState = {
   tab: 'clean',
   text: '',
@@ -49,15 +55,17 @@ const createDates = (): DatesState => ({
   unit: 'days',
 })
 
-/** Estado de "Validar documentos", "Dados de teste", "Textos e códigos" e "Calcular datas". */
+/** Estado de "Validar documentos", "Dados de teste", "Formatar JSON", "Textos e códigos" e "Calcular datas". */
 export function useUtilityTools() {
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)
   const [testData, updateTestData] = useToolState(createTestData)
+  const [json, updateJson] = useToolState(INITIAL_JSON)
   const [text, updateText] = useToolState(INITIAL_TEXT)
   const [dates, updateDates] = useToolState(createDates)
   return {
     documents: { state: documents, onChange: updateDocuments },
     testData: { state: testData, onChange: updateTestData },
+    json: { state: json, onChange: updateJson },
     text: { state: text, onChange: updateText },
     dates: { state: dates, onChange: updateDates },
   }

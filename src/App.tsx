@@ -6,6 +6,7 @@ import { DocumentsTool } from './components/data/DocumentsTool'
 import { TestDataTool } from './components/data/TestDataTool'
 import { DatesTool } from './components/dates/DatesTool'
 import { ExcelTool } from './components/excel/ExcelTool'
+import { JsonTool } from './components/json/JsonTool'
 import type { CodeEditorHandle } from './components/editor/CodeEditor'
 import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
@@ -133,6 +134,8 @@ export default function App() {
               <DocumentsTool {...utilities.documents} {...toolProps} {...outputProps} />
             ) : mode === 'testdata' ? (
               <TestDataTool {...utilities.testData} {...outputProps} />
+            ) : mode === 'json' ? (
+              <JsonTool {...utilities.json} {...toolProps} {...outputProps} />
             ) : mode === 'text' ? (
               <TextTool {...utilities.text} {...toolProps} {...outputProps} />
             ) : mode === 'dates' ? (
