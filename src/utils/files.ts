@@ -9,8 +9,10 @@ export async function readTextFile(file: File): Promise<string> {
 }
 
 /** Sem a marca de UTF-8 no começo, o Excel abre o CSV com os acentos trocados. */
-export const downloadText = (text: string, fileName: string) =>
-  download(new Blob([fileName.endsWith('.csv') ? '\uFEFF' : '', text], { type: 'text/plain;charset=utf-8' }), fileName)
+export function downloadText(text: string, fileName: string): void {
+  const isCsv = fileName.endsWith('.csv')
+  download(new Blob([isCsv ? '\uFEFF' : '', text], { type: `text/${isCsv ? 'csv' : 'plain'};charset=utf-8` }), fileName)
+}
 
 export const downloadBytes = (bytes: Uint8Array<ArrayBuffer>, fileName: string) => download(new Blob([bytes]), fileName)
 

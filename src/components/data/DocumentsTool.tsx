@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef } from 'react'
 import appStyles from '../../App.module.css'
 import { checkDocuments, type DocumentOptions } from '../../core/documents/checkDocuments'
+import { tabsToCsv } from '../../core/table'
 import type { InputGuide } from '../../core/modes'
 import type { DocumentsState } from '../../hooks/useUtilityTools'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
@@ -91,7 +92,8 @@ export function DocumentsTool({
               ? { icon: 'idCheck', title: 'Nenhum documento neste filtro', text: 'Troque a opção "Mostrar" para ver os outros.' }
               : { icon: 'idCheck', title: 'Os documentos conferidos aparecem aqui' }
           }
-          fileName="documentos.txt"
+          fileName="documentos.csv"
+          getFileText={() => tabsToCsv(result.text)}
           noun="lista"
           stats={result.stats}
           marks={marks}

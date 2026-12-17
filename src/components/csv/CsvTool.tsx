@@ -37,7 +37,7 @@ const OUTPUTS: Record<CsvOutput, { title: string; description: string; fileName:
     fileName: 'dados.csv',
     noun: 'CSV',
   },
-  excel: { title: 'Tabela', description: 'Em colunas, para colar no Excel.', fileName: 'tabela.txt', noun: 'tabela' },
+  excel: { title: 'Tabela', description: 'Em colunas, para colar no Excel. O arquivo baixado é um .csv.', fileName: 'tabela.csv', noun: 'tabela' },
   json: { title: 'JSON', description: 'Uma lista, com um objeto por linha.', fileName: 'dados.json', noun: 'JSON' },
 }
 
@@ -127,6 +127,11 @@ export function CsvTool({
               : { icon: 'table', title: 'O resultado aparece aqui' }
           }
           fileName={fileName}
+          getFileText={
+            state.output === 'excel'
+              ? () => processCsv(deferred.text, { ...deferred, output: 'csv', to: 'semicolon', quoteAll: false }).text
+              : undefined
+          }
           noun={noun}
           stats={result.stats}
           view={outputView}

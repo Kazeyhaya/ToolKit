@@ -148,6 +148,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     tips: [
       'Os valores não mudam: zeros à esquerda e decimais ficam como estão.',
       'Se um texto tem o próprio separador, ele precisa estar entre aspas. Na saída, as aspas são postas sozinhas.',
+      'Com dois cliques no .csv, o Excel apaga os zeros à esquerda. Para manter, abra em Dados > De Texto/CSV e escolha não detectar os tipos.',
       'Para ir de JSON a CSV, use Formatar JSON.',
     ],
   },

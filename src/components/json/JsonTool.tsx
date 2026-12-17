@@ -46,7 +46,7 @@ const PARENTS_CHECK = { field: 'withParents', label: 'Repetir os dados de fora d
 const DESCRIPTIONS: Record<JsonOutput, string> = {
   pretty: 'Organizado, para ler melhor.',
   compact: 'Sem espaços, para enviar ou gravar.',
-  table: 'Em colunas, para colar no Excel.',
+  table: 'Em colunas, para colar no Excel. O arquivo baixado é um .csv.',
   csv: 'O arquivo baixado abre no Excel com os acentos certos.',
 }
 
@@ -148,7 +148,12 @@ export function JsonTool({
                 ? { icon: 'braces', title: 'Esta lista está vazia' }
                 : { icon: 'braces', title: 'O resultado aparece aqui' }
           }
-          fileName={isCsv ? 'dados.csv' : isTable ? 'tabela.txt' : 'dados.json'}
+          fileName={isCsv ? 'dados.csv' : isTable ? 'tabela.csv' : 'dados.json'}
+          getFileText={
+            state.output === 'table'
+              ? () => processJson(deferred.text, { ...deferred, output: 'csv', separator: 'semicolon' }).text
+              : undefined
+          }
           noun={isCsv ? 'CSV' : isTable ? 'tabela' : 'JSON'}
           stats={result.stats}
           view={outputView}

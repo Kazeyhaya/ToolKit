@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_JSON_OPTIONS, processJson } from '../json/processJson'
+import { tabsToCsv } from '../table'
 import { detectSeparator, parseCsv } from './parseCsv'
 import { DEFAULT_CSV_OPTIONS, processCsv, type CsvOptions } from './processCsv'
 
@@ -87,6 +88,10 @@ describe('CSV para CSV', () => {
 })
 
 describe('CSV para JSON e Excel', () => {
+  it('troca a tabela com Tab por um CSV', () => {
+    expect(tabsToCsv('nome\tcpf\nAna; Lima\t001')).toBe('nome;cpf\n"Ana; Lima";001')
+  })
+
   it('mantém tudo como texto, com nomes únicos', () => {
     expect(json('cod;nome;nome;\n00389;Ana;x;extra')).toEqual([
       { cod: '00389', nome: 'Ana', 'nome 2': 'x', 'coluna 4': 'extra' },

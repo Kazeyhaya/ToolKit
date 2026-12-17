@@ -7,6 +7,7 @@ import {
   type TestDataKind,
   type TestDataOptions,
 } from '../../core/documents/testData'
+import { tabsToCsv } from '../../core/table'
 import { plural } from '../../core/text'
 import { UF_CODES } from '../../core/xml/documents'
 import { newSeed } from '../../hooks/useUtilityTools'
@@ -127,7 +128,8 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
             title: 'Os dados aparecem aqui',
             text: isInsert ? 'Escreva o nome de pelo menos uma coluna.' : undefined,
           }}
-          fileName={isInsert ? 'dados-de-teste.sql' : 'dados-de-teste.txt'}
+          fileName={isInsert ? 'dados-de-teste.sql' : 'dados-de-teste.csv'}
+          getFileText={isInsert ? undefined : () => tabsToCsv(text)}
           noun="dados"
           stats={[plural(rows, 'registro', 'registros')]}
           view={outputView}

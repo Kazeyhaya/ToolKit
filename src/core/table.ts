@@ -52,6 +52,10 @@ export function writeCsv(rows: string[][], separator: string, quoteAll = false):
   return rows.map((row) => row.map(write).join(separator)).join('\n')
 }
 
+/** Troca uma tabela separada por Tab pelo CSV que o Excel em português abre em colunas. */
+export const tabsToCsv = (text: string): string =>
+  writeCsv(text.split('\n').map((line) => line.split('\t')), SEPARATORS.semicolon.char)
+
 export type Separator = 'semicolon' | 'comma' | 'tab' | 'pipe'
 
 export const SEPARATORS: Record<Separator, { char: string; name: string }> = {

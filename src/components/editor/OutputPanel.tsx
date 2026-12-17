@@ -23,6 +23,8 @@ interface OutputPanelProps {
   /** Mostrado enquanto não há resultado. */
   empty: { icon: IconName; title: string; tone?: 'error'; text?: string }
   fileName: string
+  /** Conteúdo do arquivo, quando não é igual ao que aparece: a tabela é copiada com Tab e baixada como CSV. */
+  getFileText?: () => string
   /** Nome do que é copiado, ex.: "SQL". */
   noun: string
   /** Botões antes de "Baixar" e "Copiar". */
@@ -45,6 +47,7 @@ export function OutputPanel({
   language,
   empty,
   fileName,
+  getFileText,
   noun,
   actions,
   stats,
@@ -79,7 +82,7 @@ export function OutputPanel({
       actions={
         <>
           {actions}
-          <Button compact icon="download" disabled={!canExport} onClick={() => downloadText(text, fileName)}>
+          <Button compact icon="download" disabled={!canExport} onClick={() => downloadText(getFileText?.() ?? text, fileName)}>
             {`Baixar ${fileName.slice(fileName.lastIndexOf('.'))}`}
           </Button>
           <CopyButton label={`Copiar ${noun}`} status={status} disabled={!canExport} onCopy={() => void copy(text)} />
