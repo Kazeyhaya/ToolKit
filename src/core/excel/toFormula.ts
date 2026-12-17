@@ -9,7 +9,8 @@ import { readSqlValues, type SqlToken, type SqlValue } from './sqlValues'
 
 /** Transforma um comando SQL em fórmula do Excel: cada valor vira uma célula da linha. */
 
-export type Treatment = 'text' | 'code' | 'number' | 'date'
+/** code completa com zeros até o tamanho; zeros põe sempre a mesma quantidade na frente. */
+export type Treatment = 'text' | 'code' | 'zeros' | 'number' | 'date'
 
 /** Escolha feita para um valor. O que falta usa a sugestão. */
 export interface ValueChoice {
@@ -18,6 +19,8 @@ export interface ValueChoice {
   treatment?: Treatment
   /** Tamanho do código com zeros à esquerda. */
   digits?: number
+  /** Quantos zeros "zeros" põe na frente. */
+  zeros?: number
 }
 export type ValueChoices = Record<string, ValueChoice>
 
@@ -44,6 +47,8 @@ const MAX_FORMULA = 8192
 const MAX_ROW = 1048576
 /** Acima disso a tabela de valores deixa de ser prática: o SQL não é de uma linha só. */
 const MAX_VALUES = 100
+
+const DEFAULT_ZEROS = 5
 
 const ISO_DATE = /^\d{4}(-?)(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])$/
 
@@ -145,6 +150,7 @@ function mapValues(values: SqlValue[], choices: ValueChoices, settings: ExcelSet
       row: reference?.row,
       treatment: choice.treatment ?? suggestTreatment(value, productDigits > 0),
       digits: choice.digits ?? suggestDigits(value, productDigits),
+      zeros: choice.zeros ?? DEFAULT_ZEROS,
       hasInvalidColumn: column !== '' && !reference,
     }
   })
@@ -278,7 +284,7 @@ function writeFormula(
 
 /** Um código com zeros à esquerda só existe como texto: 00389 sem aspas é o número 389. */
 const needsQuotes = ({ cell, treatment, value }: MappedValue) =>
-  cell !== '' && treatment === 'code' && !value.isQuoted
+  cell !== '' && (treatment === 'code' || treatment === 'zeros') && !value.isQuoted
 
 const quote = (text: string) => `"${text.replaceAll('"', '""')}"`
 
@@ -318,7 +324,8 @@ class FormulaBuilder {
 
   /** A célula, já tratada para caber no SQL. */
   addValue(mapped: MappedValue) {
-    const { value, cell, treatment, digits } = mapped
+    const { value, cell, treatment, digits, zeros } = mapped
+    const apostrophe = needsQuotes(mapped) ? "'" : ''
     const clean = (apostrophe: string, source = cell) =>
       this.call('SUBSTITUTE', source, quote("'"), quote(apostrophe))
     if (treatment === 'text') {
@@ -329,10 +336,13 @@ class FormulaBuilder {
       this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : '', source))
     }
     else if (treatment === 'code') {
-      const zeros = quote('0'.repeat(Math.max(1, digits)))
-      const apostrophe = needsQuotes(mapped) ? "'" : ''
+      const format = quote('0'.repeat(Math.max(1, digits)))
       this.text += apostrophe
-      this.addExpression(this.call('TEXT', this.call('VALUE', clean('')), zeros))
+      this.addExpression(this.call('TEXT', this.call('VALUE', clean('')), format))
+      this.text += apostrophe
+    } else if (treatment === 'zeros') {
+      this.text += apostrophe + '0'.repeat(zeros)
+      this.addExpression(clean(''))
       this.text += apostrophe
     } else if (treatment === 'number') this.addExpression(this.call('SUBSTITUTE', cell, quote(','), quote('.')))
     else {

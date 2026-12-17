@@ -28,13 +28,15 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 
 **Presets** guardam com um nome a tabela, os campos, o SET extra, o WHERE extra e o tipo do valor.
 
+**Zeros à esquerda:** **Completar** leva o código até o tamanho definido (`987` vira `00987`) e **Adicionar** põe sempre a mesma quantidade na frente (`987` vira `00000987`). O padrão é completar até 5 dígitos. Vale em **Lista para IN**, **UPDATE por código** e **SQL e Excel**.
+
 **Prefixos e sufixos** completam os nomes: com `a_` e `c_`, `produt` vira `a_produt` e `codigo` vira `c_codigo`.
 
 **Formatar SQL** usa a biblioteca [sql-formatter](https://github.com/sql-formatter-org/sql-formatter) e confere o resultado: se algo além de espaços, quebras de linha e maiúsculas mudar, nada é gerado. Nomes de colunas, textos e comentários ficam como foram colados.
 
 **SQL e Excel** decide a direção pelo texto colado: o que começa com `=` é fórmula, o resto é SQL.
 
-- **SQL para fórmula:** cada valor do comando ganha uma coluna (`C`) ou uma célula exata (`C4`, ou `$C$4` para não mudar ao arrastar) e um tratamento (texto, zeros à esquerda, número ou data). Só com a coluna, vale a linha dos parâmetros; em branco, o valor fica fixo. O código do produto (`c_codprod`, ou `c_codigo` na tabela de produtos) é completado até 5 dígitos, tamanho que pode ser mudado nos parâmetros. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
+- **SQL para fórmula:** cada valor do comando ganha uma coluna (`C`) ou uma célula exata (`C4`, ou `$C$4` para não mudar ao arrastar) e um tratamento (texto, completar com zeros, adicionar zeros, número ou data). Só com a coluna, vale a linha dos parâmetros; em branco, o valor fica fixo. O código do produto (`c_codprod`, ou `c_codigo` na tabela de produtos) é completado até 5 dígitos, tamanho que pode ser mudado nos parâmetros. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
 - **Fórmula para SQL:** o comando sai organizado, com cada célula entre chaves (`{E4}`). Preencha valores de exemplo para ver o SQL final. Entende funções em inglês e em português; função desconhecida é apontada, sem resultado inventado.
 - **Banco de dados**, nas duas direções: adapta o comando ao banco escolhido e conta em **Conferência** o que mudou. Troca `TOP`, `LIMIT` e `FETCH FIRST`; `ISNULL`, `IFNULL` e `NVL`; `GETDATE()`, `NOW()` e `SYSDATE`; nomes entre colchetes ou crases; e datas em campos com nome de data. Na fórmula, também ajusta as datas e barras invertidas que vêm da planilha e o ponto e vírgula no fim. O que não tem troca segura, como `DATEADD` ou textos unidos com `+`, fica como está e vira aviso. Com **Padrão SQL**, o comando fica como foi escrito.
 - **Formatação do SQL:** na fórmula, o comando fica em uma linha só, então valem as maiúsculas de palavras-chave e funções.

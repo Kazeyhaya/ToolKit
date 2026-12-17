@@ -4,10 +4,14 @@ import styles from './ExcelCards.module.css'
 
 const TREATMENTS: { value: Treatment; label: string }[] = [
   { value: 'text', label: 'Texto' },
-  { value: 'code', label: 'Zeros à esquerda' },
+  { value: 'code', label: 'Completar com zeros' },
+  { value: 'zeros', label: 'Adicionar zeros' },
   { value: 'number', label: 'Número' },
   { value: 'date', label: 'Data' },
 ]
+
+/** Mostra a diferença entre completar e adicionar. */
+const ZERO_SAMPLE = '987'
 
 interface ValuesCardProps {
   values: MappedValue[]
@@ -35,7 +39,7 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
           </tr>
         </thead>
         <tbody>
-          {values.map(({ value, column, cell, treatment, digits, hasInvalidColumn }, index) => {
+          {values.map(({ value, column, cell, treatment, digits, zeros, hasInvalidColumn }, index) => {
             const name = value.field || `valor ${index + 1}`
             return (
               <tr key={value.id}>
@@ -75,20 +79,20 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
                         ))}
                       </select>
                       {treatment === 'code' && (
-                        <label>
-                          <input
-                            className={fields.control}
-                            type="number"
-                            min={1}
-                            max={60}
-                            value={digits}
-                            onFocus={(event) => event.target.select()}
-                            onChange={(event) =>
-                              onChoose(value.id, { digits: Math.min(60, Math.max(1, event.target.valueAsNumber || 1)) })
-                            }
-                          />
-                          dígitos
-                        </label>
+                        <Amount
+                          value={digits}
+                          unit="dígitos"
+                          sample={ZERO_SAMPLE.padStart(digits, '0')}
+                          onChange={(amount) => onChoose(value.id, { digits: amount })}
+                        />
+                      )}
+                      {treatment === 'zeros' && (
+                        <Amount
+                          value={zeros}
+                          unit="zeros"
+                          sample={'0'.repeat(zeros) + ZERO_SAMPLE}
+                          onChange={(amount) => onChoose(value.id, { zeros: amount })}
+                        />
                       )}
                     </span>
                   ) : (
@@ -101,5 +105,36 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
         </tbody>
       </table>
     </section>
+  )
+}
+
+interface AmountProps {
+  value: number
+  unit: string
+  /** Como o código de exemplo fica. */
+  sample: string
+  onChange: (amount: number) => void
+}
+
+/** Quantidade de dígitos ou de zeros, com um exemplo ao lado. */
+function Amount({ value, unit, sample, onChange }: AmountProps) {
+  return (
+    <>
+      <label>
+        <input
+          className={fields.control}
+          type="number"
+          min={1}
+          max={60}
+          value={value}
+          onFocus={(event) => event.target.select()}
+          onChange={(event) => onChange(Math.min(60, Math.max(1, event.target.valueAsNumber || 1)))}
+        />
+        {unit}
+      </label>
+      <span className={styles.fixed}>
+        {ZERO_SAMPLE} vira {sample}
+      </span>
+    </>
   )
 }

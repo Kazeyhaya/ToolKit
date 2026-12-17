@@ -32,6 +32,7 @@ export const DIALECT_OPTIONS = Object.entries(DIALECTS).map(([value, { label }])
 
 export const ZERO_OPTIONS: Options<ZeroPolicy> = [
   { value: 'pad', label: 'Completar' },
+  { value: 'add', label: 'Adicionar' },
   { value: 'keep', label: 'Manter' },
   { value: 'strip', label: 'Remover' },
 ]

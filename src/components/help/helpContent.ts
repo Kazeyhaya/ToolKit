@@ -21,7 +21,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Confira os avisos embaixo e clique em Copiar SQL.',
     ],
     tips: [
-      'Códigos com menos de 5 dígitos ganham zeros à esquerda: 389 vira 00389.',
+      'Em Zeros à esquerda, Completar leva 389 a 00389. Adicionar põe sempre 5 zeros: 00000389.',
       'Listas grandes são divididas em blocos de até 1000 códigos.',
     ],
   },
@@ -53,7 +53,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
     tips: [
       'Em branco, o valor fica fixo na fórmula.',
-      'O código do produto é completado com zeros até 5 dígitos: 987 vira 00987.',
+      'O código do produto é completado até 5 dígitos: 987 vira 00987. Em Tratar como, Adicionar zeros põe sempre 5: 00000987.',
       'O banco escolhido adapta o comando. O que precisa de troca manual aparece na Conferência.',
       'Se o Excel mostrar #NOME?, troque o Idioma das funções.',
     ],

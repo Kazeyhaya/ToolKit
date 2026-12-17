@@ -55,7 +55,7 @@ export function generateUpdates(input: string, settings: Settings): GenerationRe
   }
 
   const keys = rows.map((row) => row.key)
-  issues.push(...checkCodeSize(keys, codes.size))
+  issues.push(...checkCodeSize(keys, codes))
   if (!codes.quote) {
     const ncms = isNcm ? rows.map((row) => row.value ?? '') : []
     issues.push(...checkUnquoted([...keys, ...ncms]))

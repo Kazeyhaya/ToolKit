@@ -179,6 +179,17 @@ describe('SQL para fórmula', () => {
     expect(treatment('A12')).toBe('text')
   })
 
+  it('adiciona sempre a mesma quantidade de zeros quando pedido', () => {
+    const sql = "delete from a_produt where c_codigo = ''"
+    const { text } = toFormula(sql, { 'c_codigo#1': { treatment: 'zeros' } })
+    expect(text).toBe(`="delete from a_produt where c_codigo = '00000"&SUBSTITUTE(A2;"'";"")&"'"`)
+    for (const [typed, code] of [['987', '00000987'], ['12448', '0000012448'], ['00987', '0000000987']]) {
+      expect(calculate(text, { A2: typed })).toBe(`delete from a_produt where c_codigo = '${code}'`)
+    }
+    const unquoted = toFormula('delete from t where c_codigo = 3', { 'c_codigo#1': { treatment: 'zeros', zeros: 2 } })
+    expect(calculate(unquoted.text, { A2: '7' })).toBe("delete from t where c_codigo = '007'")
+  })
+
   it('coloca aspas no código que estava como número', () => {
     const { text, issues } = toFormula('delete from a_produt where c_codigo = 389')
     expect(calculate(text, { A2: '389' })).toBe("delete from a_produt where c_codigo = '00389'")

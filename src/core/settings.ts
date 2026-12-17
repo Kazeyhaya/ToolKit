@@ -9,13 +9,16 @@ import type { Mode } from './types'
  */
 
 export type KeywordCase = 'upper' | 'lower'
-export type ZeroPolicy = 'pad' | 'keep' | 'strip'
+/** pad completa até o tamanho; add põe sempre a mesma quantidade na frente. */
+export type ZeroPolicy = 'pad' | 'add' | 'keep' | 'strip'
 export type HeaderPolicy = 'auto' | 'yes' | 'no'
 
 /** Tratamento dos códigos, usado nos modos que geram SQL. */
 export interface CodeSettings {
   quote: boolean
   zeros: ZeroPolicy
+  /** Quantos zeros "add" põe na frente. */
+  addedZeros: number
   size: number
   dedupe: boolean
 }
@@ -158,7 +161,7 @@ export type SettingsSection = Exclude<keyof Settings, 'mode'>
 
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'in',
-  codes: { quote: true, zeros: 'pad', size: 5, dedupe: true },
+  codes: { quote: true, zeros: 'pad', addedZeros: 5, size: 5, dedupe: true },
   database: { dialect: 'postgres', quoteIdentifiers: false },
   naming: { tablePrefix: '', tableSuffix: '', columnPrefix: '', columnSuffix: '' },
   in: {

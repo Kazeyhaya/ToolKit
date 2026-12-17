@@ -26,7 +26,7 @@ export function readCodes(text: string, options: ParseOptions, settings: CodeSet
   const codes = settings.dedupe ? [...new Set(valid)] : valid
 
   const issues = describeInvalid(invalid, settings.size)
-  issues.push(...checkCodeSize(codes, settings.size))
+  issues.push(...checkCodeSize(codes, settings))
   issues.push(...describeInvisible(parsed.invisibleLines))
   if (parsed.emptyLines.length) {
     issues.push({

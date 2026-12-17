@@ -15,25 +15,31 @@ export const createKeyword =
 /* ---------- Códigos ---------- */
 
 /** Aplica a regra de zeros. Códigos com letras nunca são alterados. */
-export function formatCode(code: string, { zeros, size }: CodeSettings): string {
+export function formatCode(code: string, { zeros, addedZeros, size }: CodeSettings): string {
   if (!/^\d+$/.test(code)) return code
   if (zeros === 'pad') return code.padStart(size, '0')
+  if (zeros === 'add') return '0'.repeat(addedZeros) + code
   if (zeros === 'strip') return code.replace(/^0+(?=\d)/, '')
   return code
 }
 
-/** Um código numérico maior que o tamanho definido não existe na base. */
-export const isTooLong = (formattedCode: string, { size }: CodeSettings) =>
-  size > 0 && /^\d+$/.test(formattedCode) && formattedCode.length > size
+/** Passa do tamanho definido, sem contar os zeros adicionados de propósito. */
+const exceedsSize = (formattedCode: string, { zeros, addedZeros, size }: CodeSettings) => {
+  const added = zeros === 'add' && /^\d+$/.test(formattedCode) ? addedZeros : 0
+  return size > 0 && formattedCode.length - added > size
+}
 
-export function checkCodeSize(codes: string[], size: number): Issue[] {
-  if (size <= 0) return []
-  const longer = [...new Set(codes.filter((code) => code.length > size))]
+/** Um código numérico maior que o tamanho definido não existe na base. */
+export const isTooLong = (formattedCode: string, settings: CodeSettings) =>
+  /^\d+$/.test(formattedCode) && exceedsSize(formattedCode, settings)
+
+export function checkCodeSize(codes: string[], settings: CodeSettings): Issue[] {
+  const longer = [...new Set(codes.filter((code) => exceedsSize(code, settings)))]
   if (!longer.length) return []
   return [
     {
       level: 'warning',
-      message: `${plural(longer.length, 'código', 'códigos')} com mais de ${size} caracteres: ${sample(longer)}`,
+      message: `${plural(longer.length, 'código', 'códigos')} com mais de ${settings.size} caracteres: ${sample(longer)}`,
     },
   ]
 }

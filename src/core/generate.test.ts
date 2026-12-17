@@ -103,6 +103,13 @@ describe('Lista para IN', () => {
     expect(result.sql).toBe("IN (\n  '1', '2'\n  , '3'\n)")
   })
 
+  it('adiciona zeros sem contar no tamanho do código', () => {
+    const result = runIn('987 12448 123456', {}, { codes: { zeros: 'add' } })
+    expect(result.sql).toBe("IN (\n'00000987', '0000012448'\n)")
+    expect(messages(result)).toBe(messages(runIn('987 12448 123456')))
+    expect(runIn('7', {}, { codes: { zeros: 'add', addedZeros: 2 } }).sql).toContain("'007'")
+  })
+
   it('remove zeros sem apagar o próprio zero', () => {
     expect(runIn('007 000', {}, { codes: { zeros: 'strip' } }).sql).toBe("IN (\n'7', '0'\n)")
   })
