@@ -13,6 +13,20 @@ export interface ToolHelp {
  * Uma ferramenta nova só compila depois de ganhar o texto dela aqui.
  */
 export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
+  select: {
+    when: 'Você quer consultar uma tabela sem escrever o SQL à mão.',
+    steps: [
+      'Escreva a tabela e as colunas. Dá para colar várias de uma vez.',
+      'Em Condições, escolha a comparação e o tipo do valor.',
+      'Confira os avisos embaixo e clique em Copiar SQL.',
+    ],
+    tips: [
+      'Texto sai entre aspas e Número sem. Código completa os zeros: 7349 vira \'07349\'.',
+      'TRIM tira os espaços das pontas. Use só em colunas de texto.',
+      'Ao somar ou contar, as outras colunas entram sozinhas no GROUP BY.',
+      'Para juntar tabelas, escreva o JOIN no campo Tabela.',
+    ],
+  },
   in: {
     when: 'Você tem uma lista de códigos e quer consultar ou alterar só eles no banco.',
     steps: [
@@ -184,6 +198,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
 
 /** "Preciso de…", no alto da página de ajuda. */
 export const NEEDS: { need: string; mode: ToolMode }[] = [
+  { need: 'Montar uma consulta no banco', mode: 'select' },
   { need: 'Consultar vários códigos no banco', mode: 'in' },
   { need: 'Gravar no banco o que está na planilha', mode: 'update' },
   { need: 'Entender um SQL bagunçado', mode: 'format' },

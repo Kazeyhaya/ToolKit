@@ -18,6 +18,7 @@ import { PageHeader } from './components/layout/PageHeader'
 import { SideMenu } from './components/layout/SideMenu'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
+import { SelectTool } from './components/select/SelectTool'
 import { NfeTool } from './components/nfe/NfeTool'
 import { TextTool } from './components/texts/TextTool'
 import { XmlTool } from './components/xml/XmlTool'
@@ -33,7 +34,7 @@ import { useUtilityTools } from './hooks/useUtilityTools'
 import { useWorkspace } from './hooks/useWorkspace'
 
 /** As outras têm poucas opções, no alto da própria tela, e usam a largura toda. */
-const MODES_WITH_SETTINGS: readonly Mode[] = ['in', 'update', 'format', 'excel', 'compare', 'xml']
+const MODES_WITH_SETTINGS: readonly Mode[] = ['select', 'in', 'update', 'format', 'excel', 'compare', 'xml']
 
 export default function App() {
   const { settings, setMode, updateSection, resetAll } = useWorkspace()
@@ -94,7 +95,9 @@ export default function App() {
         />
         <main className={styles.main} data-panel={showsPanel ? layout.panel : 'none'}>
           <div className={styles.workspace}>
-            {mode === 'compare' ? (
+            {mode === 'select' ? (
+              <SelectTool {...utilities.select} settings={settings} {...toolProps} {...outputProps} />
+            ) : mode === 'compare' ? (
               <CompareTool
                 settings={settings}
                 lists={lists}

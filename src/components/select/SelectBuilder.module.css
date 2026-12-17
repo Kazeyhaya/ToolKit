@@ -1,0 +1,210 @@
+.builder {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 32px;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.heading p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: 10px;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px 12px;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line,
+.columnRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.line .name,
+.columnRow .name {
+  flex: 1 1 90px;
+  width: 0;
+  min-width: 0;
+}
+
+.columnRow .fn {
+  flex: 0 1 118px;
+  width: 118px;
+  min-width: 70px;
+}
+
+.columnRow .alias {
+  flex: 0 1 100px;
+  width: 100px;
+  min-width: 60px;
+}
+
+.trim {
+  flex: none;
+  padding-inline: 8px;
+  font-size: 0.86rem;
+}
+
+/* Cada condição é um bloco de duas linhas: a comparação e o valor. */
+.conditionRow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.conditionRow + .conditionRow {
+  padding-top: 10px;
+  border-top: 1px dashed var(--line);
+}
+
+.line .joiner {
+  flex: none;
+  width: 66px;
+}
+
+span.joiner {
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 600;
+  line-height: 32px;
+}
+
+.line .operator {
+  flex: 0 1 150px;
+  width: 150px;
+  min-width: 80px;
+}
+
+/* O valor começa embaixo da coluna e termina antes do botão de remover. */
+.conditionRow .line:nth-child(2) {
+  padding-inline: 72px 38px;
+}
+
+.line .kind {
+  flex: none;
+  width: 104px;
+}
+
+.line .value {
+  flex: 1 1 60px;
+  width: 0;
+  min-width: 0;
+}
+
+.until {
+  color: var(--muted);
+  line-height: 32px;
+}
+
+.line .list {
+  flex: 1;
+  width: 0;
+  max-height: 130px;
+  resize: none;
+  field-sizing: content;
+}
+
+.line .direction {
+  flex: none;
+  width: 124px;
+}
+
+/* Estreito: o nome ocupa a primeira linha e o resto vai para a de baixo. */
+@container (max-width: 430px) {
+  .columnRow {
+    flex-wrap: wrap;
+  }
+
+  .columnRow .name {
+    order: -3;
+    flex-basis: calc(100% - 106px);
+  }
+
+  .columnRow .trim {
+    order: -2;
+  }
+
+  .columnRow > button:last-child {
+    order: -1;
+  }
+
+  .columnRow .fn,
+  .columnRow .alias {
+    flex: 1 1 40%;
+  }
+
+  .columnRow + .columnRow {
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+
+  .conditionRow .line:nth-child(1) {
+    flex-wrap: wrap;
+  }
+
+  .conditionRow .name {
+    flex-basis: calc(100% - 178px);
+  }
+
+  .conditionRow .operator {
+    order: 1;
+    flex: 1 1 100%;
+    margin-left: 72px;
+    margin-right: 38px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .builder {
+    flex: none;
+    overflow: visible;
+  }
+}

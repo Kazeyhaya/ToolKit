@@ -1,0 +1,22 @@
+/* O formulário tem mais campos do que o SQL tem colunas: fica com a parte maior. */
+.panels {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 11fr) minmax(0, 9fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@container workspace (max-width: 700px) {
+  .panels {
+    grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 1fr);
+  }
+}
+
+/* A página rola: o formulário aparece inteiro e o SQL vem embaixo. */
+@media (max-width: 1023px) {
+  .panels {
+    flex: none;
+    grid-template: auto 420px / minmax(0, 1fr);
+  }
+}

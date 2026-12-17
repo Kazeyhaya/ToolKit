@@ -15,6 +15,12 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
     title: 'SQL',
     tools: [
       {
+        value: 'select',
+        label: 'Gerar SELECT',
+        icon: 'filter',
+        description: 'Monta uma consulta com colunas, condições, agrupamento, ordem e limite.',
+      },
+      {
         value: 'in',
         label: 'Lista para IN',
         icon: 'list',

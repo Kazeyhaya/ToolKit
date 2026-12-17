@@ -1,6 +1,7 @@
 /** Tipos compartilhados por toda a lógica das ferramentas. */
 
 export type ToolMode =
+  | 'select'
   | 'in'
   | 'update'
   | 'format'

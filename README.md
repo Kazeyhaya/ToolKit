@@ -1,11 +1,12 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso, consulta empresas pelo CNPJ, confere CPF e CNPJ, gera dados de teste, organiza JSON e CSV, limpa e converte textos e calcula datas. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
+Monta consultas SQL em um formulário, gera scripts a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso, consulta empresas pelo CNPJ, confere CPF e CNPJ, gera dados de teste, organiza JSON e CSV, limpa e converte textos e calcula datas. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
 | Ferramenta | Entrada | Saída |
 | --- | --- | --- |
+| **Gerar SELECT** | Um formulário com tabela, colunas e condições | O `SELECT` pronto, com `TRIM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` e limite |
 | **Lista para IN** | Códigos, um por linha ou separados por vírgula | `IN (...)`, `WHERE`, `AND` ou `SELECT` completo, em blocos de até 1000 códigos |
 | **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` ou `JOIN` + `VALUES` |
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
@@ -24,6 +25,17 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 **Ajuda:** o ícone de interrogação ao lado do nome explica a ferramenta aberta. A página **Ajuda**, no fim do menu, mostra o que o site todo faz.
 
 **Validação:** códigos com letra, espaço no meio ou mais de 5 dígitos ficam fora do script, com a linha destacada. A faixa abaixo do editor mostra itens, duplicados removidos e inválidos. A área **Conferência** explica cada caso; clique no número de uma linha para ir até ela, ou no título para recolher a área, que continua mostrando o total de erros.
+
+**Gerar SELECT** monta a consulta enquanto o formulário é preenchido. O que ele decide sozinho:
+
+- **Tipo do valor:** **Texto** sai entre aspas, **Número** sem aspas (`10,5` vira `10.5`), **Código** completa os zeros à esquerda conforme os parâmetros, **Data** usa o formato do banco e **Coluna** sai como foi digitada, para comparar com outra coluna ou função. Letra em um campo de número bloqueia a cópia.
+- **TRIM:** vale por coluna, nas condições também. A coluna mantém o nome (`TRIM(c_descri) AS c_descri`). No SQL Server sai `LTRIM(RTRIM())`, porque `TRIM` só existe a partir de 2017.
+- **Agrupamento:** com soma ou contagem, as outras colunas entram no `GROUP BY` da forma como aparecem, com `TRIM` se for o caso. No `HAVING`, o apelido é trocado pela conta.
+- **E com OU:** os parênteses ficam escritos, e a tela pergunta qual ligação é avaliada primeiro.
+- **LIKE:** `%` e `_` digitados no valor são procurados como texto, com `ESCAPE`.
+- **Limite:** `LIMIT`, `TOP` ou `FETCH`, conforme o banco.
+
+Prefixos, sufixos e delimitadores valem só para nomes; uma expressão, como `n_preco * 2`, sai como foi escrita. Não há campo próprio para `JOIN`: escreva-o no campo **Tabela**. O comando não é executado em nenhum banco.
 
 **UPDATE com segurança:** copiar e baixar ficam bloqueados enquanto falta o "Campo do valor". O botão **Gerar SELECT de conferência** mostra as linhas que seriam alteradas, e **Envolver em transação** abre um `BEGIN TRAN` e deixa `ROLLBACK` e `COMMIT` comentados para você escolher.
 
@@ -57,7 +69,7 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 
 - **Analisador de chave:** separa os 44 dígitos e explica UF, data, emitente, modelo, série, número, tipo de emissão e dígito verificador. Aceita também o XML da nota, colado ou aberto de um arquivo, e já mostra a chave do XML que estiver em **Validar XML**. Diferencia formato incorreto, dígito verificador incorreto e componente inválido ou desconhecido.
 - **Formatador de chave:** acha as chaves em qualquer texto, mesmo quebradas em linhas ou grudadas, e devolve uma por linha. Nada é completado nem corrigido: chave incompleta fica fora do resultado, com a linha apontada.
-- **Visualizador DANFe:** mostra o XML de **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
+- **Visualizador DANFe:** mostra o XML de **Validar XML** em um formato parecido com o do DANFE: no topo, o emitente, o número, o valor, a chave e a situação; embaixo, as seções da nota e cada produto com a conta dos impostos dele. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
 
 Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Em **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
 
@@ -114,6 +126,7 @@ src/
       nfeRules.ts         Regras da SEFAZ
       nfeSchema.ts        Validador do esquema, baixado só quando é usado
       schemas/            Esquemas oficiais (.xsd), sem alteração
+    select/             Montagem do SELECT a partir do formulário
     excel/              Leitura e montagem de fórmulas do Excel
     cnpj/               Leitura do CNPJ, consulta à CNPJá e dados da empresa
     nfe/                Chave de acesso, comparação com o XML e dados do DANFE
@@ -132,6 +145,7 @@ src/
     editor/             Entrada dos dados e SQL gerado
       codemirror/         Configuração do editor: atalhos, tema e destaques
     compare/            "Comparar listas", com as abas de listas e de colunas
+    select/             "Gerar SELECT"
     excel/              "SQL e Excel"
     xml/                "Validar XML"
     nfe/                "NF-e Toolkit" e área "Chave de acesso"
@@ -165,6 +179,7 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 | Um banco de dados novo | `core/dialects.ts` |
 | Uma regra da NF-e | `core/xml/nfeRules.ts` |
 | Os campos da visualização do DANFE | `core/nfe/danfe.ts` e `core/nfe/itemTaxes.ts` |
+| As comparações e os tipos de valor do SELECT | `core/select/options.ts`, `core/select/conditions.ts` e `components/select/labels.ts` |
 | As funções do Excel que a ferramenta entende | `core/excel/functions.ts` e `core/excel/evaluate.ts` |
 | As tabelas da chave de acesso | `core/nfe/accessKey.ts` |
 | Os dados mostrados de uma empresa | `core/cnpj/company.ts` |

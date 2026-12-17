@@ -1,12 +1,13 @@
 import { parsePresets } from '../../core/presets'
 import type { Settings } from '../../core/settings'
+import type { Mode } from '../../core/types'
 import type { PanelSize } from '../../hooks/useLayout'
 import { useStored } from '../../hooks/useStored'
 import type { UpdateSection } from '../../hooks/useWorkspace'
 import { Button } from '../ui/Button'
 import { CodeSettingsGroup } from './CodeSettingsGroup'
 import { CompareSettingsGroup } from './CompareSettingsGroup'
-import { DatabaseSettingsGroup } from './DatabaseSettingsGroup'
+import { DatabaseSettingsGroup, type DatabaseUsage } from './DatabaseSettingsGroup'
 import { ExcelSettingsGroup } from './ExcelSettingsGroup'
 import { FormatSettingsGroup } from './FormatSettingsGroup'
 import { GroupStateContext, type GroupState } from './groupState'
@@ -16,6 +17,12 @@ import { PresetsGroup } from './PresetsGroup'
 import styles from './SettingsPanel.module.css'
 import { UpdateReadingGroup, UpdateScriptGroup, UpdateTargetGroup } from './UpdateSettingsGroups'
 import { XmlCheckGroup, XmlFormatGroup } from './XmlSettingsGroups'
+
+const DATABASE_USAGE: Partial<Record<Mode, DatabaseUsage>> = {
+  select: 'select',
+  format: 'format',
+  excel: 'convert',
+}
 
 interface SettingsPanelProps {
   settings: Settings
@@ -56,7 +63,7 @@ export function SettingsPanel({
   const database = (
     <DatabaseSettingsGroup
       database={settings.database}
-      usage={mode === 'format' ? 'format' : mode === 'excel' ? 'convert' : 'generate'}
+      usage={DATABASE_USAGE[mode] ?? 'generate'}
       onChange={(changes) => onChange('database', changes)}
     />
   )
@@ -98,6 +105,18 @@ export function SettingsPanel({
       <GroupStateContext value={groupState}>
         {/* A chave recria as seções ao trocar de ferramenta, para cada uma abrir do seu jeito. */}
         <div key={mode} className={styles.groups}>
+          {mode === 'select' && (
+            <>
+              {database}
+              {codes}
+              <FormatSettingsGroup
+                defaultOpen={false}
+                options={settings.format}
+                onChange={(changes) => onChange('format', changes)}
+              />
+              {naming}
+            </>
+          )}
           {mode === 'in' && (
             <>
               <InClauseGroup {...inProps} />

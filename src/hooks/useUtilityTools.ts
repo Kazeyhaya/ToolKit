@@ -5,6 +5,7 @@ import { DEFAULT_DOCUMENT_OPTIONS, type DocumentOptions } from '../core/document
 import { parseInsertTargets } from '../core/documents/insertTargets'
 import { DEFAULT_TEST_DATA_OPTIONS, type TestDataOptions } from '../core/documents/testData'
 import { DEFAULT_JSON_OPTIONS, type JsonOptions } from '../core/json/processJson'
+import { createSelect } from '../core/select/options'
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions } from '../core/texts/cleanText'
 import type { Conversion } from '../core/texts/convertText'
 import { useStored } from './useStored'
@@ -73,8 +74,9 @@ const createDates = (): DatesState => ({
   unit: 'days',
 })
 
-/** Estado de "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
+/** Estado de "Gerar SELECT", "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
 export function useUtilityTools() {
+  const [select, updateSelect] = useToolState(createSelect)
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)
   const [testData, updateTestData] = useToolState(createTestData)
   // A tabela e as colunas são sempre as mesmas para quem usa: ficam salvas no navegador.
@@ -85,6 +87,7 @@ export function useUtilityTools() {
   const [text, updateText] = useToolState(INITIAL_TEXT)
   const [dates, updateDates] = useToolState(createDates)
   return {
+    select: { state: select, onChange: updateSelect },
     documents: { state: documents, onChange: updateDocuments },
     testData: {
       state: { ...testData, targets },

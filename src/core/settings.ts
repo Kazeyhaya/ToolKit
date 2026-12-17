@@ -246,7 +246,7 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
 )
 
 const MODES: readonly Mode[] = [
-  'in', 'update', 'format', 'excel', 'compare', 'xml', 'nfe', 'cnpj', 'documents', 'testdata', 'json', 'csv', 'text',
+  'select', 'in', 'update', 'format', 'excel', 'compare', 'xml', 'nfe', 'cnpj', 'documents', 'testdata', 'json', 'csv', 'text',
   'dates', 'help',
 ]
 

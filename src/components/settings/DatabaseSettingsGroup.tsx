@@ -4,11 +4,12 @@ import { SelectField } from '../ui/SelectField'
 import { DIALECT_OPTIONS } from './options'
 import { SettingsGroup } from './SettingsGroup'
 
-/** O que a ferramenta faz com o banco: gera um SQL novo, organiza um pronto ou adapta o comando colado. */
-type DatabaseUsage = 'generate' | 'format' | 'convert'
+/** O que a ferramenta faz com o banco: gera um SQL novo, monta uma consulta, organiza um pronto ou adapta o comando colado. */
+export type DatabaseUsage = 'generate' | 'select' | 'format' | 'convert'
 
 const HINTS: Record<DatabaseUsage, string> = {
   generate: 'Ajusta datas, transação, escapes e o limite de itens por IN.',
+  select: 'Ajusta o limite de linhas, o TRIM, as datas e o limite de itens por IN.',
   format: 'Com "Padrão SQL", os outros bancos também são tentados.',
   convert: 'Adapta o comando a este banco e avisa o que precisa de troca manual. Com "Padrão SQL", ele fica como foi escrito.',
 }
@@ -37,7 +38,7 @@ export function DatabaseSettingsGroup({ database, usage, onChange }: DatabaseSet
         value={database.dialect}
         onChange={(dialect) => onChange({ dialect })}
       />
-      {usage === 'generate' && (
+      {(usage === 'generate' || usage === 'select') && (
         <CheckField
           label="Delimitar nomes de tabelas e colunas"
           checked={database.quoteIdentifiers}
