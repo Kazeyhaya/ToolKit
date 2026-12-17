@@ -7,16 +7,24 @@ import { SettingsGroup } from './SettingsGroup'
 
 interface FormatSettingsGroupProps {
   title?: string
+  note?: string
   defaultOpen?: boolean
   options: FormatSettings
   onChange: (changes: Partial<FormatSettings>) => void
 }
 
 /** Aparência do SQL em "Formatar SQL" e "SQL e Excel". */
-export function FormatSettingsGroup({ title = 'Formatação', defaultOpen, options, onChange }: FormatSettingsGroupProps) {
+export function FormatSettingsGroup({
+  title = 'Formatação',
+  note,
+  defaultOpen,
+  options,
+  onChange,
+}: FormatSettingsGroupProps) {
   return (
     <SettingsGroup
       title={title}
+      note={note}
       defaultOpen={defaultOpen}
       values={options}
       defaults={DEFAULT_SETTINGS.format}

@@ -1,3 +1,4 @@
+import { convertDialect } from '../convertDialect'
 import { generateFormatted } from '../generators/formatSql'
 import type { Settings } from '../settings'
 import { splitLines } from '../text'
@@ -53,13 +54,15 @@ export function formulaToSql(input: string, settings: Settings, values: CellValu
     })
   }
 
-  const formatted = generateFormatted(sql, settings)
+  const converted = convertDialect(sql, settings.database.dialect)
+  issues.push(...converted.issues)
+  const formatted = generateFormatted(converted.sql, settings)
   if (!formatted.sql) {
     issues.push({
       level: 'warning',
       message: `Este é o texto que a fórmula gera, sem formatar. ${formatted.issues[0]?.message ?? ''}`.trim(),
     })
-    return { text: sql, stats: [], cells, issues }
+    return { text: converted.sql, stats: [], cells, issues }
   }
   return { text: formatted.sql, stats: formatted.stats, cells, issues: [...issues, ...formatted.issues] }
 }

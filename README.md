@@ -29,6 +29,8 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 
 - **SQL para fórmula:** cada valor do comando ganha uma coluna (`C`) ou uma célula exata (`C4`, ou `$C$4` para não mudar ao arrastar) e um tratamento (texto, zeros à esquerda, número ou data). Só com a coluna, vale a linha dos parâmetros; em branco, o valor fica fixo. O código do produto (`c_codprod`, ou `c_codigo` na tabela de produtos) é completado até 5 dígitos, tamanho que pode ser mudado nos parâmetros. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
 - **Fórmula para SQL:** o comando sai organizado, com cada célula entre chaves (`{E4}`). Preencha valores de exemplo para ver o SQL final. Entende funções em inglês e em português; função desconhecida é apontada, sem resultado inventado.
+- **Banco de dados**, nas duas direções: adapta o comando ao banco escolhido e conta em **Conferência** o que mudou. Troca `TOP`, `LIMIT` e `FETCH FIRST`; `ISNULL`, `IFNULL` e `NVL`; `GETDATE()`, `NOW()` e `SYSDATE`; nomes entre colchetes ou crases; e datas em campos com nome de data. Na fórmula, também ajusta as datas e barras invertidas que vêm da planilha e o ponto e vírgula no fim. O que não tem troca segura, como `DATEADD` ou textos unidos com `+`, fica como está e vira aviso. Com **Padrão SQL**, o comando fica como foi escrito.
+- **Formatação do SQL:** na fórmula, o comando fica em uma linha só, então valem as maiúsculas de palavras-chave e funções.
 
 **Validar XML** confere três coisas, nesta ordem:
 
@@ -52,7 +54,7 @@ Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esq
 
 **Editores** usam o [CodeMirror](https://codemirror.net): realce de sintaxe, vários cursores, localizar e substituir (Ctrl+H), quebra de linhas e minimapa. A lista de atalhos está no cabeçalho.
 
-Cada ferramenta tem os próprios parâmetros, salvos no navegador junto com a última aberta. **Restaurar padrão** limpa os de todas as ferramentas, e cada seção tem o seu **Restaurar**. Os presets só saem pelo botão de excluir. Os dados colados não são salvos.
+Cada ferramenta tem os próprios parâmetros, salvos no navegador junto com a última aberta. **Restaurar padrão** limpa os de todas as ferramentas, e cada seção tem o seu **Restaurar**. Os presets só saem pelo botão de excluir. Os dados colados não são salvos. O banco de dados começa em PostgreSQL.
 
 ## Como rodar
 

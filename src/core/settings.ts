@@ -159,7 +159,7 @@ export type SettingsSection = Exclude<keyof Settings, 'mode'>
 export const DEFAULT_SETTINGS: Settings = {
   mode: 'in',
   codes: { quote: true, zeros: 'pad', size: 5, dedupe: true },
-  database: { dialect: 'sqlserver', quoteIdentifiers: false },
+  database: { dialect: 'postgres', quoteIdentifiers: false },
   naming: { tablePrefix: '', tableSuffix: '', columnPrefix: '', columnSuffix: '' },
   in: {
     codeType: 'numeric',
@@ -251,15 +251,30 @@ const isMode = (value: unknown): value is Mode =>
 
 /** Cada ferramenta guarda os próprios parâmetros; mudar uma não afeta as outras. */
 export interface Workspace {
+  /** Muda quando um padrão já salvo no navegador precisa ser trocado uma vez. */
+  revision: number
   mode: Mode
   tools: Record<Mode, Settings>
 }
 
+const REVISION = 1
+
 export function mergeWorkspace(saved: unknown): Workspace {
   const source = isRecord(saved) ? saved : {}
   const tools = isRecord(source.tools) ? source.tools : {}
-  const read = (mode: Mode): Settings => ({ ...mergeSettings(tools[mode]), mode })
+  // Até a revisão 1, o padrão era SQL Server, salvo mesmo sem ninguém escolher.
+  const hasOldDefault = isRecord(saved) && source.revision !== REVISION
+  const read = (mode: Mode): Settings => {
+    const settings = { ...mergeSettings(tools[mode]), mode }
+    // JOIN + VALUES só existe no SQL Server: ali o banco foi uma escolha.
+    const isChosen = mode === 'update' && settings.update.style === 'join'
+    if (hasOldDefault && !isChosen && settings.database.dialect === 'sqlserver') {
+      settings.database.dialect = DEFAULT_SETTINGS.database.dialect
+    }
+    return settings
+  }
   return {
+    revision: REVISION,
     mode: isMode(source.mode) ? source.mode : DEFAULT_SETTINGS.mode,
     tools: {
       in: read('in'),

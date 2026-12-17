@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import appStyles from '../../App.module.css'
-import { sqlToFormula } from '../../core/excel/toFormula'
+import { generateFormula } from '../../core/excel/toFormula'
 import { formulaToSql, isFormula } from '../../core/excel/toSql'
 import { getInputGuide } from '../../core/modes'
 import type { Settings } from '../../core/settings'
@@ -48,8 +48,8 @@ export function ExcelTool({
   const fromFormula = isFormula(pasted)
 
   const formula = useMemo(
-    () => (isEmpty || fromFormula ? null : sqlToFormula(pasted, settings.excel, choices)),
-    [pasted, isEmpty, fromFormula, settings.excel, choices],
+    () => (isEmpty || fromFormula ? null : generateFormula(pasted, settings, choices)),
+    [pasted, isEmpty, fromFormula, settings, choices],
   )
   const sql = useMemo(
     () => (fromFormula ? formulaToSql(pasted, settings, cells) : null),

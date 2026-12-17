@@ -1,4 +1,7 @@
-import type { ExcelSettings } from '../settings'
+import { convertDialect } from '../convertDialect'
+import { DIALECTS, type Dialect } from '../dialects'
+import { generateFormatted } from '../generators/formatSql'
+import type { ExcelSettings, Settings } from '../settings'
 import { plural, splitLines } from '../text'
 import type { Issue } from '../types'
 import { functionName, type ExcelFunction } from './functions'
@@ -44,7 +47,32 @@ const MAX_VALUES = 100
 
 const ISO_DATE = /^\d{4}(-?)(?:0[1-9]|1[0-2])\1(?:0[1-9]|[12]\d|3[01])$/
 
-export function sqlToFormula(sql: string, settings: ExcelSettings, choices: ValueChoices): FormulaResult {
+/** Prepara o SQL, com o banco e as maiúsculas escolhidos, e monta a fórmula. */
+export function generateFormula(input: string, settings: Settings, choices: ValueChoices): FormulaResult {
+  const { dialect } = settings.database
+  const converted = convertDialect(input, dialect, true)
+  const cased = applyCase(converted.sql, settings)
+  const result = sqlToFormula(cased.sql, settings.excel, choices, DIALECTS[dialect])
+  if (!result.text) return result
+  return { ...result, issues: [...converted.issues, ...cased.issues, ...result.issues] }
+}
+
+/** Na fórmula o comando fica em uma linha: da formatação, só as maiúsculas têm efeito. */
+function applyCase(sql: string, settings: Settings): { sql: string; issues: Issue[] } {
+  const { keywordCase, functionCase } = settings.format
+  if (keywordCase === 'preserve' && functionCase === 'preserve') return { sql, issues: [] }
+  const formatted = generateFormatted(sql, settings)
+  if (formatted.sql) return { sql: formatted.sql, issues: [] }
+  const message = 'Não consegui aplicar "Formatação do SQL": as maiúsculas e minúsculas ficaram como foram escritas.'
+  return { sql, issues: [{ level: 'info', message }] }
+}
+
+export function sqlToFormula(
+  sql: string,
+  settings: ExcelSettings,
+  choices: ValueChoices,
+  dialect: Dialect = DIALECTS.generic,
+): FormulaResult {
   const reading = readSqlValues(sql)
   if (reading.openQuote !== undefined) {
     const line = splitLines(sql.slice(0, reading.openQuote)).length
@@ -56,7 +84,7 @@ export function sqlToFormula(sql: string, settings: ExcelSettings, choices: Valu
   }
 
   const values = mapValues(reading.values, choices, settings)
-  const text = writeFormula(reading.tokens, values, settings)
+  const text = writeFormula(reading.tokens, values, settings, dialect)
   const { issues, blocked } = checkLimits(text, values)
 
   for (const [place, fields] of findRepeatedCells(values)) {
@@ -219,9 +247,14 @@ function explainUse(values: MappedValue[], firstRow: number): Issue {
 
 /* ---------- Montagem ---------- */
 
-function writeFormula(tokens: SqlToken[], values: MappedValue[], settings: ExcelSettings): string {
+function writeFormula(
+  tokens: SqlToken[],
+  values: MappedValue[],
+  settings: ExcelSettings,
+  dialect: Dialect,
+): string {
   const byValue = new Map(values.map((mapped) => [mapped.value, mapped]))
-  const formula = new FormulaBuilder(settings)
+  const formula = new FormulaBuilder(settings, dialect)
   for (const [index, token] of tokens.entries()) {
     // Uma quebra de linha dividiria a fórmula em várias células ao colar.
     if (token.type === 'space' || token.type === 'comment') {
@@ -231,7 +264,12 @@ function writeFormula(tokens: SqlToken[], values: MappedValue[], settings: Excel
     else {
       const mapped = token.type === 'value' ? byValue.get(token.value) : undefined
       if (mapped?.cell) formula.addValue(mapped)
-      else formula.addText(token.text)
+      else {
+        const next = tokens[index + 1]
+        const opensDate = next?.type === 'value' && byValue.get(next.value)?.treatment === 'date'
+        if (opensDate && byValue.get(next.value)?.cell && token.text === "'") formula.openDate()
+        formula.addText(token.text)
+      }
     }
   }
   return formula.toString()
@@ -248,15 +286,23 @@ class FormulaBuilder {
   private text = ''
   private separator: string
   private settings: ExcelSettings
+  private dialect: Dialect
 
-  constructor(settings: ExcelSettings) {
+  constructor(settings: ExcelSettings, dialect: Dialect) {
     this.settings = settings
+    this.dialect = dialect
     this.separator = settings.separator === 'semicolon' ? ';' : ','
   }
 
   addSpace() {
     const isStart = !this.text && !this.pieces.length
     if (!isStart && !this.text.endsWith(' ')) this.text += ' '
+  }
+
+  /** O Oracle só lê '2026-12-31' como data depois da palavra DATE. */
+  openDate() {
+    const needsKeyword = this.dialect.dateLiteral('2026-12-31').startsWith('DATE')
+    if (needsKeyword && !/\bdate\s*$/i.test(this.text)) this.text += 'DATE '
   }
 
   addText(text: string) {
@@ -272,8 +318,15 @@ class FormulaBuilder {
   /** A célula, já tratada para caber no SQL. */
   addValue(mapped: MappedValue) {
     const { value, cell, treatment, digits } = mapped
-    const clean = (apostrophe: string) => this.call('SUBSTITUTE', cell, quote("'"), quote(apostrophe))
-    if (treatment === 'text') this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : ''))
+    const clean = (apostrophe: string, source = cell) =>
+      this.call('SUBSTITUTE', source, quote("'"), quote(apostrophe))
+    if (treatment === 'text') {
+      // No MySQL, uma barra invertida sozinha some ou muda a letra seguinte.
+      const source = this.dialect.backslashEscapes
+        ? this.call('SUBSTITUTE', cell, quote('\\'), quote('\\\\'))
+        : cell
+      this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : '', source))
+    }
     else if (treatment === 'code') {
       const zeros = quote('0'.repeat(Math.max(1, digits)))
       const apostrophe = needsQuotes(mapped) ? "'" : ''
@@ -283,7 +336,9 @@ class FormulaBuilder {
     } else if (treatment === 'number') this.addExpression(this.call('SUBSTITUTE', cell, quote(','), quote('.')))
     else {
       // Sem TEXT(...;"yyyy-mm-dd"): as letras desse formato mudam com o idioma do Windows.
-      const mark = ISO_DATE.exec(value.content)?.[1] ? `&${quote('-')}&` : '&'
+      const sample = ISO_DATE.exec(value.content)?.[1] ?? ''
+      const hyphen = this.dialect === DIALECTS.generic ? sample : this.dialect.dateLiteral('2026-12-31').includes('-')
+      const mark = hyphen ? `&${quote('-')}&` : '&'
       const part = (name: ExcelFunction) => this.call('TEXT', this.call(name, cell), quote('00'))
       this.addExpression([this.call('YEAR', cell), part('MONTH'), part('DAY')].join(mark))
     }

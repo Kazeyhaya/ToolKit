@@ -56,7 +56,7 @@ export function SettingsPanel({
   const database = (
     <DatabaseSettingsGroup
       database={settings.database}
-      isFormatting={mode === 'format' || mode === 'excel'}
+      usage={mode === 'format' ? 'format' : mode === 'excel' ? 'convert' : 'generate'}
       onChange={(changes) => onChange('database', changes)}
     />
   )
@@ -141,6 +141,7 @@ export function SettingsPanel({
               />
               <FormatSettingsGroup
                 title="Formatação do SQL"
+                note="Na fórmula, o comando fica em uma linha só: valem as maiúsculas de palavras-chave e funções. Os outros campos valem para o SQL que sai de uma fórmula."
                 defaultOpen={false}
                 options={settings.format}
                 onChange={(changes) => onChange('format', changes)}

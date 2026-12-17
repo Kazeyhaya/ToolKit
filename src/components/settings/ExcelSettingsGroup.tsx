@@ -30,7 +30,7 @@ export function ExcelSettingsGroup({ options, onChange }: ExcelSettingsGroupProp
       defaults={DEFAULT_SETTINGS.excel}
       fields={['language', 'separator', 'row', 'productDigits', 'apostrophe']}
       onChange={onChange}
-      note="Se o Excel mostrar #NOME?, troque o idioma das funções. Se ele recusar a fórmula, troque o separador."
+      note="Se o Excel mostrar #NOME?, troque o idioma das funções. Se ele recusar a fórmula, troque o separador. Estes campos valem para a fórmula gerada; em uma fórmula colada, o idioma e o separador são reconhecidos sozinhos."
     >
       <SelectField
         wide

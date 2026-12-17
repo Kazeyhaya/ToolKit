@@ -32,6 +32,12 @@ export interface SqlReading {
 
 type Kind = 'space' | 'comment' | 'string' | 'name' | 'cell' | 'number' | 'symbol'
 
+/** Pedaço do SQL. Juntos, os textos dos pedaços formam o SQL original. */
+export interface SqlPiece {
+  kind: Kind
+  text: string
+}
+
 const SCANNERS: [kind: Kind, pattern: RegExp][] = [
   ['space', /\s+/y],
   ['comment', /--[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/y],
@@ -42,6 +48,7 @@ const SCANNERS: [kind: Kind, pattern: RegExp][] = [
   ['symbol', /<>|!=|<=|>=|[\s\S]/y],
 ]
 
+const STRING_PREFIX = /^(?:n|date\s*)'/i
 const CELL = /\{\$?([A-Za-z]{1,3})\$?(\d*)\}/
 const CELL_PARTS = /(\{\$?[A-Za-z]{1,3}\$?\d*\})/
 const COMPARISON = new Set(['=', '<>', '!=', '<', '>', '<=', '>='])
@@ -72,9 +79,23 @@ export function readSqlValues(sql: string): SqlReading {
     const [kind, text] = scan(sql, position)
     if (kind === 'symbol' && text === "'") return { ...reader.result, openQuote: position }
     position += text.length
-    reader.read(kind, text, sql.charAt(position))
+    // N'texto' e DATE '2026-12-31': a palavra é só o prefixo do valor.
+    const isPrefix = kind === 'name' && STRING_PREFIX.test(text + sql.slice(position, position + 10))
+    if (isPrefix) reader.result.tokens.push({ type: 'other', text })
+    else reader.read(kind, text, sql.charAt(position))
   }
   return reader.result
+}
+
+export function splitSql(sql: string): SqlPiece[] {
+  const pieces: SqlPiece[] = []
+  let position = 0
+  while (position < sql.length) {
+    const [kind, text] = scan(sql, position)
+    pieces.push({ kind, text })
+    position += text.length
+  }
+  return pieces
 }
 
 function scan(sql: string, position: number): [Kind, string] {
@@ -112,11 +133,6 @@ class Reader {
     // O sinal faz parte do número: "= -5".
     if (text === '-' && this.isComparing && /\d/.test(next)) {
       this.minus = '-'
-      return
-    }
-    // N'texto': o N é só o prefixo do valor.
-    if (/^n$/i.test(text) && next === "'") {
-      this.addText('other', text)
       return
     }
 

@@ -181,7 +181,7 @@ describe('Fórmula para SQL', () => {
     const { text, issues, cells } = toSql(REAL_FORMULA, { E4: '200', F4: '200032', A4: "'30049099" })
     expect(flat(text)).toBe(REAL_SQL)
     expect(text.split('\n').length).toBeGreaterThan(5)
-    expect(issues).toEqual([])
+    expect(issues).toMatchObject([{ level: 'info', message: expect.stringContaining('Não achei nada para adaptar') }])
     expect(cells).toEqual([
       { name: 'E4', usage: `SUBSTITUTE(E4;"'";"")` },
       { name: 'F4', usage: `SUBSTITUTE(F4;"'";"")` },

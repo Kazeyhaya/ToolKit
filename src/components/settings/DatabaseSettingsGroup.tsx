@@ -4,15 +4,23 @@ import { SelectField } from '../ui/SelectField'
 import { DIALECT_OPTIONS } from './options'
 import { SettingsGroup } from './SettingsGroup'
 
+/** O que a ferramenta faz com o banco: gera um SQL novo, organiza um pronto ou adapta o comando colado. */
+type DatabaseUsage = 'generate' | 'format' | 'convert'
+
+const HINTS: Record<DatabaseUsage, string> = {
+  generate: 'Ajusta datas, transação, escapes e o limite de itens por IN.',
+  format: 'Com "Padrão SQL", os outros bancos também são tentados.',
+  convert: 'Adapta o comando a este banco e avisa o que precisa de troca manual. Com "Padrão SQL", ele fica como foi escrito.',
+}
+
 interface DatabaseSettingsGroupProps {
   database: DatabaseSettings
-  /** O SQL já vem pronto e só será formatado. */
-  isFormatting?: boolean
+  usage: DatabaseUsage
   onChange: (changes: Partial<DatabaseSettings>) => void
 }
 
 /** Banco de destino, comum a todos os modos. */
-export function DatabaseSettingsGroup({ database, isFormatting, onChange }: DatabaseSettingsGroupProps) {
+export function DatabaseSettingsGroup({ database, usage, onChange }: DatabaseSettingsGroupProps) {
   return (
     <SettingsGroup
       title="Banco de dados"
@@ -24,16 +32,12 @@ export function DatabaseSettingsGroup({ database, isFormatting, onChange }: Data
       <SelectField
         wide
         label="Banco"
-        hint={
-          isFormatting
-            ? 'Com "Padrão SQL", os outros bancos também são tentados.'
-            : 'Ajusta datas, transação, escapes e o limite de itens por IN.'
-        }
+        hint={HINTS[usage]}
         options={DIALECT_OPTIONS}
         value={database.dialect}
         onChange={(dialect) => onChange({ dialect })}
       />
-      {!isFormatting && (
+      {usage === 'generate' && (
         <CheckField
           label="Delimitar nomes de tabelas e colunas"
           checked={database.quoteIdentifiers}

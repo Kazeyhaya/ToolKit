@@ -272,7 +272,7 @@ describe('Script de UPDATE', () => {
       style: 'join',
       extraSet: 'd = getdate()',
       extraWhere: 'x = 1',
-    })
+    }, { database: { dialect: 'sqlserver' } })
     expect(sql).toBe(
       [
         'update t',
@@ -289,7 +289,7 @@ describe('Script de UPDATE', () => {
 
   it('divide o JOIN em blocos de 1000 e recusa outros bancos', () => {
     const input = Array.from({ length: 1001 }, (_, i) => `${i + 1}\tA`).join('\n')
-    const result = runColumns(input, { style: 'join' })
+    const result = runColumns(input, { style: 'join' }, { database: { dialect: 'sqlserver' } })
     expect(result.sql.match(/^update t$/gm)).toHaveLength(2)
     expect(result.stats[0]).toBe('2 UPDATEs para 1.001 códigos')
     expect(runColumns('1\tA', { style: 'join' }, { database: { dialect: 'mysql' } })).toMatchObject({
@@ -374,13 +374,25 @@ describe('mergeSettings', () => {
 })
 
 describe('Parâmetros por ferramenta', () => {
-  it('começa no SQL Server e guarda cada ferramenta separada', () => {
+  it('começa no PostgreSQL e guarda cada ferramenta separada', () => {
     const merged = mergeWorkspace({ mode: 'compare', tools: { in: { codes: { size: 8 } } } })
     expect(merged.mode).toBe('compare')
     expect(merged.tools.in.codes.size).toBe(8)
     expect(merged.tools.update.codes.size).toBe(5)
-    expect(merged.tools.in.database.dialect).toBe('sqlserver')
+    expect(merged.tools.in.database.dialect).toBe('postgres')
     expect(mergeWorkspace(null).mode).toBe('in')
+  })
+
+  it('troca uma única vez o banco que era o padrão', () => {
+    const database = { dialect: 'sqlserver' }
+    const tools = { in: { database }, format: { database: { dialect: 'mysql' } }, update: { database, update: { style: 'join' } } }
+    const old = mergeWorkspace({ mode: 'in', tools })
+    expect(old.tools.in.database.dialect).toBe('postgres')
+    expect(old.tools.format.database.dialect).toBe('mysql')
+    expect(old.tools.update.database.dialect).toBe('sqlserver')
+
+    old.tools.in.database.dialect = 'sqlserver' // escolhido depois da troca
+    expect(mergeWorkspace(old).tools.in.database.dialect).toBe('sqlserver')
   })
 
   it('aproveita o que estava salvo na versão anterior', () => {
@@ -392,7 +404,7 @@ describe('Parâmetros por ferramenta', () => {
     })
     expect(mode).toBe('update')
     expect(tools.update.update).toMatchObject({ table: 'x', transaction: false })
-    expect(tools.update.database.dialect).toBe('sqlserver')
+    expect(tools.update.database.dialect).toBe('postgres')
     expect(tools.in.in.maxPerIn).toBe(1000)
     expect(migrateV2({ database: { dialect: 'oracle' } }).tools.in.database.dialect).toBe('oracle')
   })
