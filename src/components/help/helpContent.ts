@@ -52,6 +52,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Copie a fórmula, cole na linha indicada na Conferência e arraste para baixo.',
     ],
     tips: [
+      'Para trazer vários códigos em um IN, escreva o intervalo, como A1:A100. Precisa do Excel 2019 ou mais novo.',
       'Em branco, o valor fica fixo na fórmula.',
       'O código do produto é completado até 5 dígitos: 987 vira 00987. Em Tratar como, Adicionar zeros põe sempre 5: 00000987.',
       'O NCM é completado até 8 dígitos, porque o Excel apaga o zero do começo: 2013000 vira 02013000.',
@@ -120,7 +121,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Use só em base de teste. Um número sorteado pode coincidir com um documento real.',
       'A cidade é sempre a capital do estado, com o código do IBGE. O CEP pode não existir nos Correios.',
       'Os produtos são inventados, mas os NCMs existem na tabela oficial.',
-      'No INSERT, troque os nomes das colunas pelos da sua tabela.',
+      'No INSERT, escreva a tabela e as colunas do seu sistema. Os nomes ficam salvos neste navegador.',
     ],
   },
   json: {

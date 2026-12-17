@@ -19,8 +19,19 @@ export interface SqlValue {
   isQuoted: boolean
   /** Compara ou grava um campo: candidato a vir da planilha. */
   isCandidate: boolean
-  /** Célula escrita no SQL, como {E} ou {E4}. */
+  /** Célula ou intervalo escrito no SQL, como {E}, {E4} ou {A1:A100}. */
   cell?: { column: string; row?: number }
+  /** Onde um intervalo da planilha pode entrar. Sem ela, só cabe um valor. */
+  list?: SqlList
+}
+
+/** Trecho que um intervalo substitui: os itens de um IN, ou "= 'x'" no WHERE. */
+export interface SqlList {
+  /** Do primeiro trecho trocado até antes do último. */
+  start: number
+  end: number
+  /** Comparação trocada por IN. Vazia quando o IN já está no SQL. */
+  operator: '' | '=' | '<>'
 }
 
 export interface SqlReading {
@@ -43,23 +54,27 @@ const SCANNERS: [kind: Kind, pattern: RegExp][] = [
   ['comment', /--[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/y],
   ['string', /'(?:[^']|'')*'/y],
   ['name', /\[[^\]]*\]|"[^"]*"|`[^`]*`|[@#:$]*[\p{L}_][\p{L}\d_$#@]*/uy],
-  ['cell', /\{\$?[A-Za-z]{1,3}\$?\d*\}/y],
+  ['cell', /\{\$?[A-Za-z]{1,3}\$?\d*(?::\$?[A-Za-z]{1,3}\$?\d+)?\}/y],
   ['number', /\d+(?:\.\d+)?/y],
   ['symbol', /<>|!=|<=|>=|[\s\S]/y],
 ]
 
 const STRING_PREFIX = /^(?:n|date\s*)'/i
-const CELL = /\{\$?([A-Za-z]{1,3})\$?(\d*)\}/
-const CELL_PARTS = /(\{\$?[A-Za-z]{1,3}\$?\d*\})/
+const CELL = /\{\$?([A-Za-z]{1,3})\$?(\d*)(:\$?[A-Za-z]{1,3}\$?\d+)?\}/
+const CELL_PARTS = /(\{\$?[A-Za-z]{1,3}\$?\d*(?::\$?[A-Za-z]{1,3}\$?\d+)?\})/
 const COMPARISON = new Set(['=', '<>', '!=', '<', '>', '<=', '>='])
 /** Palavras que nunca são o nome de um campo. */
 const NOT_A_FIELD =
   /^(where|and|or|not|set|on|when|then|else|case|select|having|by|in|like|between|is|null|values|from)$/i
 
 const readCell = (text: string): SqlValue['cell'] => {
-  const [, column, row] = CELL.exec(text)!
+  const [, column, row, isRange] = CELL.exec(text)!
+  if (isRange) return { column: text.slice(1, -1).toUpperCase() }
   return { column: column.toUpperCase(), row: row ? Number(row) : undefined }
 }
+
+/** Aparece no lugar do valor quando o SQL traz IN (). */
+export const EMPTY_LIST = '()'
 
 const withoutDelimiters = (name: string) => name.replace(/^[["`]|[\]"`]$/g, '')
 
@@ -70,6 +85,9 @@ interface Frame {
   index: number
   /** Tabelas do comando de fora, retomadas quando o parêntese fecha. */
   outerTables: string[]
+  outerIsFilter: boolean
+  /** Itens do IN. */
+  list: SqlList
 }
 
 export function readSqlValues(sql: string): SqlReading {
@@ -121,6 +139,10 @@ class Reader {
   private minus = ''
   private insert: { stage: 'none' | 'into' | 'table'; columns: string[] } = { stage: 'none', columns: [] }
   private isInValues = false
+  /** Está em um WHERE ou ON, onde "=" compara. No SET, ele grava. */
+  private isFilter = true
+  /** Comparação que espera um valor. */
+  private comparison?: Pick<SqlList, 'start' | 'operator'>
   private tables: string[] = []
   /** O último nome lido foi o de uma tabela: um ponto depois dele indica o esquema. */
   private isSchema = false
@@ -137,9 +159,15 @@ class Reader {
     }
 
     if (kind === 'string') this.readString(text)
-    else if (kind === 'cell') this.addValue(text, '', false, readCell(text))
-    else if (kind === 'number') this.addValue(this.minus + text, this.minus + text, false)
-    else {
+    else if (kind === 'cell') this.addValue({ raw: text, content: '', isQuoted: false, cell: readCell(text) }, text)
+    else if (kind === 'number') {
+      const number = this.minus + text
+      this.addValue({ raw: number, content: number, isQuoted: false }, number)
+    } else {
+      // IN (): a lista vazia também pode receber a planilha.
+      if (text === ')' && this.previous === '(' && this.frames.at(-1)?.kind === 'in') {
+        this.addValue({ raw: EMPTY_LIST, content: '', isQuoted: false }, '')
+      }
       this.addText('other', text)
       if (kind === 'name') this.readName(text)
       else this.readSymbol(text)
@@ -157,7 +185,8 @@ class Reader {
     if (text) this.result.tokens.push({ type, text })
   }
 
-  private addValue(raw: string, content: string, isQuoted: boolean, cell?: SqlValue['cell']) {
+  /** @param isWhole O valor é o texto inteiro, e não uma parte, como em '%{E}%'. */
+  private addValue(found: Pick<SqlValue, 'raw' | 'content' | 'isQuoted' | 'cell'>, text: string, isWhole = true) {
     const frame = this.frames.at(-1)
     const field =
       frame?.kind === 'values'
@@ -171,14 +200,17 @@ class Reader {
       id: `${field}#${count}`,
       field,
       table: this.tables.length === 1 ? this.tables[0] : '',
-      raw,
-      content,
-      isQuoted,
-      isCandidate: cell !== undefined || frame?.kind === 'values' || this.isComparing,
-      cell,
+      ...found,
+      isCandidate: found.cell !== undefined || frame?.kind === 'values' || this.isComparing,
     }
     this.result.values.push(value)
-    this.result.tokens.push({ type: 'value', text: cell || !isQuoted ? raw : raw.slice(1, -1), value })
+    this.result.tokens.push({ type: 'value', text, value })
+    if (!isWhole) return
+    if (frame?.kind === 'in') value.list = frame.list
+    else if (this.isComparing && this.comparison) {
+      // O apóstrofo que fecha o texto ainda vai entrar.
+      value.list = { ...this.comparison, end: this.result.tokens.length + (found.isQuoted ? 1 : 0) }
+    }
   }
 
   private readString(text: string) {
@@ -187,11 +219,12 @@ class Reader {
     if (CELL.test(inner)) {
       // '%{E}%': só a parte entre chaves vem da planilha.
       for (const part of inner.split(CELL_PARTS)) {
-        if (CELL.test(part)) this.addValue(part, '', true, readCell(part))
-        else this.addText('other', part)
+        if (CELL.test(part)) {
+          this.addValue({ raw: part, content: '', isQuoted: true, cell: readCell(part) }, part, part === inner)
+        } else this.addText('other', part)
       }
     } else {
-      this.addValue(text, inner.replaceAll("''", "'"), true)
+      this.addValue({ raw: text, content: inner.replaceAll("''", "'"), isQuoted: true }, inner)
     }
     this.addText('other', "'")
   }
@@ -199,7 +232,13 @@ class Reader {
   private readName(text: string) {
     const word = text.toLowerCase()
     const { insert } = this
+    const frame = this.frames.at(-1)
     this.readTable(word, text)
+    this.comparison = undefined
+    if (/^(where|on|having)$/.test(word)) this.isFilter = true
+    else if (/^(select|insert|update|delete|set|values|from)$/.test(word)) this.isFilter = false
+    // IN (SELECT ...): os valores são da subconsulta, e não uma lista.
+    if (word === 'select' && frame?.kind === 'in') frame.kind = 'other'
 
     this.isComparing = word === 'like' || word === 'between' || (word === 'and' && this.betweenField !== '')
     if (word === 'between') this.betweenField = this.field
@@ -208,7 +247,7 @@ class Reader {
       this.betweenField = ''
     } else if (!NOT_A_FIELD.test(word)) this.field = withoutDelimiters(text)
 
-    if (this.frames.at(-1)?.kind === 'columns') insert.columns.push(withoutDelimiters(text))
+    if (frame?.kind === 'columns') insert.columns.push(withoutDelimiters(text))
     if (word === 'insert') this.insert = { stage: 'into', columns: [] }
     else if (insert.stage === 'into' && word !== 'into') insert.stage = 'table'
 
@@ -232,18 +271,39 @@ class Reader {
   private readSymbol(text: string) {
     this.isComparing = COMPARISON.has(text) && this.previousKind === 'name'
     const frame = this.frames.at(-1)
+    const { tokens, values } = this.result
+    const isEquality = text === '=' || text === '<>' || text === '!='
+    this.comparison =
+      this.isComparing && isEquality && this.isFilter
+        ? { start: tokens.length - 1, operator: text === '=' ? '=' : '<>' }
+        : undefined
+    // = 5 + 1 e = '2026-01-01'::date: o valor é só parte da expressão, e não cabe em um IN.
+    const last = values.at(-1)
+    if (this.previous === 'value' && /[-+*/|%:]/.test(text) && last?.list?.operator) last.list = undefined
     if (text !== '.') this.isSchema = false
     if (text === '(') {
-      this.frames.push({ kind: this.frameKind(), field: this.field, index: 0, outerTables: [...this.tables] })
+      this.frames.push({
+        kind: this.frameKind(),
+        field: this.field,
+        index: 0,
+        outerTables: [...this.tables],
+        outerIsFilter: this.isFilter,
+        list: { start: tokens.length, end: Infinity, operator: '' },
+      })
     } else if (text === ')') {
       const closed = this.frames.pop()
-      if (closed) this.tables = closed.outerTables
+      if (closed) {
+        this.tables = closed.outerTables
+        this.isFilter = closed.outerIsFilter
+        closed.list.end = tokens.length - 1
+      }
       if (closed?.kind === 'columns') this.insert.stage = 'none'
     } else if (text === ',' && frame) frame.index++
     else if (text === ';') {
       this.frames = []
       this.tables = []
       this.isInValues = false
+      this.isFilter = true
       this.insert.stage = 'none'
     }
   }

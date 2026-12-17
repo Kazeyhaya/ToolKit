@@ -19,6 +19,14 @@ const settingsFor = (dialect: DialectId, format: Partial<FormatSettings> = {}): 
 })
 
 describe('Adaptar o comando ao banco', () => {
+  it('termina com ; só um comando inteiro, e não um trecho', () => {
+    const end = (sql: string) => convertDialect(sql, 'postgres', true).sql
+    expect(end('select a from t where b = 1')).toBe('select a from t where b = 1;')
+    expect(end('(select 1) union (select 2)')).toBe('(select 1) union (select 2);')
+    expect(end("b in ('1')")).toBe("b in ('1')")
+    expect(end("('1')")).toBe("('1')")
+  })
+
   it('troca o limite de linhas', () => {
     const top = 'select top 10 a from t where b = 1 order by a;'
     expect(convert(top, 'sqlserver')).toBe(top)

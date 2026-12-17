@@ -17,8 +17,8 @@ export type FormulaNode = Span &
     | { type: 'boolean'; value: boolean }
     /** Célula, coluna de tabela ou nome definido. `name` vem sem os cifrões. */
     | { type: 'cell'; name: string }
-    /** Várias células, ex.: B:C. Só aparece dentro de funções que o conversor não calcula. */
-    | { type: 'range' }
+    /** Várias células, ex.: A1:A100. Só é calculado dentro de TEXTJOIN. */
+    | { type: 'range'; name: string }
     /** `fn` é undefined quando o conversor não conhece a função. */
     | { type: 'call'; name: string; fn: ExcelFunction | undefined; args: FormulaNode[] }
     | { type: 'binary'; operator: Operator; left: FormulaNode; right: FormulaNode }
@@ -127,7 +127,8 @@ export function parseFormula(source: string): Formula {
       return inner
     }
 
-    if (match(RANGE)) return { type: 'range', ...span() }
+    const range = match(RANGE)
+    if (range) return { type: 'range', name: range.replaceAll('$', '').toUpperCase(), ...span() }
     const cell = match(CELL)
     if (cell) {
       const reference = /[^!]*$/.exec(cell)![0]
@@ -176,15 +177,23 @@ export function parseFormula(source: string): Formula {
   return { source, root, decimal: usesSemicolon ? ',' : '.' }
 }
 
-/** Células usadas em um trecho, sem repetir, na ordem em que aparecem. */
+/** Células e intervalos usados em um trecho, sem repetir, na ordem em que aparecem. */
 export function cellsOf(node: FormulaNode): string[] {
   const found = new Set<string>()
-  const visit = (current: FormulaNode): void => {
-    if (current.type === 'cell') found.add(current.name)
-    else if (current.type === 'call') current.args.forEach(visit)
-    else if (current.type === 'binary') [current.left, current.right].forEach(visit)
-    else if (current.type === 'negative' || current.type === 'percent') visit(current.value)
+  const visit = (current: FormulaNode, isJoined: boolean): void => {
+    if (current.type === 'cell' || (current.type === 'range' && isJoined)) found.add(current.name)
+    else if (current.type === 'call') current.args.forEach((arg) => visit(arg, isJoined || current.fn === 'TEXTJOIN'))
+    else if (current.type === 'binary') [current.left, current.right].forEach((side) => visit(side, isJoined))
+    else if (current.type === 'negative' || current.type === 'percent') visit(current.value, isJoined)
   }
-  visit(node)
+  visit(node, false)
   return [...found]
+}
+
+/** Intervalos usados em um trecho. */
+export function rangesOf(node: FormulaNode): string[] {
+  if (node.type === 'range') return [node.name]
+  if (node.type === 'call') return node.args.flatMap(rangesOf)
+  if (node.type === 'binary') return [node.left, node.right].flatMap(rangesOf)
+  return node.type === 'negative' || node.type === 'percent' ? rangesOf(node.value) : []
 }

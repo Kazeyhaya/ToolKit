@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { DIALECTS } from '../dialects'
 import { DEFAULT_SETTINGS, type ExcelSettings } from '../settings'
 import { evaluate, type CellValues } from './evaluate'
 import { parseFormula } from './parseFormula'
 import { readSqlValues } from './sqlValues'
-import { columnName, sqlToFormula, type ValueChoices } from './toFormula'
+import { columnName } from './references'
+import { sqlToFormula, type ValueChoices } from './toFormula'
 import { formulaToSql, isFormula } from './toSql'
 
 const toFormula = (sql: string, choices: ValueChoices = {}, options: Partial<ExcelSettings> = {}) =>
@@ -214,6 +216,113 @@ describe('SQL para fórmula', () => {
 
   it('nomeia as colunas como o Excel', () => {
     expect([0, 25, 26, 701, 702].map(columnName)).toEqual(['A', 'Z', 'AA', 'ZZ', 'AAA'])
+  })
+})
+
+describe('Intervalo para IN', () => {
+  const IN = "select * from a_produt where c_codigo in ('')"
+  const A = { 'c_codigo#1': { column: 'A1:A100' } }
+  const messages = (result: { issues: { message: string }[] }) => result.issues.map(({ message }) => message).join('\n')
+
+  it('junta os códigos do intervalo, com aspas, vírgula e zeros', () => {
+    const { text, values, blocked } = toFormula(IN, A)
+    expect(text).toBe(
+      `="select * from a_produt where c_codigo in ("&TEXTJOIN(",";TRUE;INDEX(REPT("'"&TEXT(TRIM(SUBSTITUTE($A$1:$A$100;"'";""));"00000")&"'";TRIM($A$1:$A$100)<>"");0;0))&")"`,
+    )
+    expect(blocked).toBeUndefined()
+    expect(values[0]).toMatchObject({ treatment: 'code', digits: 5, quotes: true })
+    // Cabeçalho, código com letra e célula vazia não estragam a lista.
+    expect(calculate(text, { 'A1:A100': "Código;987; '12448;;A12" })).toBe(
+      "select * from a_produt where c_codigo in ('Código','00987','12448','A12')",
+    )
+  })
+
+  it('calcula o mesmo nos dois idiomas e em cada tratamento', () => {
+    const run = (sql: string, choice: ValueChoices[string], items: string, dialect?: keyof typeof DIALECTS) => {
+      const results = (['en', 'pt'] as const).map((language) => {
+        const settings = { ...DEFAULT_SETTINGS.excel, language }
+        const choices = { 'c#1': { column: 'B2:B9', ...choice } }
+        return calculate(sqlToFormula(sql, settings, choices, dialect && DIALECTS[dialect]).text, { 'B2:B9': items })
+      })
+      expect(results[0]).toBe(results[1])
+      return results[0]
+    }
+    expect(run("c in ('x')", {}, "Copo d'água;Pá")).toBe("c in ('Copo d''água','Pá')")
+    expect(run('c in (1)', {}, '10;2,5')).toBe('c in (10,2.5)')
+    expect(run('c in (1)', { quotes: true, spaced: true }, '10;20')).toBe("c in ('10', '20')")
+    expect(run("c in ('1')", { treatment: 'zeros', zeros: 5 }, '987')).toBe("c in ('00000987')")
+    expect(run("c in ('2026-01-01')", {}, '31/12/2026')).toBe("c in ('2026-12-31')")
+    expect(run("c in ('2026-01-01')", {}, '31/12/2026', 'oracle')).toBe("c in (DATE '2026-12-31')")
+    expect(run("c in ('x')", {}, 'a\\b', 'mysql')).toBe("c in ('a\\\\b')")
+  })
+
+  it('troca a lista inteira, e a igualdade do WHERE por IN', () => {
+    const cells = { 'A1:A100': '1 2' }
+    const run = (sql: string, choices: ValueChoices = A) => calculate(toFormula(sql, choices).text, cells)
+    expect(run("select 1 from a_produt where c_codigo in ('1', '2', n'3') and x = 1")).toContain("in ('00001','00002') and x = 1")
+    expect(run("select 1 from a_produt where c_codigo not in ()")).toContain("not in ('00001','00002')")
+    expect(run("update a_produt set c_codncm = '15159090' where c_codigo = '7349';")).toBe(
+      "update a_produt set c_codncm = '15159090' where c_codigo IN ('00001','00002');",
+    )
+    expect(run("select 1 from a_produt where (c_codigo <> N'7349') order by 1")).toContain("(c_codigo NOT IN ('00001','00002')) order")
+    expect(run("select 1 from a_produt where c_codigo in ('{A1:A100}')", {})).toContain("in ('00001','00002')")
+    expect(messages(toFormula("select 1 from a_produt where c_codigo = ''", A))).toContain('Troquei = por IN')
+    const { values } = toFormula("select * from a_produt where c_codigo in ('1', '2')", A)
+    expect(values.map(({ isReplaced }) => isReplaced)).toEqual([false, true])
+  })
+
+  it('aceita outras formas de escrever o intervalo', () => {
+    const written = (column: string) => toFormula(IN, { 'c_codigo#1': { column } }).values[0].range?.name
+    for (const text of ['a1:a100', '$A$1:$A$100', 'A1-A100', 'a1 até a100', 'A1ATEA100', 'A100:A1']) {
+      expect(written(text), text).toBe('A1:A100')
+    }
+    expect(toFormula(IN, { 'c_codigo#1': { column: 'AA3:B1' } }).values[0].range).toEqual({
+      name: 'B1:AA3',
+      reference: '$B$1:$AA$3',
+      size: 78,
+    })
+    expect(toFormula(IN, { 'c_codigo#1': { column: 'ATE' } }).values[0].cell).toBe('ATE2')
+  })
+
+  it('bloqueia o intervalo onde só cabe um valor, e o incompleto', () => {
+    const range = { column: 'A1:A9' }
+    const blocked = [
+      toFormula("update t set a = 'x' where b = 1", { 'a#1': range }),
+      toFormula("insert into t (a) values ('x')", { 'a#1': range }),
+      toFormula("select 1 from t where a like 'x'", { 'a#1': range }),
+      toFormula('select 1 from t where a = 5 + 1', { 'a#1': range }),
+      toFormula("select 1 from t where b = c and a >= 'x'", { 'a#1': range }),
+      toFormula("select 1 from t where a in (select b from u where c >= 'x')", { 'c#1': range }),
+    ]
+    for (const result of blocked) {
+      expect(result.blocked).toContain('Corrija')
+      expect(messages(result)).toContain('só aceita um')
+    }
+    for (const column of ['A:A', 'A1:', 'A1:100', 'A1:A1048577']) {
+      expect(messages(toFormula(IN, { 'c_codigo#1': { column } })), column).toContain('intervalo completo')
+    }
+  })
+
+  it('mostra como colar e avisa sobre os limites', () => {
+    const run = (column: string, extra = {}, dialect = DIALECTS.postgres) =>
+      messages(sqlToFormula(IN, DEFAULT_SETTINGS.excel, { 'c_codigo#1': { column, ...extra } }, dialect))
+    expect(run('A1:A100')).toContain('fora de A1:A100. Não precisa arrastar')
+    expect(run('A1:A100')).toContain('Excel 2019')
+    expect(run('A1:A4000')).not.toContain('#VALOR!. Divida')
+    expect(run('A1:A5000')).toContain('intervalos de até 4.000 células')
+    expect(run('A1:A1001', {}, DIALECTS.oracle)).toContain('até 1.000 itens')
+    expect(run('A1:A100', { quotes: false })).toContain('descarta os zeros')
+    expect(messages(toFormula(IN))).toContain('escreva um intervalo, como A1:A100, em c_codigo')
+  })
+
+  it('volta da fórmula para o SQL', () => {
+    const { text } = toFormula(IN, A)
+    const { text: marked, cells } = toSql(text)
+    expect(flat(marked)).toContain('c_codigo IN ({A1:A100})')
+    expect(cells).toHaveLength(1)
+    expect(cells[0].name).toBe('A1:A100')
+    expect(flat(toSql(text, { 'A1:A100': '7349, 12448' }).text)).toContain("c_codigo IN ('07349', '12448')")
+    expect(calculate(`=TEXTJOIN(",",TRUE,IF(A1:A3="","","'"&A1:A3&"'"))`, { 'A1:A3': 'a;;b' })).toBe("'a','b'")
   })
 })
 

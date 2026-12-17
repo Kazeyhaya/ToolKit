@@ -1,10 +1,12 @@
 import { DEFAULT_CSV_OPTIONS, type CsvOptions } from '../core/csv/processCsv'
 import { addToDate, parseDate, toIso, today, type DateUnit } from '../core/dates/dates'
 import { DEFAULT_DOCUMENT_OPTIONS, type DocumentOptions } from '../core/documents/checkDocuments'
+import { parseInsertTargets } from '../core/documents/insertTargets'
 import { DEFAULT_TEST_DATA_OPTIONS, type TestDataOptions } from '../core/documents/testData'
 import { DEFAULT_JSON_OPTIONS, type JsonOptions } from '../core/json/processJson'
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions } from '../core/texts/cleanText'
 import type { Conversion } from '../core/texts/convertText'
+import { useStored } from './useStored'
 import { useToolState } from './useToolState'
 
 export interface DocumentsState extends DocumentOptions {
@@ -65,13 +67,21 @@ const createDates = (): DatesState => ({
 export function useUtilityTools() {
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)
   const [testData, updateTestData] = useToolState(createTestData)
+  // A tabela e as colunas são sempre as mesmas para quem usa: ficam salvas no navegador.
+  const [targets, setTargets] = useStored('sqlformater:test-data:v1', parseInsertTargets)
   const [json, updateJson] = useToolState(INITIAL_JSON)
   const [csv, updateCsv] = useToolState(INITIAL_CSV)
   const [text, updateText] = useToolState(INITIAL_TEXT)
   const [dates, updateDates] = useToolState(createDates)
   return {
     documents: { state: documents, onChange: updateDocuments },
-    testData: { state: testData, onChange: updateTestData },
+    testData: {
+      state: { ...testData, targets },
+      onChange: (changes: Partial<TestDataOptions>) => {
+        if (changes.targets) setTargets(changes.targets)
+        updateTestData(changes)
+      },
+    },
     json: { state: json, onChange: updateJson },
     csv: { state: csv, onChange: updateCsv },
     text: { state: text, onChange: updateText },

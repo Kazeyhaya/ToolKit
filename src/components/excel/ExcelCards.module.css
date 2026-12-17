@@ -75,7 +75,7 @@
 }
 
 .column input {
-  width: 88px;
+  width: 128px;
   text-transform: uppercase;
 }
 
@@ -94,7 +94,7 @@
   width: 185px;
 }
 
-.treatment input {
+.treatment input[type='number'] {
   width: 62px;
 }
 

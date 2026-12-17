@@ -1,5 +1,5 @@
 import type { ExcelFunction } from './functions'
-import type { Formula, FormulaNode, Operator } from './parseFormula'
+import { rangesOf, type Formula, type FormulaNode, type Operator } from './parseFormula'
 
 /** Calcula a fórmula como o Excel faria, com os valores informados para as células. */
 
@@ -10,10 +10,15 @@ export class UnsupportedError extends Error {}
 /** O Excel mostraria um erro, como #VALOR!. */
 export class ExcelValueError extends Error {}
 
+/** Em um intervalo, os valores vêm separados por ponto e vírgula, vírgula ou espaço. */
 export type CellValues = Record<string, string>
+
+const readItems = (text: string) => text.split(text.includes(';') ? /\s*;\s*/ : /[,\s]+/)
 
 export function evaluate(node: FormulaNode, formula: Formula, cells: CellValues): string {
   const { decimal } = formula
+  /** Item do intervalo em cálculo. Um trecho com intervalo é calculado uma vez para cada item. */
+  let item: number | undefined
 
   const toText = (value: Value): string => {
     if (typeof value === 'number') return String(value).replace('.', decimal)
@@ -41,7 +46,9 @@ export function evaluate(node: FormulaNode, formula: Formula, cells: CellValues)
         if (!(current.name in cells)) throw new UnsupportedError(`sem valor para ${current.name}`)
         return cells[current.name]
       case 'range':
-        throw new UnsupportedError('um intervalo de células')
+        if (item === undefined) throw new UnsupportedError('um intervalo de células')
+        if (!(current.name in cells)) throw new UnsupportedError(`sem valor para ${current.name}`)
+        return readItems(cells[current.name])[item] ?? ''
       case 'negative':
         return -toNumber(visit(current.value))
       case 'percent':
@@ -71,6 +78,21 @@ export function evaluate(node: FormulaNode, formula: Formula, cells: CellValues)
     if (operator === '^') return a ** b
     if (b === 0) throw new ExcelValueError('há uma divisão por zero')
     return a / b
+  }
+
+  /** Os valores de um argumento: um, ou um para cada célula do intervalo. */
+  const visitAll = (node: FormulaNode): Value[] => {
+    const sizes = rangesOf(node).map((name) => readItems(cells[name] ?? '').length)
+    if (!sizes.length) return [visit(node)]
+    const outer = item
+    try {
+      return Array.from({ length: Math.max(...sizes) }, (_, index) => {
+        item = index
+        return visit(node)
+      })
+    } finally {
+      item = outer
+    }
   }
 
   const call = (fn: ExcelFunction, args: FormulaNode[]): Value => {
@@ -114,6 +136,15 @@ export function evaluate(node: FormulaNode, formula: Formula, cells: CellValues)
         return String.fromCharCode(number(0))
       case 'REPT':
         return text(0).repeat(Math.max(0, Math.trunc(number(1))))
+      case 'TEXTJOIN': {
+        const skipsEmpty = isTrue(value(1))
+        const items = args.slice(2).flatMap(visitAll).map(toText)
+        return items.filter((text) => text || !skipsEmpty).join(text(0))
+      }
+      case 'INDEX':
+        // INDEX(...;0;0) devolve o intervalo inteiro. Escolher uma célula não é calculado.
+        if (number(1, 0) || number(2, 0)) throw new UnsupportedError('INDEX com linha ou coluna')
+        return value(0)
       case 'IF':
         return isTrue(value(0)) ? value(1) : args[2] ? value(2) : false
       case 'IFERROR':

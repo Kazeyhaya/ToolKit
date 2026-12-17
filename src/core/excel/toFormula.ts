@@ -5,7 +5,8 @@ import type { ExcelSettings, Settings } from '../settings'
 import { plural, splitLines } from '../text'
 import type { Issue } from '../types'
 import { functionName, type ExcelFunction } from './functions'
-import { readSqlValues, type SqlToken, type SqlValue } from './sqlValues'
+import { columnName, looksLikeRange, readRange, readReference, type CellRange } from './references'
+import { EMPTY_LIST, readSqlValues, type SqlList, type SqlToken, type SqlValue } from './sqlValues'
 
 /** Transforma um comando SQL em fórmula do Excel: cada valor vira uma célula da linha. */
 
@@ -14,13 +15,17 @@ export type Treatment = 'text' | 'code' | 'zeros' | 'number' | 'date'
 
 /** Escolha feita para um valor. O que falta usa a sugestão. */
 export interface ValueChoice {
-  /** Coluna (C) ou célula exata (C4, $C$4). Vazia mantém o valor fixo. */
+  /** Coluna (C), célula exata (C4, $C$4) ou intervalo (A1:A100). Vazia mantém o valor fixo. */
   column?: string
   treatment?: Treatment
   /** Tamanho do código com zeros à esquerda. */
   digits?: number
   /** Quantos zeros "zeros" põe na frente. */
   zeros?: number
+  /** Só no intervalo: põe cada item entre aspas simples. */
+  quotes?: boolean
+  /** Só no intervalo: põe um espaço depois de cada vírgula. */
+  spaced?: boolean
 }
 export type ValueChoices = Record<string, ValueChoice>
 
@@ -30,6 +35,10 @@ export interface MappedValue extends Required<ValueChoice> {
   cell: string
   /** Linha da célula. undefined quando ela não acompanha o arrasto, como em C$4. */
   row?: number
+  /** Várias células de uma vez, dentro de um IN. */
+  range?: CellRange
+  /** Outro valor da mesma lista recebe um intervalo, que ocupa o lugar de todos. */
+  isReplaced: boolean
   hasInvalidColumn: boolean
 }
 
@@ -44,7 +53,7 @@ export interface FormulaResult {
 /** Limites do Excel. */
 const MAX_TEXT = 255
 const MAX_FORMULA = 8192
-const MAX_ROW = 1048576
+const MAX_RESULT = 32767
 /** Acima disso a tabela de valores deixa de ser prática: o SQL não é de uma linha só. */
 const MAX_VALUES = 100
 
@@ -92,10 +101,11 @@ export function sqlToFormula(
   const text = writeFormula(reading.tokens, values, settings, dialect)
   const { issues, blocked } = checkLimits(text, values)
 
+  for (const mapped of values) issues.push(...checkRange(mapped, sql.length, dialect))
   for (const [place, fields] of findRepeatedCells(values)) {
     issues.push({
       level: 'warning',
-      message: `A ${place} está em mais de um campo: ${fields.join(', ')}. Confira se é isso mesmo.`,
+      message: `${place} está em mais de um campo: ${fields.join(', ')}. Confira se é isso mesmo.`,
     })
   }
   const rows = new Set(values.flatMap(({ row }) => row ?? []))
@@ -106,7 +116,7 @@ export function sqlToFormula(
       message: `As células estão em linhas diferentes: ${cells.join(', ')}. Se os dados são da mesma linha, use o mesmo número em todas.`,
     })
   }
-  const quoted = values.filter(needsQuotes).map(({ value }) => value.field || value.raw)
+  const quoted = values.filter((mapped) => needsQuotes(mapped) && hasZeros(mapped)).map(({ value }) => value.field || value.raw)
   if (quoted.length) {
     issues.push({
       level: 'info',
@@ -128,7 +138,7 @@ export function sqlToFormula(
   if (reading.tokens.some(({ type }) => type === 'comment')) {
     issues.push({ level: 'info', message: 'Os comentários do SQL ficaram fora da fórmula.' })
   }
-  if (!blocked) issues.push(explainUse(values, settings.row))
+  if (!blocked) issues.push(...explainUse(values, settings.row))
   return { text, values, issues, blocked }
 }
 
@@ -136,32 +146,39 @@ export function sqlToFormula(
 
 function mapValues(values: SqlValue[], choices: ValueChoices, settings: ExcelSettings): MappedValue[] {
   let next = 0
-  return values.slice(0, MAX_VALUES).map((value) => {
-    const suggested = value.cell?.column ?? (value.isCandidate ? columnName(next++) : '')
+  const shown = values.slice(0, MAX_VALUES)
+  const written = ({ id, cell }: SqlValue) => (choices[id]?.column ?? cell?.column)?.trim().toUpperCase()
+  const ranged = new Map<SqlList, SqlValue>()
+  for (const value of shown) {
+    if (value.list && !ranged.has(value.list) && readRange(written(value) ?? '')) ranged.set(value.list, value)
+  }
+
+  return shown.map((value) => {
+    // Com um intervalo sai um comando só: os outros valores começam fixos.
+    const suggested = value.isCandidate && !value.cell && !ranged.size ? columnName(next++) : ''
+    const isReplaced = !!value.list && ranged.has(value.list) && ranged.get(value.list) !== value
     const choice = choices[value.id] ?? {}
-    const column = (choice.column ?? suggested).trim().toUpperCase()
-    const reference = readReference(column, value.cell?.row ?? settings.row)
+    const column = isReplaced ? '' : (written(value) ?? suggested)
+    const range = value.list && readRange(column)
+    const reference = range ? { cell: range.name } : readReference(column, value.cell?.row ?? settings.row)
     // Com zero, o código do produto é tratado como qualquer outro.
     const fixedDigits = isProductCode(value) ? settings.productDigits : isNcm(value) ? NCM_DIGITS : 0
+    const treatment = choice.treatment ?? suggestTreatment(value, fixedDigits > 0)
     return {
       value,
       column,
       cell: reference?.cell ?? '',
-      row: reference?.row,
-      treatment: choice.treatment ?? suggestTreatment(value, fixedDigits > 0),
+      row: reference && 'row' in reference ? reference.row : undefined,
+      range,
+      isReplaced,
+      treatment,
       digits: choice.digits ?? suggestDigits(value, fixedDigits),
       zeros: choice.zeros ?? DEFAULT_ZEROS,
+      quotes: choice.quotes ?? (value.isQuoted || treatment !== 'number'),
+      spaced: choice.spaced ?? false,
       hasInvalidColumn: column !== '' && !reference,
     }
   })
-}
-
-/** Colunas e linhas vão até XFD1048576. O cifrão prende a coluna ou a linha, como no Excel. */
-function readReference(text: string, defaultRow: number): { cell: string; row?: number } | undefined {
-  const [, column, letters, fixed, digits] = /^(\$?([A-Z]{1,3}))(?:(\$?)([1-9]\d{0,6}))?$/.exec(text) ?? []
-  const row = digits ? Number(digits) : defaultRow
-  if (!column || !isColumn(letters) || row > MAX_ROW) return undefined
-  return { cell: `${column}${fixed ?? ''}${row}`, row: fixed ? undefined : row }
 }
 
 /** c_codprod em qualquer tabela, ou c_codigo na tabela de produtos. */
@@ -181,21 +198,13 @@ function suggestDigits({ content }: SqlValue, minimum: number): number {
   return Math.max(size, minimum) || 5
 }
 
-function suggestTreatment({ content, isQuoted, cell }: SqlValue, hasFixedSize: boolean): Treatment {
+function suggestTreatment({ raw, content, isQuoted, cell }: SqlValue, hasFixedSize: boolean): Treatment {
   // Vazio ou com um texto de exemplo ('' ou 'codigo') também é código. Só letra com número, como A12, não é.
   if (hasFixedSize && (cell || /^(?:\d+|\D*)$/.test(content))) return 'code'
-  if (!isQuoted) return 'number'
+  if (!isQuoted) return raw === EMPTY_LIST ? 'text' : 'number'
   if (ISO_DATE.test(content)) return 'date'
   return /^\d+$/.test(content) ? 'code' : 'text'
 }
-
-/** 0 = A, 25 = Z, 26 = AA. */
-export function columnName(index: number): string {
-  const letter = String.fromCharCode(65 + (index % 26))
-  return index < 26 ? letter : columnName(Math.floor(index / 26) - 1) + letter
-}
-
-const isColumn = (name: string) => /^[A-Z]{1,3}$/.test(name) && (name.length < 3 || name <= 'XFD')
 
 /* ---------- Avisos ---------- */
 
@@ -205,10 +214,7 @@ function checkLimits(text: string, values: MappedValue[]): { issues: Issue[]; bl
   const invalid = values.find(({ hasInvalidColumn }) => hasInvalidColumn)
   if (invalid) {
     blocked = 'Corrija a coluna ou a célula para copiar.'
-    issues.push({
-      level: 'error',
-      message: `"${invalid.column}" não é uma coluna nem uma célula do Excel. Escreva a coluna, como C, ou a célula, como C4.`,
-    })
+    issues.push({ level: 'error', message: explainInvalid(invalid) })
   }
   if (text.length > MAX_FORMULA) {
     blocked = 'A fórmula é longa demais para o Excel.'
@@ -221,15 +227,60 @@ function checkLimits(text: string, values: MappedValue[]): { issues: Issue[]; bl
   return { issues, blocked }
 }
 
+function explainInvalid({ column, value }: MappedValue): string {
+  if (readRange(column)) {
+    return `O intervalo ${column} traz vários valores, e ${value.field || value.raw} só aceita um. Use o intervalo em um IN, ou em uma comparação com = no WHERE.`
+  }
+  if (looksLikeRange(column)) {
+    return `"${column}" não é um intervalo completo. Escreva a primeira e a última célula, como A1:A100.`
+  }
+  return `"${column}" não é uma coluna nem uma célula do Excel. Escreva a coluna, como C, ou a célula, como C4.`
+}
+
+/** Riscos de trazer muitas células para um comando só. */
+function checkRange(mapped: MappedValue, sqlSize: number, dialect: Dialect): Issue[] {
+  const { value, range, treatment, digits, zeros, quotes, spaced } = mapped
+  if (!range) return []
+  const issues: Issue[] = []
+  const name = value.field || 'um valor'
+  const format = (number: number) => number.toLocaleString('pt-BR')
+  if (value.list?.operator) {
+    const [from, to] = value.list.operator === '=' ? ['=', 'IN'] : ['<>', 'NOT IN']
+    issues.push({ level: 'info', message: `Troquei ${from} por ${to} em ${name}, para caber o intervalo inteiro.` })
+  }
+  if (!quotes && treatment !== 'number') {
+    const reason = hasZeros(mapped) ? 'o banco descarta os zeros à esquerda' : 'o banco não lê o valor como texto'
+    issues.push({ level: 'warning', message: `${name} está sem aspas simples: assim, ${reason}.` })
+  }
+  const content =
+    treatment === 'code' ? digits : treatment === 'date' ? 10 : Math.max(5, value.content.length) + (treatment === 'zeros' ? zeros : 0)
+  const itemSize = content + (quotes ? 2 : 0) + (spaced ? 2 : 1)
+  const maxItems = Math.floor((MAX_RESULT - sqlSize) / itemSize)
+  if (range.size > maxItems) {
+    issues.push({
+      level: 'warning',
+      message: `O intervalo ${range.name} tem ${format(range.size)} células. Se todas estiverem preenchidas, o comando passa de ${format(MAX_RESULT)} caracteres, o máximo de uma célula, e o Excel mostra #VALOR!. Divida em intervalos de até ${format(Math.max(1, Math.floor(maxItems / 100) * 100))} células.`,
+    })
+  }
+  if (dialect.maxInItems && range.size > dialect.maxInItems) {
+    issues.push({
+      level: 'warning',
+      message: `O ${dialect.label} aceita até ${format(dialect.maxInItems)} itens em um IN, e o intervalo ${range.name} tem ${format(range.size)} células. Divida em intervalos menores.`,
+    })
+  }
+  return issues
+}
+
 /** Campos diferentes na mesma célula: costuma ser uma letra esquecida. */
 function findRepeatedCells(values: MappedValue[]): [place: string, fields: string[]][] {
   const fields = new Map<string, Set<string>>()
   const places = new Map<string, string>()
-  for (const { value, column, cell } of values) {
+  for (const { value, column, cell, range } of values) {
     if (!cell || !value.field) continue
     const key = cell.replaceAll('$', '')
     fields.set(key, (fields.get(key) ?? new Set()).add(value.field))
-    if (!places.has(key)) places.set(key, /\d/.test(column) ? `célula ${key}` : `coluna ${column.replace('$', '')}`)
+    const place = range ? `O intervalo ${key}` : /\d/.test(column) ? `A célula ${key}` : `A coluna ${column.replace('$', '')}`
+    if (!places.has(key)) places.set(key, place)
   }
   return [...fields].filter(([, names]) => names.size > 1).map(([key, names]) => [places.get(key)!, [...names]])
 }
@@ -248,15 +299,35 @@ function findWithoutWhere(tokens: SqlToken[]): string[] {
   return commands
 }
 
-function explainUse(values: MappedValue[], firstRow: number): Issue {
+function explainUse(values: MappedValue[], firstRow: number): Issue[] {
   if (!values.some(({ cell }) => cell)) {
-    return { level: 'warning', message: 'Nenhum valor vem da planilha: o SQL vai sair igual em todas as linhas.' }
+    const list = values.find(({ value }) => value.list && !value.list.operator)
+    const tip = list ? ` Para trazer vários valores de uma vez, escreva um intervalo, como A1:A100, em ${list.value.field || 'Valores da planilha'}.` : ''
+    return [{ level: 'warning', message: `Nenhum valor vem da planilha: o SQL vai sair igual em todas as linhas.${tip}` }]
   }
-  const row = values.find((mapped) => mapped.row)?.row ?? firstRow
-  return {
-    level: 'success',
-    message: `Cole na linha ${row} da planilha e arraste para baixo: cada linha vira um comando. Depois copie a coluna e cole no banco.`,
+  const row = values.find((mapped) => mapped.row)?.row
+  const ranges = values.flatMap(({ range }) => range?.name ?? [])
+  if (!ranges.length) {
+    return [
+      {
+        level: 'success',
+        message: `Cole na linha ${row ?? firstRow} da planilha e arraste para baixo: cada linha vira um comando. Depois copie a coluna e cole no banco.`,
+      },
+    ]
   }
+  const outside = `fora de ${ranges.join(' e ')}`
+  return [
+    {
+      level: 'info',
+      message: 'O intervalo precisa do Excel 2019 ou mais novo. Se aparecer #VALOR! ou vier só um item, edite a célula e confirme com Ctrl+Shift+Enter.',
+    },
+    {
+      level: 'success',
+      message: row
+        ? `Cole na linha ${row}, ${outside}, e arraste para baixo: cada linha vira um comando, sempre com o intervalo inteiro.`
+        : `Cole em uma célula ${outside}. Não precisa arrastar: um comando só traz o intervalo inteiro, e as células vazias ficam de fora.`,
+    },
+  ]
 }
 
 /* ---------- Montagem ---------- */
@@ -269,7 +340,13 @@ function writeFormula(
 ): string {
   const byValue = new Map(values.map((mapped) => [mapped.value, mapped]))
   const formula = new FormulaBuilder(settings, dialect)
+  const ranged = values.filter(({ range }) => range)
   for (const [index, token] of tokens.entries()) {
+    const list = ranged.find(({ value }) => value.list!.start <= index && index < value.list!.end)
+    if (list) {
+      if (list.value.list!.start === index) formula.addRange(list)
+      continue
+    }
     // Uma quebra de linha dividiria a fórmula em várias células ao colar.
     if (token.type === 'space' || token.type === 'comment') {
       const isInsideParenthesis = tokens[index - 1]?.text === '(' || tokens[index + 1]?.text === ')'
@@ -289,9 +366,16 @@ function writeFormula(
   return formula.toString()
 }
 
+const hasZeros = ({ treatment }: MappedValue) => treatment === 'code' || treatment === 'zeros'
+
 /** Um código com zeros à esquerda só existe como texto: 00389 sem aspas é o número 389. */
-const needsQuotes = ({ cell, treatment, value }: MappedValue) =>
-  cell !== '' && (treatment === 'code' || treatment === 'zeros') && !value.isQuoted
+const needsQuotes = (mapped: MappedValue) => {
+  const { cell, range, treatment, value } = mapped
+  if (!cell || range || value.isQuoted) return false
+  return hasZeros(mapped) || (value.raw === EMPTY_LIST && treatment !== 'number')
+}
+
+const extraZeros = ({ treatment, zeros }: MappedValue) => (treatment === 'zeros' ? '0'.repeat(zeros) : '')
 
 const quote = (text: string) => `"${text.replaceAll('"', '""')}"`
 
@@ -315,8 +399,7 @@ class FormulaBuilder {
 
   /** O Oracle só lê '2026-12-31' como data depois da palavra DATE. */
   openDate() {
-    const needsKeyword = this.dialect.dateLiteral('2026-12-31').startsWith('DATE')
-    if (needsKeyword && !/\bdate\s*$/i.test(this.text)) this.text += 'DATE '
+    if (this.needsDateKeyword() && !/\bdate\s*$/i.test(this.text)) this.text += 'DATE '
   }
 
   addText(text: string) {
@@ -331,38 +414,60 @@ class FormulaBuilder {
 
   /** A célula, já tratada para caber no SQL. */
   addValue(mapped: MappedValue) {
-    const { value, cell, treatment, digits, zeros } = mapped
     const apostrophe = needsQuotes(mapped) ? "'" : ''
-    const clean = (apostrophe: string, source = cell) =>
-      this.call('SUBSTITUTE', source, quote("'"), quote(apostrophe))
+    this.text += apostrophe + extraZeros(mapped)
+    this.addExpression(this.convert(mapped, mapped.cell))
+    this.text += apostrophe
+  }
+
+  /**
+   * As células do intervalo, tratadas uma a uma e separadas por vírgula. As vazias ficam de fora.
+   * INDEX e REPT, no lugar de IF, dispensam o Ctrl+Shift+Enter no Excel 2019.
+   */
+  addRange(mapped: MappedValue) {
+    const { value, range, treatment, quotes, spaced } = mapped
+    const { reference } = range!
+    const operator = value.list!.operator
+    const keyword = treatment === 'date' && this.needsDateKeyword() ? 'DATE ' : ''
+    const before = (quotes ? `${keyword}'` : '') + extraZeros(mapped)
+    const item = [before && quote(before), this.convert(mapped, reference), quotes && quote("'")].filter(Boolean).join('&')
+    const isFilled = `${this.call('TRIM', reference)}<>""`
+    const items = this.call('INDEX', this.call('REPT', item, isFilled), '0', '0')
+    const yes = this.settings.language === 'pt' ? 'VERDADEIRO' : 'TRUE'
+
+    if (operator) {
+      this.addSpace()
+      this.text += operator === '=' ? 'IN (' : 'NOT IN ('
+    }
+    this.addExpression(this.call('TEXTJOIN', quote(spaced ? ', ' : ','), yes, items))
+    if (operator) this.text += ')'
+  }
+
+  /** Expressão que deixa a célula, ou cada célula do intervalo, do jeito que o banco espera. */
+  private convert({ value, range, treatment, digits }: MappedValue, source: string): string {
+    const replace = (text: string, from: string, to: string) => this.call('SUBSTITUTE', text, quote(from), quote(to))
     if (treatment === 'text') {
       // No MySQL, uma barra invertida sozinha some ou muda a letra seguinte.
-      const source = this.dialect.backslashEscapes
-        ? this.call('SUBSTITUTE', cell, quote('\\'), quote('\\\\'))
-        : cell
-      this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : '', source))
+      const escaped = this.dialect.backslashEscapes ? replace(source, '\\', '\\\\') : source
+      return replace(escaped, "'", this.settings.apostrophe === 'keep' ? "''" : '')
     }
-    else if (treatment === 'code') {
+    if (treatment === 'code') {
       // O NCM pode vir da planilha com pontos: 0201.30.00.
-      const source = /ncm$/i.test(value.field) ? this.call('SUBSTITUTE', cell, quote('.'), quote('')) : cell
-      const format = quote('0'.repeat(Math.max(1, digits)))
-      this.text += apostrophe
-      this.addExpression(this.call('TEXT', this.call('VALUE', clean('', source)), format))
-      this.text += apostrophe
-    } else if (treatment === 'zeros') {
-      this.text += apostrophe + '0'.repeat(zeros)
-      this.addExpression(clean(''))
-      this.text += apostrophe
-    } else if (treatment === 'number') this.addExpression(this.call('SUBSTITUTE', cell, quote(','), quote('.')))
-    else {
-      // Sem TEXT(...;"yyyy-mm-dd"): as letras desse formato mudam com o idioma do Windows.
-      const sample = ISO_DATE.exec(value.content)?.[1] ?? ''
-      const hyphen = this.dialect === DIALECTS.generic ? sample : this.dialect.dateLiteral('2026-12-31').includes('-')
-      const mark = hyphen ? `&${quote('-')}&` : '&'
-      const part = (name: ExcelFunction) => this.call('TEXT', this.call(name, cell), quote('00'))
-      this.addExpression([this.call('YEAR', cell), part('MONTH'), part('DAY')].join(mark))
+      const digitsOnly = replace(/ncm$/i.test(value.field) ? replace(source, '.', '') : source, "'", '')
+      // No intervalo, VALUE faria um cabeçalho ou um código com letra estragar a lista inteira.
+      return this.call('TEXT', this.call(range ? 'TRIM' : 'VALUE', digitsOnly), quote('0'.repeat(Math.max(1, digits))))
     }
+    if (treatment === 'zeros') return replace(source, "'", '')
+    if (treatment === 'number') return replace(source, ',', '.')
+    // Sem TEXT(...;"yyyy-mm-dd"): as letras desse formato mudam com o idioma do Windows.
+    const sample = ISO_DATE.exec(value.content)?.[1] ?? ''
+    const hyphen = this.dialect === DIALECTS.generic ? sample : this.dialect.dateLiteral('2026-12-31').includes('-')
+    const mark = hyphen ? `&${quote('-')}&` : '&'
+    const part = (name: ExcelFunction) => this.call('TEXT', this.call(name, source), quote('00'))
+    return [this.call('YEAR', source), part('MONTH'), part('DAY')].join(mark)
   }
+
+  private needsDateKeyword = () => this.dialect.dateLiteral('2026-12-31').startsWith('DATE')
 
   toString(): string {
     this.text = this.text.trimEnd()

@@ -1,0 +1,37 @@
+.card {
+  composes: card from '../ui/Card.module.css';
+  flex: none;
+  padding: 11px 16px 12px;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  min-height: 32px;
+  margin-bottom: 4px;
+}
+
+.header h2 {
+  font-size: 1rem;
+}
+
+.header p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.header .error {
+  color: var(--danger);
+}
+
+.header button {
+  margin-left: auto;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 8px 12px;
+}

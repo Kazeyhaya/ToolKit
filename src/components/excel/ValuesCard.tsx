@@ -1,4 +1,5 @@
 import type { MappedValue, Treatment, ValueChoice } from '../../core/excel/toFormula'
+import { CheckField } from '../ui/CheckField'
 import fields from '../ui/Fields.module.css'
 import styles from './ExcelCards.module.css'
 
@@ -19,7 +20,7 @@ interface ValuesCardProps {
   onChoose: (id: string, changes: ValueChoice) => void
 }
 
-/** Liga cada valor do SQL a uma coluna ou célula da planilha. */
+/** Liga cada valor do SQL a uma coluna, célula ou intervalo da planilha. */
 export function ValuesCard({ values, onChoose }: ValuesCardProps) {
   return (
     <section className={styles.card} aria-label="Valores da planilha">
@@ -27,7 +28,8 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
         <h2>Valores da planilha</h2>
         <p>
           Escreva a coluna (C) ou a célula exata (C4) de onde vem cada valor. Só com a coluna, vale a linha dos
-          parâmetros. Em branco, o valor fica fixo.
+          parâmetros. Em branco, o valor fica fixo. Para trazer vários códigos em um IN, escreva o intervalo
+          (A1:A100).
         </p>
       </header>
       <table className={styles.table}>
@@ -35,12 +37,13 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
           <tr>
             <th scope="col">Campo</th>
             <th scope="col">No SQL</th>
-            <th scope="col">Coluna ou célula</th>
+            <th scope="col">Coluna, célula ou intervalo</th>
             <th scope="col">Tratar como</th>
           </tr>
         </thead>
         <tbody>
-          {values.map(({ value, column, cell, treatment, digits, zeros, hasInvalidColumn }, index) => {
+          {values.map((mapped, index) => {
+            const { value, column, cell, isReplaced, hasInvalidColumn } = mapped
             const name = value.field || `valor ${index + 1}`
             return (
               <tr key={value.id}>
@@ -51,11 +54,12 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
                     <input
                       className={fields.control}
                       type="text"
-                      aria-label={`Coluna ou célula de ${name}`}
+                      aria-label={`Coluna, célula ou intervalo de ${name}`}
                       aria-invalid={hasInvalidColumn || undefined}
                       value={column}
-                      placeholder="fixo"
-                      maxLength={12}
+                      placeholder={value.list && !value.list.operator ? 'ex.: A1:A100' : 'fixo'}
+                      disabled={isReplaced}
+                      maxLength={25}
                       spellCheck={false}
                       autoComplete="off"
                       onFocus={(event) => event.target.select()}
@@ -66,40 +70,15 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
                 </td>
                 <td>
                   {column ? (
-                    <span className={styles.treatment}>
-                      <select
-                        className={fields.control}
-                        aria-label={`Tratar ${name} como`}
-                        value={treatment}
-                        onChange={(event) => onChoose(value.id, { treatment: event.target.value as Treatment })}
-                      >
-                        {TREATMENTS.map((option) => (
-                          <option key={option.value} value={option.value}>
-                            {option.label}
-                          </option>
-                        ))}
-                      </select>
-                      {treatment === 'code' && (
-                        <Amount
-                          value={digits}
-                          unit="dígitos"
-                          sample={zeroSample(treatment, digits)}
-                          result={zeroSample(treatment, digits).padStart(digits, '0')}
-                          onChange={(amount) => onChoose(value.id, { digits: amount })}
-                        />
-                      )}
-                      {treatment === 'zeros' && (
-                        <Amount
-                          value={zeros}
-                          unit="zeros"
-                          sample={zeroSample(treatment, zeros)}
-                          result={'0'.repeat(zeros) + zeroSample(treatment, zeros)}
-                          onChange={(amount) => onChoose(value.id, { zeros: amount })}
-                        />
-                      )}
-                    </span>
+                    <TreatmentFields
+                      mapped={mapped}
+                      name={name}
+                      onChange={(changes) => onChoose(value.id, changes)}
+                    />
                   ) : (
-                    <span className={styles.fixed}>Igual em todas as linhas</span>
+                    <span className={styles.fixed}>
+                      {isReplaced ? 'Trocado pelo intervalo da lista' : 'Igual em todas as linhas'}
+                    </span>
                   )}
                 </td>
               </tr>
@@ -108,6 +87,62 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
         </tbody>
       </table>
     </section>
+  )
+}
+
+interface TreatmentFieldsProps {
+  mapped: MappedValue
+  name: string
+  onChange: (changes: ValueChoice) => void
+}
+
+/** Como o valor da planilha entra no SQL. No intervalo, também as aspas e a vírgula. */
+function TreatmentFields({ mapped, name, onChange }: TreatmentFieldsProps) {
+  const { treatment, digits, zeros, range, quotes, spaced } = mapped
+  const sample = zeroSample(treatment, digits)
+  return (
+    <span className={styles.treatment}>
+      <select
+        className={fields.control}
+        aria-label={`Tratar ${name} como`}
+        value={treatment}
+        onChange={(event) => onChange({ treatment: event.target.value as Treatment })}
+      >
+        {TREATMENTS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+      {treatment === 'code' && (
+        <Amount
+          value={digits}
+          unit="dígitos"
+          sample={sample}
+          result={sample.padStart(digits, '0')}
+          onChange={(amount) => onChange({ digits: amount })}
+        />
+      )}
+      {treatment === 'zeros' && (
+        <Amount
+          value={zeros}
+          unit="zeros"
+          sample={sample}
+          result={'0'.repeat(zeros) + sample}
+          onChange={(amount) => onChange({ zeros: amount })}
+        />
+      )}
+      {range && (
+        <>
+          <CheckField label="Aspas simples" checked={quotes} onChange={(checked) => onChange({ quotes: checked })} />
+          <CheckField
+            label="Espaço depois da vírgula"
+            checked={spaced}
+            onChange={(checked) => onChange({ spaced: checked })}
+          />
+        </>
+      )}
+    </span>
   )
 }
 

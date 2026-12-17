@@ -2,6 +2,7 @@ import { formatCnpj } from '../cnpj/cnpj'
 import { DIALECTS } from '../dialects'
 import { formatCpf } from '../nfe/accessKey'
 import { toLiteral } from '../sql'
+import { DEFAULT_TABLE, targetOf, type InsertTargets } from './insertTargets'
 import { PRODUCTS } from './products'
 import { cnpjDigits, cpfDigits } from '../xml/documents'
 
@@ -15,7 +16,8 @@ export interface TestDataOptions {
   /** "" sorteia entre todos. */
   uf: string
   format: 'table' | 'insert'
-  table: string
+  /** Tabela e nomes das colunas do INSERT, para cada tipo de dado. */
+  targets: InsertTargets
   punctuation: boolean
   /** CNPJ com letras, o formato novo da Receita. */
   letters: boolean
@@ -26,14 +28,13 @@ export interface TestDataOptions {
 }
 
 export const MAX_AMOUNT = 1000
-const DEFAULT_TABLE = 'tabela_teste'
 
 export const DEFAULT_TEST_DATA_OPTIONS: Omit<TestDataOptions, 'seed'> = {
   kind: 'person',
   amount: 10,
   uf: '',
   format: 'table',
-  table: DEFAULT_TABLE,
+  targets: {},
   punctuation: true,
   letters: false,
   ncmDots: false,
@@ -220,7 +221,14 @@ function createProducts(random: Random, options: TestDataOptions, amount: number
   })
 }
 
-export function generateTestData(options: TestDataOptions): { text: string; rows: number } {
+export interface TestData {
+  text: string
+  rows: number
+  /** Nomes padrão das colunas geradas. */
+  columns: string[]
+}
+
+export function generateTestData(options: TestDataOptions): TestData {
   const random = createRandom(options.seed)
   const amount = Math.min(MAX_AMOUNT, Math.max(1, options.amount))
   const { kind } = options
@@ -231,10 +239,14 @@ export function generateTestData(options: TestDataOptions): { text: string; rows
 
   if (options.format === 'insert') {
     // Um INSERT por linha, com aspas comuns: serve em qualquer banco.
-    const head = `INSERT INTO ${options.table.trim() || DEFAULT_TABLE} (${columns.join(', ')}) VALUES`
-    const write = (row: DataRow) => columns.map((column) => toLiteral(row[column], true, DIALECTS.generic)).join(', ')
-    return { text: rows.map((row) => `${head} (${write(row)});`).join('\n'), rows: rows.length }
+    const target = targetOf(options.targets, kind)
+    const nameOf = (column: string) => (target.columns[column] ?? column).trim()
+    const used = columns.filter(nameOf)
+    if (!used.length) return { text: '', rows: 0, columns }
+    const head = `INSERT INTO ${target.table.trim() || DEFAULT_TABLE} (${used.map(nameOf).join(', ')}) VALUES`
+    const write = (row: DataRow) => used.map((column) => toLiteral(row[column], true, DIALECTS.generic)).join(', ')
+    return { text: rows.map((row) => `${head} (${write(row)});`).join('\n'), rows: rows.length, columns }
   }
   const lines = rows.map((row) => columns.map((column) => row[column]).join('\t'))
-  return { text: (columns.length > 1 ? [columns.join('\t'), ...lines] : lines).join('\n'), rows: rows.length }
+  return { text: (columns.length > 1 ? [columns.join('\t'), ...lines] : lines).join('\n'), rows: rows.length, columns }
 }

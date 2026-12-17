@@ -16,6 +16,8 @@ const PORTUGUESE = {
   CONCAT: 'CONCAT',
   CHAR: 'CARACT',
   REPT: 'REPT',
+  TEXTJOIN: 'UNIRTEXTO',
+  INDEX: 'ÍNDICE',
   IF: 'SE',
   IFERROR: 'SEERRO',
   AND: 'E',

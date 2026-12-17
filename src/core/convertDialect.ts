@@ -81,6 +81,9 @@ const RESERVED = new Set(
     'union unique update user using validate values varchar varchar2 variadic verbose view when whenever where window with').split(' '),
 )
 
+/** Palavras que começam um comando. */
+const STATEMENT = /^(select|insert|update|delete|merge|replace|with|call|create|alter|drop|truncate|begin)$/
+
 const ISO_DATE = /^(\d{4})(-?)(\d\d)\2(\d\d)$/
 /** d_venda, dt_venda, dtVenda, data_venda, venda_data. */
 const DATE_FIELD = /^(?:[dD]|[dD][tT]|[dD]ata|DATA|[dD]ate|DATE)(?:_|$)|^(?:dt|Dt|data|Data|date|Date)[A-Z]|_(?:dt|data|date)$/
@@ -152,7 +155,9 @@ class Converter {
     this.convertTop()
     this.convertLimit()
     this.checkUpdateFrom()
-    if (endStatement && this.parts.length && this.word(this.parts.length - 1) !== ';') {
+    // Um trecho, como "c_codigo IN (...)", vai para o meio de outro comando: não termina com ";".
+    const isStatement = STATEMENT.test(this.parts.find(({ word }) => word !== '(')?.word ?? '')
+    if (endStatement && isStatement && this.word(this.parts.length - 1) !== ';') {
       this.parts.at(-1)!.text += ';'
       this.changes.add('ponto e vírgula no fim')
     }

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { addToDate, dateDifference, parseDate, toIso, today } from './dates/dates'
 import { checkDocuments, DEFAULT_DOCUMENT_OPTIONS, readDocument, type DocumentOptions } from './documents/checkDocuments'
 import { PRODUCTS } from './documents/products'
+import { parseInsertTargets } from './documents/insertTargets'
 import { CAPITALS, DEFAULT_TEST_DATA_OPTIONS, generateTestData, type TestDataOptions } from './documents/testData'
 import { cleanText, DEFAULT_CLEAN_OPTIONS, type CleanOptions } from './texts/cleanText'
 import { convertText } from './texts/convertText'
@@ -104,7 +105,7 @@ describe('Dados de teste', () => {
     for (const row of rows) expect(row.split('\t')).toHaveLength(header.split('\t').length)
     expect(rows[0]).toContain('\tBelo Horizonte\tMG\t3106200')
 
-    const inserts = generate({ format: 'insert', amount: 200, table: 'a_client' })
+    const inserts = generate({ format: 'insert', amount: 200, targets: { person: { table: 'a_client', columns: {} } } })
     expect(inserts[0]).toMatch(/^INSERT INTO a_client \(nome, cpf, nascimento, .*\) VALUES \('/)
     const withApostrophe = inserts.filter((line) => line.includes('Ávila'))
     expect(withApostrophe.length).toBeGreaterThan(0)
@@ -143,6 +144,30 @@ describe('Produtos e NCM de teste', () => {
     expect(new Set(lines.map(([code]) => code)).size).toBe(200)
     expect(lines.every(([code, , ncm, , price]) => /^\d{5}$/.test(code) && /^\d{8}$/.test(ncm) && /^\d+,\d{2}$/.test(price))).toBe(true)
     expect(generate({ kind: 'product', amount: 1, format: 'insert' }).text).toMatch(/'\d+\.\d{2}'\);$/)
+  })
+
+  it('usa a tabela e as colunas escolhidas, e tira as que ficam em branco', () => {
+    const columns = { codigo: 'c_codigo', ncm: ' c_codncm ', unidade: '', preco: ' ' }
+    const options: Partial<TestDataOptions> = {
+      kind: 'product',
+      amount: 1,
+      format: 'insert',
+      targets: { product: { table: 'a_produt', columns } },
+    }
+    const { text, columns: names } = generate(options)
+    expect(text).toMatch(/^INSERT INTO a_produt \(c_codigo, descricao, c_codncm\) VALUES \('\d{5}', '[^']+', '\d{8}'\);$/)
+    expect(names).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco'])
+    // A lista para o Excel e os outros tipos continuam com os nomes padrão.
+    expect(generate({ ...options, format: 'table' }).text).toMatch(/^codigo\tdescricao\tncm\tunidade\tpreco\n/)
+    expect(generate({ ...options, kind: 'ncm' }).text).toMatch(/^INSERT INTO tabela_teste \(ncm, descricao\)/)
+    const empty = { ncm: '', descricao: '' }
+    expect(generate({ ...options, kind: 'ncm', targets: { ncm: { table: 't', columns: empty } } }).text).toBe('')
+  })
+
+  it('recupera as colunas salvas e ignora o que não serve', () => {
+    const saved = { product: { table: 'a_produt', columns: { codigo: 'c_codigo', ncm: 5 } }, person: 'x', outro: {} }
+    expect(parseInsertTargets(saved)).toEqual({ product: { table: 'a_produt', columns: { codigo: 'c_codigo' } } })
+    expect(parseInsertTargets(null)).toEqual({})
   })
 
   it('gera NCMs diferentes, com ou sem pontos', () => {

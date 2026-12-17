@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { targetOf, type InsertTarget } from '../../core/documents/insertTargets'
 import { NCM_TABLE_DATE, PRODUCTS } from '../../core/documents/products'
 import {
   generateTestData,
@@ -17,6 +18,7 @@ import { NumberField } from '../ui/NumberField'
 import { OptionsBar } from '../ui/OptionsBar'
 import { SelectField, type SelectOption } from '../ui/SelectField'
 import { TextField } from '../ui/TextField'
+import { InsertColumns } from './InsertColumns'
 import styles from './TestDataTool.module.css'
 
 const KIND_OPTIONS: SelectOption<TestDataKind>[] = [
@@ -45,11 +47,14 @@ interface TestDataToolProps extends Pick<EditorToolProps, 'outputView' | 'onOutp
 
 /** Ferramenta "Dados de teste": documentos, pessoas e empresas fictícios, produtos e NCM. */
 export function TestDataTool({ state, onChange, outputView, onOutputViewChange }: TestDataToolProps) {
-  const { text, rows } = useMemo(() => generateTestData(state), [state])
+  const { text, rows, columns } = useMemo(() => generateTestData(state), [state])
   const hasAddress = state.kind === 'person' || state.kind === 'company'
   const hasCnpj = state.kind === 'cnpj' || state.kind === 'company'
   const hasNcm = state.kind === 'product' || state.kind === 'ncm'
   const isInsert = state.format === 'insert'
+  const target = targetOf(state.targets, state.kind)
+  const changeTarget = (changes: Partial<InsertTarget>) =>
+    onChange({ targets: { ...state.targets, [state.kind]: { ...target, ...changes } } })
 
   return (
     <>
@@ -101,8 +106,11 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
           value={state.format}
           onChange={(format) => onChange({ format })}
         />
-        {isInsert && <TextField label="Tabela" value={state.table} onChange={(table) => onChange({ table })} />}
+        {isInsert && <TextField label="Tabela" value={target.table} onChange={(table) => changeTarget({ table })} />}
       </OptionsBar>
+      {isInsert && (
+        <InsertColumns columns={columns} names={target.columns} onChange={(names) => changeTarget({ columns: names })} />
+      )}
       <div className={styles.result}>
         <OutputPanel
           title="Dados fictícios"
@@ -114,7 +122,11 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
           editorLabel="Dados de teste"
           text={text}
           language={isInsert ? 'sql' : 'data'}
-          empty={{ icon: 'dice', title: 'Os dados aparecem aqui' }}
+          empty={{
+            icon: 'dice',
+            title: 'Os dados aparecem aqui',
+            text: isInsert ? 'Escreva o nome de pelo menos uma coluna.' : undefined,
+          }}
           fileName={isInsert ? 'dados-de-teste.sql' : 'dados-de-teste.txt'}
           noun="dados"
           stats={[plural(rows, 'registro', 'registros')]}
