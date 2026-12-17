@@ -102,7 +102,7 @@ export function ExcelTool({
         />
       </div>
       {formula && formula.values.length > 0 && (
-        <ValuesCard values={formula.values} row={settings.excel.row} onChoose={onChoose} />
+        <ValuesCard values={formula.values} onChoose={onChoose} />
       )}
       {sql && sql.cells.length > 0 && <CellsCard cells={sql.cells} values={cells} onFill={onFillCell} />}
       <ResultSummary

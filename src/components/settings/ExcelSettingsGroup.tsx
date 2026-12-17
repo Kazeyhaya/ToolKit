@@ -28,7 +28,7 @@ export function ExcelSettingsGroup({ options, onChange }: ExcelSettingsGroupProp
       title="Fórmula"
       values={options}
       defaults={DEFAULT_SETTINGS.excel}
-      fields={['language', 'separator', 'row', 'apostrophe']}
+      fields={['language', 'separator', 'row', 'productDigits', 'apostrophe']}
       onChange={onChange}
       note="Se o Excel mostrar #NOME?, troque o idioma das funções. Se ele recusar a fórmula, troque o separador."
     >
@@ -51,6 +51,14 @@ export function ExcelSettingsGroup({ options, onChange }: ExcelSettingsGroupProp
         max={1048576}
         value={options.row}
         onChange={(row) => onChange({ row })}
+      />
+      <NumberField
+        wide
+        label="Dígitos do código do produto"
+        hint="Completa com zeros à esquerda: 389 vira 00389. Use 0 para não completar."
+        max={60}
+        value={options.productDigits}
+        onChange={(productDigits) => onChange({ productDigits })}
       />
       <SelectField
         wide

@@ -4,36 +4,38 @@ import styles from './ExcelCards.module.css'
 
 const TREATMENTS: { value: Treatment; label: string }[] = [
   { value: 'text', label: 'Texto' },
-  { value: 'code', label: 'Código com zeros' },
+  { value: 'code', label: 'Zeros à esquerda' },
   { value: 'number', label: 'Número' },
   { value: 'date', label: 'Data' },
 ]
 
 interface ValuesCardProps {
   values: MappedValue[]
-  row: number
   onChoose: (id: string, changes: ValueChoice) => void
 }
 
-/** Liga cada valor do SQL a uma coluna da planilha. */
-export function ValuesCard({ values, row, onChoose }: ValuesCardProps) {
+/** Liga cada valor do SQL a uma coluna ou célula da planilha. */
+export function ValuesCard({ values, onChoose }: ValuesCardProps) {
   return (
     <section className={styles.card} aria-label="Valores da planilha">
       <header className={styles.header}>
         <h2>Valores da planilha</h2>
-        <p>Escreva a letra da coluna de onde vem cada valor. Em branco, o valor fica fixo na fórmula.</p>
+        <p>
+          Escreva a coluna (C) ou a célula exata (C4) de onde vem cada valor. Só com a coluna, vale a linha dos
+          parâmetros. Em branco, o valor fica fixo.
+        </p>
       </header>
       <table className={styles.table}>
         <thead>
           <tr>
             <th scope="col">Campo</th>
             <th scope="col">No SQL</th>
-            <th scope="col">Coluna</th>
+            <th scope="col">Coluna ou célula</th>
             <th scope="col">Tratar como</th>
           </tr>
         </thead>
         <tbody>
-          {values.map(({ value, column, treatment, digits, hasInvalidColumn }, index) => {
+          {values.map(({ value, column, cell, treatment, digits, hasInvalidColumn }, index) => {
             const name = value.field || `valor ${index + 1}`
             return (
               <tr key={value.id}>
@@ -44,22 +46,17 @@ export function ValuesCard({ values, row, onChoose }: ValuesCardProps) {
                     <input
                       className={fields.control}
                       type="text"
-                      aria-label={`Coluna de ${name}`}
+                      aria-label={`Coluna ou célula de ${name}`}
                       aria-invalid={hasInvalidColumn || undefined}
                       value={column}
                       placeholder="fixo"
-                      maxLength={4}
+                      maxLength={12}
                       spellCheck={false}
                       autoComplete="off"
                       onFocus={(event) => event.target.select()}
                       onChange={(event) => onChoose(value.id, { column: event.target.value })}
                     />
-                    {column && !hasInvalidColumn && (
-                      <span className={styles.cell}>
-                        {column}
-                        {value.cell?.row ?? row}
-                      </span>
-                    )}
+                    {cell && cell !== column && <span className={styles.cell}>{cell}</span>}
                   </span>
                 </td>
                 <td>

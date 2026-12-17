@@ -75,7 +75,7 @@
 }
 
 .column input {
-  width: 62px;
+  width: 88px;
   text-transform: uppercase;
 }
 
@@ -83,7 +83,7 @@
   text-transform: none;
 }
 
-/* A célula que entra na fórmula, ao lado da letra digitada. */
+/* A célula que entra na fórmula, quando só a coluna foi digitada. */
 .cell {
   color: var(--muted);
   font-family: var(--mono);

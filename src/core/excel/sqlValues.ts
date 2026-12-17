@@ -10,6 +10,8 @@ export interface SqlValue {
   id: string
   /** Campo que recebe o valor, ex.: "c_codigo". Vazio quando não dá para saber. */
   field: string
+  /** Tabela do comando, quando há uma só. Vazia quando não dá para saber. */
+  table: string
   /** Como está no SQL, com aspas. */
   raw: string
   /** Conteúdo, sem as aspas e com apóstrofos simples. */
@@ -59,6 +61,8 @@ interface Frame {
   field: string
   /** Posição do item atual, para achar o campo no INSERT. */
   index: number
+  /** Tabelas do comando de fora, retomadas quando o parêntese fecha. */
+  outerTables: string[]
 }
 
 export function readSqlValues(sql: string): SqlReading {
@@ -96,6 +100,9 @@ class Reader {
   private minus = ''
   private insert: { stage: 'none' | 'into' | 'table'; columns: string[] } = { stage: 'none', columns: [] }
   private isInValues = false
+  private tables: string[] = []
+  /** O último nome lido foi o de uma tabela: um ponto depois dele indica o esquema. */
+  private isSchema = false
 
   read(kind: Kind, text: string, next: string) {
     if (kind === 'space' || kind === 'comment') {
@@ -147,6 +154,7 @@ class Reader {
     const value: SqlValue = {
       id: `${field}#${count}`,
       field,
+      table: this.tables.length === 1 ? this.tables[0] : '',
       raw,
       content,
       isQuoted,
@@ -175,6 +183,7 @@ class Reader {
   private readName(text: string) {
     const word = text.toLowerCase()
     const { insert } = this
+    this.readTable(word, text)
 
     this.isComparing = word === 'like' || word === 'between' || (word === 'and' && this.betweenField !== '')
     if (word === 'between') this.betweenField = this.field
@@ -193,15 +202,31 @@ class Reader {
     } else if (word === 'select' || word === 'where' || word === 'set') this.isInValues = false
   }
 
+  private readTable(word: string, text: string) {
+    if (/^(update|from|into|join)$/.test(this.previous) && !NOT_A_FIELD.test(word)) {
+      // Em "UPDATE p ... FROM a_produt p", a tabela é a do FROM.
+      if (this.previous === 'from') this.tables = []
+      this.tables.push(withoutDelimiters(text))
+    } else if (this.previous === '.' && this.isSchema) {
+      this.tables.splice(-1, 1, withoutDelimiters(text)) // dbo.a_produt
+    }
+    this.isSchema = this.tables.length > 0 && /^(update|from|into|join|\.)$/.test(this.previous)
+  }
+
   private readSymbol(text: string) {
     this.isComparing = COMPARISON.has(text) && this.previousKind === 'name'
     const frame = this.frames.at(-1)
-    if (text === '(') this.frames.push({ kind: this.frameKind(), field: this.field, index: 0 })
-    else if (text === ')') {
-      if (this.frames.pop()?.kind === 'columns') this.insert.stage = 'none'
+    if (text !== '.') this.isSchema = false
+    if (text === '(') {
+      this.frames.push({ kind: this.frameKind(), field: this.field, index: 0, outerTables: [...this.tables] })
+    } else if (text === ')') {
+      const closed = this.frames.pop()
+      if (closed) this.tables = closed.outerTables
+      if (closed?.kind === 'columns') this.insert.stage = 'none'
     } else if (text === ',' && frame) frame.index++
     else if (text === ';') {
       this.frames = []
+      this.tables = []
       this.isInValues = false
       this.insert.stage = 'none'
     }

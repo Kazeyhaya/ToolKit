@@ -27,7 +27,7 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 
 **SQL e Excel** decide a direção pelo texto colado: o que começa com `=` é fórmula, o resto é SQL.
 
-- **SQL para fórmula:** cada valor do comando ganha uma coluna da planilha e um tratamento (texto, código com zeros, número ou data). Coluna em branco deixa o valor fixo. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
+- **SQL para fórmula:** cada valor do comando ganha uma coluna (`C`) ou uma célula exata (`C4`, ou `$C$4` para não mudar ao arrastar) e um tratamento (texto, zeros à esquerda, número ou data). Só com a coluna, vale a linha dos parâmetros; em branco, o valor fica fixo. O código do produto (`c_codprod`, ou `c_codigo` na tabela de produtos) é completado até 5 dígitos, tamanho que pode ser mudado nos parâmetros. Também dá para escrever a célula no próprio SQL, como `'{E}'`. Cole a fórmula na linha indicada e arraste para baixo. Nos parâmetros ficam o idioma das funções, o separador, a linha e o que fazer com apóstrofos: **Manter** grava `d'água` corretamente, **Remover** apaga o apóstrofo.
 - **Fórmula para SQL:** o comando sai organizado, com cada célula entre chaves (`{E4}`). Preencha valores de exemplo para ver o SQL final. Entende funções em inglês e em português; função desconhecida é apontada, sem resultado inventado.
 
 **Validar XML** confere três coisas, nesta ordem:

@@ -10,7 +10,7 @@ export type Treatment = 'text' | 'code' | 'number' | 'date'
 
 /** Escolha feita para um valor. O que falta usa a sugestão. */
 export interface ValueChoice {
-  /** Letra da coluna. Vazia mantém o valor fixo. */
+  /** Coluna (C) ou célula exata (C4, $C$4). Vazia mantém o valor fixo. */
   column?: string
   treatment?: Treatment
   /** Tamanho do código com zeros à esquerda. */
@@ -20,6 +20,10 @@ export type ValueChoices = Record<string, ValueChoice>
 
 export interface MappedValue extends Required<ValueChoice> {
   value: SqlValue
+  /** Célula que entra na fórmula. Vazia quando o valor é fixo ou a coluna é inválida. */
+  cell: string
+  /** Linha da célula. undefined quando ela não acompanha o arrasto, como em C$4. */
+  row?: number
   hasInvalidColumn: boolean
 }
 
@@ -34,6 +38,7 @@ export interface FormulaResult {
 /** Limites do Excel. */
 const MAX_TEXT = 255
 const MAX_FORMULA = 8192
+const MAX_ROW = 1048576
 /** Acima disso a tabela de valores deixa de ser prática: o SQL não é de uma linha só. */
 const MAX_VALUES = 100
 
@@ -50,14 +55,29 @@ export function sqlToFormula(sql: string, settings: ExcelSettings, choices: Valu
     }
   }
 
-  const values = mapValues(reading.values, choices)
+  const values = mapValues(reading.values, choices, settings)
   const text = writeFormula(reading.tokens, values, settings)
   const { issues, blocked } = checkLimits(text, values)
 
-  for (const [column, fields] of findRepeatedColumns(values)) {
+  for (const [place, fields] of findRepeatedCells(values)) {
     issues.push({
       level: 'warning',
-      message: `A coluna ${column} está em mais de um campo: ${fields.join(', ')}. Confira se é isso mesmo.`,
+      message: `A ${place} está em mais de um campo: ${fields.join(', ')}. Confira se é isso mesmo.`,
+    })
+  }
+  const rows = new Set(values.flatMap(({ row }) => row ?? []))
+  if (rows.size > 1) {
+    const cells = values.filter(({ row }) => row).map(({ cell }) => cell)
+    issues.push({
+      level: 'warning',
+      message: `As células estão em linhas diferentes: ${cells.join(', ')}. Se os dados são da mesma linha, use o mesmo número em todas.`,
+    })
+  }
+  const quoted = values.filter(needsQuotes).map(({ value }) => value.field || value.raw)
+  if (quoted.length) {
+    issues.push({
+      level: 'info',
+      message: `Coloquei aspas em ${[...new Set(quoted)].join(', ')}: sem elas, o banco descarta os zeros à esquerda.`,
     })
   }
   for (const command of findWithoutWhere(reading.tokens)) {
@@ -81,23 +101,47 @@ export function sqlToFormula(sql: string, settings: ExcelSettings, choices: Valu
 
 /* ---------- Sugestões ---------- */
 
-function mapValues(values: SqlValue[], choices: ValueChoices): MappedValue[] {
+function mapValues(values: SqlValue[], choices: ValueChoices, settings: ExcelSettings): MappedValue[] {
   let next = 0
   return values.slice(0, MAX_VALUES).map((value) => {
     const suggested = value.cell?.column ?? (value.isCandidate ? columnName(next++) : '')
     const choice = choices[value.id] ?? {}
     const column = (choice.column ?? suggested).trim().toUpperCase()
+    const reference = readReference(column, value.cell?.row ?? settings.row)
+    // Com zero, o código do produto é tratado como qualquer outro.
+    const productDigits = isProductCode(value) ? settings.productDigits : 0
     return {
       value,
       column,
-      treatment: choice.treatment ?? suggestTreatment(value),
-      digits: choice.digits ?? (/^\d+$/.test(value.content) ? value.content.length : 5),
-      hasInvalidColumn: column !== '' && !isColumn(column),
+      cell: reference?.cell ?? '',
+      row: reference?.row,
+      treatment: choice.treatment ?? suggestTreatment(value, productDigits > 0),
+      digits: choice.digits ?? suggestDigits(value, productDigits),
+      hasInvalidColumn: column !== '' && !reference,
     }
   })
 }
 
-function suggestTreatment({ content, isQuoted }: SqlValue): Treatment {
+/** Colunas e linhas vão até XFD1048576. O cifrão prende a coluna ou a linha, como no Excel. */
+function readReference(text: string, defaultRow: number): { cell: string; row?: number } | undefined {
+  const [, column, letters, fixed, digits] = /^(\$?([A-Z]{1,3}))(?:(\$?)([1-9]\d{0,6}))?$/.exec(text) ?? []
+  const row = digits ? Number(digits) : defaultRow
+  if (!column || !isColumn(letters) || row > MAX_ROW) return undefined
+  return { cell: `${column}${fixed ?? ''}${row}`, row: fixed ? undefined : row }
+}
+
+/** c_codprod em qualquer tabela, ou c_codigo na tabela de produtos. */
+const isProductCode = ({ field, table }: SqlValue) =>
+  /^([a-z]_)?(cod_?prod\w*|cprod)$/i.test(field) ||
+  (/^([a-z]_)?(cod|codigo)$/i.test(field) && /prod/i.test(table))
+
+function suggestDigits({ content }: SqlValue, minimum: number): number {
+  const size = /^\d+$/.test(content) ? content.length : 0
+  return Math.max(size, minimum) || 5
+}
+
+function suggestTreatment({ content, isQuoted, cell }: SqlValue, isProduct: boolean): Treatment {
+  if (isProduct && (cell || /^\d+$/.test(content))) return 'code'
   if (!isQuoted) return 'number'
   if (ISO_DATE.test(content)) return 'date'
   return /^\d+$/.test(content) ? 'code' : 'text'
@@ -118,10 +162,10 @@ function checkLimits(text: string, values: MappedValue[]): { issues: Issue[]; bl
   let blocked: string | undefined
   const invalid = values.find(({ hasInvalidColumn }) => hasInvalidColumn)
   if (invalid) {
-    blocked = 'Corrija a letra da coluna para copiar.'
+    blocked = 'Corrija a coluna ou a célula para copiar.'
     issues.push({
       level: 'error',
-      message: `"${invalid.column}" não é uma coluna do Excel. Use as letras do alto da planilha, de A a XFD.`,
+      message: `"${invalid.column}" não é uma coluna nem uma célula do Excel. Escreva a coluna, como C, ou a célula, como C4.`,
     })
   }
   if (text.length > MAX_FORMULA) {
@@ -135,14 +179,17 @@ function checkLimits(text: string, values: MappedValue[]): { issues: Issue[]; bl
   return { issues, blocked }
 }
 
-/** Campos diferentes na mesma coluna: costuma ser uma letra esquecida. */
-function findRepeatedColumns(values: MappedValue[]): [column: string, fields: string[]][] {
+/** Campos diferentes na mesma célula: costuma ser uma letra esquecida. */
+function findRepeatedCells(values: MappedValue[]): [place: string, fields: string[]][] {
   const fields = new Map<string, Set<string>>()
-  for (const { value, column, hasInvalidColumn } of values) {
-    if (!column || hasInvalidColumn || !value.field) continue
-    fields.set(column, (fields.get(column) ?? new Set()).add(value.field))
+  const places = new Map<string, string>()
+  for (const { value, column, cell } of values) {
+    if (!cell || !value.field) continue
+    const key = cell.replaceAll('$', '')
+    fields.set(key, (fields.get(key) ?? new Set()).add(value.field))
+    if (!places.has(key)) places.set(key, /\d/.test(column) ? `célula ${key}` : `coluna ${column.replace('$', '')}`)
   }
-  return [...fields].filter(([, names]) => names.size > 1).map(([column, names]) => [column, [...names]])
+  return [...fields].filter(([, names]) => names.size > 1).map(([key, names]) => [places.get(key)!, [...names]])
 }
 
 function findWithoutWhere(tokens: SqlToken[]): string[] {
@@ -160,11 +207,10 @@ function findWithoutWhere(tokens: SqlToken[]): string[] {
 }
 
 function explainUse(values: MappedValue[], firstRow: number): Issue {
-  const mapped = values.filter(({ column }) => column)
-  if (!mapped.length) {
+  if (!values.some(({ cell }) => cell)) {
     return { level: 'warning', message: 'Nenhum valor vem da planilha: o SQL vai sair igual em todas as linhas.' }
   }
-  const row = mapped.find(({ value }) => value.cell?.row)?.value.cell?.row ?? firstRow
+  const row = values.find((mapped) => mapped.row)?.row ?? firstRow
   return {
     level: 'success',
     message: `Cole na linha ${row} da planilha e arraste para baixo: cada linha vira um comando. Depois copie a coluna e cole no banco.`,
@@ -184,12 +230,16 @@ function writeFormula(tokens: SqlToken[], values: MappedValue[], settings: Excel
     }
     else {
       const mapped = token.type === 'value' ? byValue.get(token.value) : undefined
-      if (mapped?.column && !mapped.hasInvalidColumn) formula.addValue(mapped)
+      if (mapped?.cell) formula.addValue(mapped)
       else formula.addText(token.text)
     }
   }
   return formula.toString()
 }
+
+/** Um código com zeros à esquerda só existe como texto: 00389 sem aspas é o número 389. */
+const needsQuotes = ({ cell, treatment, value }: MappedValue) =>
+  cell !== '' && treatment === 'code' && !value.isQuoted
 
 const quote = (text: string) => `"${text.replaceAll('"', '""')}"`
 
@@ -220,13 +270,16 @@ class FormulaBuilder {
   }
 
   /** A célula, já tratada para caber no SQL. */
-  addValue({ value, column, treatment, digits }: MappedValue) {
-    const cell = `${column}${value.cell?.row ?? this.settings.row}`
+  addValue(mapped: MappedValue) {
+    const { value, cell, treatment, digits } = mapped
     const clean = (apostrophe: string) => this.call('SUBSTITUTE', cell, quote("'"), quote(apostrophe))
     if (treatment === 'text') this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : ''))
     else if (treatment === 'code') {
       const zeros = quote('0'.repeat(Math.max(1, digits)))
+      const apostrophe = needsQuotes(mapped) ? "'" : ''
+      this.text += apostrophe
       this.addExpression(this.call('TEXT', this.call('VALUE', clean('')), zeros))
+      this.text += apostrophe
     } else if (treatment === 'number') this.addExpression(this.call('SUBSTITUTE', cell, quote(','), quote('.')))
     else {
       // Sem TEXT(...;"yyyy-mm-dd"): as letras desse formato mudam com o idioma do Windows.

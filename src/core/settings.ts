@@ -134,6 +134,8 @@ export interface ExcelSettings {
   separator: 'semicolon' | 'comma'
   /** Linha da planilha que recebe a fórmula. */
   row: number
+  /** Tamanho mínimo do código do produto, completado com zeros à esquerda. 0 = não completar. */
+  productDigits: number
   /** Apóstrofo dentro de um texto. "keep" dobra no SQL, como em D''Ávila. */
   apostrophe: 'keep' | 'remove'
 }
@@ -212,7 +214,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   compare: { codeType: 'numeric', order: 'original', format: 'lines' },
   xml: { indent: 2, useTabs: false, checkRules: true },
-  excel: { language: 'en', separator: 'semicolon', row: 2, apostrophe: 'keep' },
+  excel: { language: 'en', separator: 'semicolon', row: 2, productDigits: 5, apostrophe: 'keep' },
 }
 
 /**

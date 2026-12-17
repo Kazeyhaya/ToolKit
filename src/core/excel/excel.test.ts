@@ -110,7 +110,9 @@ describe('SQL para fórmula', () => {
 
   it('bloqueia o que o Excel não aceita e avisa sobre riscos', () => {
     const sql = 'update t set a = 1 where b = 2'
-    expect(toFormula(sql, { 'a#1': { column: 'A1' } }).blocked).toContain('coluna')
+    for (const column of ['A0', '4C', 'C$', 'A1048577', 'XFE4']) {
+      expect(toFormula(sql, { 'a#1': { column } }).blocked).toContain('coluna')
+    }
     expect(toFormula(sql, { 'a#1': { column: 'XFE' } }).blocked).toContain('coluna')
     const long = `update t set a = '${'x'.repeat(9000)}' where b = 1`
     expect(toFormula(long, { 'a#1': { column: '' } }).blocked).toContain('longa')
@@ -126,6 +128,47 @@ describe('SQL para fórmula', () => {
       level: 'warning',
       message: 'A coluna A está em mais de um campo: a, cod. Confira se é isso mesmo.',
     })
+  })
+
+  it('usa a célula exata e, só com a coluna, a linha dos parâmetros', () => {
+    const sql = "update t set a = 'x' where b = 'y'"
+    const exact = toFormula(sql, { 'a#1': { column: 'c4' }, 'b#1': { column: 'A4' } })
+    expect(exact.text).toBe(`="update t set a = '"&SUBSTITUTE(C4;"'";"''")&"' where b = '"&SUBSTITUTE(A4;"'";"''")&"'"`)
+    expect(exact.issues).toMatchObject([{ level: 'success', message: expect.stringContaining('linha 4') }])
+
+    const mixed = toFormula(sql, { 'a#1': { column: 'C4' } })
+    expect(mixed.text).toContain('SUBSTITUTE(B2;')
+    expect(mixed.issues[0]).toMatchObject({ level: 'warning', message: expect.stringContaining('C4, B2') })
+
+    const fixed = toFormula(sql, { 'a#1': { column: '$C$4' } })
+    expect(fixed.text).toContain('SUBSTITUTE($C$4;')
+    expect(fixed.issues).toMatchObject([{ level: 'success', message: expect.stringContaining('linha 2') }])
+    expect(toFormula(sql, { 'a#1': { column: 'A4' }, 'b#1': { column: '$A$4' } }).issues[0].message).toContain(
+      'A célula A4 está em mais de um campo',
+    )
+  })
+
+  it('completa o código do produto com zeros, sem mexer nos outros códigos', () => {
+    const digits = (sql: string, options?: Partial<ExcelSettings>) =>
+      toFormula(sql, {}, options).values.map(({ treatment, digits }) => `${treatment} ${digits}`)
+    expect(digits("update a_produt set c_icms = '200' where c_codigo = '389'")).toEqual(['code 3', 'code 5'])
+    expect(digits("update dbo.a_produt set x = 1 where c_codigo = '{A4}'")).toEqual(['number 1', 'code 5'])
+    expect(digits("update p set x = 'a' from [dbo].[a_produt] p where p.c_codigo = '1'")[1]).toBe('code 5')
+    expect(digits("insert into a_precos (c_codprod, c_tabela) values ('7', '01')")).toEqual(['code 5', 'code 2'])
+    expect(digits("update a_tbicms set x = 'a' where c_codigo = '10'")[1]).toBe('code 2')
+    expect(digits("delete from a_produt where c_codigo = '1234567'")).toEqual(['code 7'])
+    expect(digits("delete from a_produt where c_codigo = '389'", { productDigits: 0 })).toEqual(['code 3'])
+    // A subconsulta tem a própria tabela; depois dela vale de novo a de fora.
+    expect(
+      digits("update a_tbicms set x = (select y from a_produt where c_codigo = '1') where c_codigo = '10'"),
+    ).toEqual(['code 5', 'code 2'])
+  })
+
+  it('coloca aspas no código que estava como número', () => {
+    const { text, issues } = toFormula('delete from a_produt where c_codigo = 389')
+    expect(calculate(text, { A2: '389' })).toBe("delete from a_produt where c_codigo = '00389'")
+    expect(calculate(text, { A2: '00389' })).toBe("delete from a_produt where c_codigo = '00389'")
+    expect(issues[0].message).toContain('aspas em c_codigo')
   })
 
   it('nomeia as colunas como o Excel', () => {
