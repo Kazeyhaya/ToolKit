@@ -9,7 +9,7 @@ interface FileButtonProps {
   compact?: boolean
   /** Tipos mostrados na janela de abrir. */
   accept?: string
-  onLoad: (text: string) => void
+  onLoad: (text: string, fileName: string) => void
 }
 
 /** Abre um arquivo de texto do computador. O conteúdo não sai do navegador. */
@@ -24,7 +24,7 @@ export function FileButton({
 
   const handleFile = async (input: HTMLInputElement) => {
     const file = input.files?.[0]
-    if (file) onLoad(await readTextFile(file))
+    if (file) onLoad(await readTextFile(file), file.name)
     input.value = '' // permite abrir o mesmo arquivo de novo
   }
 

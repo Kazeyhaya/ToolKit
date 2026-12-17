@@ -21,6 +21,8 @@ export interface JsonState extends JsonOptions {
 
 export interface CsvState extends CsvOptions {
   text: string
+  /** Arquivo aberto: dá nome ao que é baixado. */
+  fileName: string
 }
 
 export type CompareTab = 'lists' | 'columns'
@@ -56,7 +58,7 @@ export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 const INITIAL_DOCUMENTS: DocumentsState = { ...DEFAULT_DOCUMENT_OPTIONS, text: '' }
 const createTestData = (): TestDataOptions => ({ ...DEFAULT_TEST_DATA_OPTIONS, seed: newSeed() })
 const INITIAL_JSON: JsonState = { ...DEFAULT_JSON_OPTIONS, text: '' }
-const INITIAL_CSV: CsvState = { ...DEFAULT_CSV_OPTIONS, text: '' }
+const INITIAL_CSV: CsvState = { ...DEFAULT_CSV_OPTIONS, text: '', fileName: '' }
 const INITIAL_COLUMNS: ColumnsState = { ...DEFAULT_COLUMNS_OPTIONS, tab: 'lists', text: '' }
 const INITIAL_TEXT: TextState = {
   tab: 'clean',

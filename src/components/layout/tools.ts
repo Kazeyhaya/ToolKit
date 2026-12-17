@@ -105,7 +105,7 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'csv',
         label: 'Formatar CSV',
         icon: 'table',
-        description: 'Confere as colunas do CSV, troca o separador e converte em tabela ou JSON.',
+        description: 'Confere o CSV, troca o separador e converte em planilha do Excel (.xlsx) ou JSON.',
       },
       {
         value: 'text',

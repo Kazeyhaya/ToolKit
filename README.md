@@ -18,7 +18,7 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 | **Validar documentos** | Uma lista de CPF e CNPJ | A situação de cada um, com o motivo do erro |
 | **Dados de teste** | O tipo, a quantidade e o estado | Pessoas, empresas, produtos, NCM, CPF ou CNPJ, em lista para o Excel ou `INSERT` |
 | **Formatar JSON** | Um JSON | O JSON organizado ou em uma linha, o erro com a linha, uma tabela para o Excel ou um CSV |
-| **Formatar CSV** | Um CSV com qualquer separador | O CSV com outro separador, uma tabela para o Excel ou um JSON, e as linhas com colunas erradas |
+| **Formatar CSV** | Um CSV com qualquer separador | Uma planilha `.xlsx` formatada, o CSV com outro separador ou um JSON, e as linhas com colunas erradas |
 | **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, ou o hash |
 | **Calcular datas** | Duas datas, ou uma data e um prazo | Dias corridos e úteis, ou a data final |
 
@@ -83,7 +83,9 @@ Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esq
 
 **Formatar JSON** usa um leitor próprio, e não o do navegador: números longos não são arredondados, campos repetidos não somem e o erro vem em português, com a linha, a coluna e o trecho. Só o primeiro erro é mostrado, porque os seguintes costumam ser consequência dele. Um JSON guardado dentro de um texto, com `\"` no lugar das aspas, é aberto sozinho. Na tabela, objeto dentro de objeto vira coluna (`cliente.nome`), e listas de mesmo caminho, como os itens de cada pedido, viram uma só. A área **Conferência** diz quais colunas precisam estar no formato Texto antes de colar no Excel.
 
-**Formatar CSV** descobre o separador (`;`, `,`, Tab ou `|`) e entende células entre aspas, inclusive com quebra de linha. Linha com colunas faltando ou sobrando é apontada, mas continua no resultado: nada é apagado em silêncio. Os valores ficam como texto; **Números sem aspas**, no JSON, só converte uma coluna quando todos os valores dela são números sem zeros à esquerda. O `.csv` baixado leva a marca de UTF-8, para o Excel mostrar os acentos. As tabelas são copiadas com Tab, para colar no Excel, e baixadas como `.csv` com ponto e vírgula, também em **Formatar JSON**, **Dados de teste** e **Validar documentos**. Para ir de JSON a CSV, use **Formatar JSON**.
+**Formatar CSV** descobre o separador (`;`, `,`, Tab ou `|`) e entende células entre aspas, inclusive com quebra de linha. Linha com colunas faltando ou sobrando é apontada, mas continua no resultado: nada é apagado em silêncio. Os valores ficam como texto; **Números sem aspas**, no JSON, só converte uma coluna quando todos os valores dela são números sem zeros à esquerda. O `.csv` baixado leva a marca de UTF-8, para o Excel mostrar os acentos. Em **Formatar JSON**, **Dados de teste** e **Validar documentos**, as tabelas são copiadas com Tab, para colar no Excel, e baixadas como `.csv` com ponto e vírgula. Para ir de JSON a CSV, use **Formatar JSON**.
+
+**Baixar .xlsx**, em **Formatar CSV**, transforma o arquivo em planilha: abra o `.csv` exportado pelo DBeaver e clique no botão. A planilha vem como tabela do Excel, com filtro, cabeçalho fixo e larguras ajustadas, e leva o nome do arquivo aberto. Uma coluna só vira número ou data quando todas as células dela são; colunas com zero à esquerda, mais de 15 dígitos ou nome de código (`c_codigo`, NCM, CNPJ, CFOP) ficam como texto. Quando `1.234` pode ser mil ou um e pouco, e as outras colunas não esclarecem, a coluna fica como texto e a **Conferência** avisa: escolha o decimal em **Números e datas**. Datas são lidas em `AAAA-MM-DD` e `DD/MM/AAAA`, com ou sem hora. O arquivo é montado no navegador, sem biblioteca externa.
 
 **Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar.
 
@@ -132,7 +134,8 @@ src/
     nfe/                Chave de acesso, comparação com o XML e dados do DANFE
     documents/          Conferência de CPF e CNPJ em lista e dados de teste
     json/               Leitura, formatação e tabela de JSON
-    csv/                Leitura e conversão de CSV
+    csv/                Leitura e conversão de CSV, e o tipo de cada coluna
+    xlsx/               Escrita da planilha do Excel
     columns/            Conferência entre duas colunas e a fórmula dela
     table.ts            Escrita de tabelas para o Excel e em CSV
     texts/              Limpeza de texto, Base64, URL e hashes

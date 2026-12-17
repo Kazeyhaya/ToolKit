@@ -3,6 +3,8 @@ import type { JsonEntry, JsonNode } from '../json/parseJson'
 import { SEPARATORS, writeCsv, writeForExcel, type Separator } from '../table'
 import { cleanInvisible, extractScientific, plural, sample } from '../text'
 import type { InputSummary, Issue } from '../types'
+import { MAX_CELL_LENGTH, type Sheet } from '../xlsx/workbook'
+import { detectColumns, numberReader, type NumberStyle } from './columnTypes'
 import { detectSeparator, parseCsv, type CsvRow } from './parseCsv'
 
 /** Ponto de entrada de "Formatar CSV": confere as colunas e troca o formato. */
@@ -18,6 +20,8 @@ export interface CsvOptions {
   quoteAll: boolean
   /** No JSON, escreve sem aspas as colunas que só têm números. */
   numbers: boolean
+  /** Na planilha, como reconhecer números e datas. */
+  numberStyle: NumberStyle
 }
 
 export const DEFAULT_CSV_OPTIONS: CsvOptions = {
@@ -28,6 +32,7 @@ export const DEFAULT_CSV_OPTIONS: CsvOptions = {
   trim: true,
   quoteAll: false,
   numbers: false,
+  numberStyle: 'auto',
 }
 
 export interface CsvResult {
@@ -37,13 +42,55 @@ export interface CsvResult {
   summary: InputSummary | undefined
 }
 
+/** O CSV já separado em colunas, todas as linhas com a mesma quantidade. */
+interface CsvTable {
+  /** Como está no arquivo. Vazio quando a primeira linha já é dado. */
+  head: string[]
+  /** Nomes completos e sem repetição. */
+  names: string[]
+  data: string[][]
+  issues: Issue[]
+  summary: InputSummary
+}
+
 export function processCsv(input: string, options: CsvOptions): CsvResult {
-  if (!input.trim()) return { text: '', stats: [], issues: [], summary: undefined }
+  const table = readTable(input, options)
+  if (!table) return { text: '', stats: [], issues: [], summary: undefined }
+  const { head, names, data, issues, summary } = table
+  if (!names.length) return { text: '', stats: [], issues, summary }
+
+  const output = write(head, names, data, options)
+  return {
+    text: output.text,
+    stats: [plural(data.length, 'linha', 'linhas'), plural(names.length, 'coluna', 'colunas')],
+    issues: [...issues, ...output.issues],
+    summary,
+  }
+}
+
+/** As mesmas linhas, com cada coluna no seu tipo, para gravar em .xlsx. */
+export function csvToSheet(input: string, options: CsvOptions, sheetName: string): Sheet | null {
+  const table = readTable(input, { ...options, output: 'excel' })
+  if (!table?.names.length) return null
+  const { names, data } = table
+  const types = detectColumns(names, data, options.numberStyle)
+  return {
+    name: sheetName,
+    columns: names.map((name, index) => ({ name, format: types[index].format })),
+    rows: data.map((row) => row.map((cell, index) => types[index].read(cell))),
+    hasHeader: options.hasHeader,
+  }
+}
+
+/** null = nada colado. Sem colunas = não deu para ler, e `issues` diz o motivo. */
+function readTable(input: string, options: CsvOptions): CsvTable | null {
+  if (!input.trim()) return null
 
   const { text, lines: invisibleLines } = cleanInvisible(input)
-  const fail = (message: string, line: number): CsvResult => ({
-    text: '',
-    stats: [],
+  const fail = (message: string, line: number): CsvTable => ({
+    head: [],
+    names: [],
+    data: [],
     issues: [{ level: 'error', message, lines: [line] }],
     summary: summarize(0, [line]),
   })
@@ -80,7 +127,7 @@ export function processCsv(input: string, options: CsvOptions): CsvResult {
 
   const head = options.hasHeader ? grid[0] : []
   const data = options.hasHeader ? grid.slice(1) : grid
-  const names = nameColumns(head, width)
+  const names = nameColumns(head, width, options.output === 'excel')
   const issues = [
     ...describeSeparator(separator, options),
     ...describeColumns(missing, extra, size, separator),
@@ -93,14 +140,8 @@ export function processCsv(input: string, options: CsvOptions): CsvResult {
     issues.push({ level: 'info', message: `Tirei ${count}, só com separadores`, lines: blankLines })
   }
 
-  const output = write(head, names, data, options)
   const problems = [...missing, ...extra].map(({ line }) => line).toSorted((a, b) => a - b)
-  return {
-    text: output.text,
-    stats: [plural(data.length, 'linha', 'linhas'), plural(width, 'coluna', 'colunas')],
-    issues: [...issues, ...output.issues],
-    summary: summarize(data.length, problems),
-  }
+  return { head, names, data, issues, summary: summarize(data.length, problems) }
 }
 
 const summarize = (items: number, invalidLines: number[]): InputSummary => ({
@@ -130,14 +171,22 @@ function dropEmptyEnd(cells: string[], size: number): string[] {
   return cells.slice(0, end)
 }
 
-/** Nomes únicos: no JSON, dois campos iguais viram um só. */
-function nameColumns(head: string[], width: number): string[] {
+/** O Excel não aceita mais que isto no nome da coluna de uma tabela. */
+const MAX_NAME_LENGTH = 255
+
+/**
+ * Nomes únicos: no JSON, dois campos iguais viram um só. A tabela do Excel também não
+ * aceita repetidos, e para ela "Nome" e "nome" são iguais.
+ */
+function nameColumns(head: string[], width: number, forExcel: boolean): string[] {
   const used = new Set<string>()
+  const key = (name: string) => (forExcel ? name.toLowerCase() : name)
   return Array.from({ length: width }, (_, index) => {
-    const base = head[index]?.trim() || `coluna ${index + 1}`
+    const written = head[index]?.trim() || `coluna ${index + 1}`
+    const base = forExcel ? written.replace(/\s+/g, ' ').slice(0, MAX_NAME_LENGTH - 5) : written
     let name = base
-    for (let copy = 2; used.has(name); copy++) name = `${base} ${copy}`
-    used.add(name)
+    for (let copy = 2; used.has(key(name)); copy++) name = `${base} ${copy}`
+    used.add(key(name))
     return name
   })
 }
@@ -178,7 +227,7 @@ function describeNames(head: string[], { hasHeader, output }: CsvOptions): Issue
   if (!hasHeader) return []
   const repeated = [...new Set(head.filter((name, index) => name && head.indexOf(name) !== index))]
   if (!repeated.length) return []
-  const ending = output === 'json' ? ' No JSON, numerei os repetidos.' : ''
+  const ending = { csv: '', excel: ' Na planilha, numerei os repetidos.', json: ' No JSON, numerei os repetidos.' }[output]
   return [{ level: 'warning', message: `Nome de coluna repetido: ${sample(repeated)}.${ending}` }]
 }
 
@@ -190,6 +239,14 @@ function describeCells(rows: CsvRow[], looseQuotes: number[], invisibleLines: nu
       level: 'warning',
       message: 'O Excel abreviou números, como 7,89E+12, e os dígitos se perderam. Gere o arquivo de novo com a coluna em Texto',
       lines: shortened.map(({ line }) => line),
+    })
+  }
+  const long = rows.filter(({ cells }) => cells.some((cell) => cell.length > MAX_CELL_LENGTH))
+  if (long.length) {
+    issues.push({
+      level: 'warning',
+      message: `O Excel aceita ${MAX_CELL_LENGTH.toLocaleString('pt-BR')} caracteres por célula. No .xlsx, o que passa disso é cortado`,
+      lines: long.map(({ line }) => line),
     })
   }
   if (looseQuotes.length) {
@@ -207,7 +264,7 @@ function write(
   head: string[],
   names: string[],
   data: string[][],
-  { output, to, quoteAll, numbers, hasHeader }: CsvOptions,
+  { output, to, quoteAll, numbers, hasHeader, numberStyle }: CsvOptions,
 ): { text: string; issues: Issue[] } {
   if (output === 'json') {
     return { text: toJson(names, data, numbers), issues: [] }
@@ -215,28 +272,45 @@ function write(
   if (output === 'csv') {
     return { text: writeCsv(hasHeader ? [head, ...data] : data, SEPARATORS[to].char, quoteAll), issues: [] }
   }
-  const result = writeForExcel({ header: names, rows: data })
-  // Sem cabeçalho, os nomes servem só para os avisos.
-  return hasHeader ? result : { ...result, text: result.text.slice(result.text.indexOf('\n') + 1) }
+  const { text, issues } = writeForExcel({ header: names, rows: data })
+  return {
+    // Sem cabeçalho, os nomes servem só para os avisos.
+    text: hasHeader ? text : text.slice(text.indexOf('\n') + 1),
+    issues: [
+      ...describeSheet(names, data, numberStyle),
+      // Estes avisos são para quem copia e cola.
+      ...issues.map((issue) => ({
+        ...issue,
+        message: `${issue.message} ${issue.level === 'warning' ? 'No .xlsx, isso já vem certo.' : 'No .xlsx, ficou como estava.'}`,
+      })),
+    ],
+  }
 }
 
-/** Números sem zeros à esquerda: 1.234,50 e 1234.50. */
-const COMMA_DECIMAL = /^-?(?:0|[1-9]\d*|[1-9]\d{0,2}(?:\.\d{3})+)(?:,\d+)?$/
-const DOT_DECIMAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/
+/** O que vai mudar de tipo no .xlsx, para conferir antes de baixar. */
+function describeSheet(names: string[], data: string[][], style: NumberStyle): Issue[] {
+  const types = detectColumns(names, data, style)
+  const namesOf = (test: (type: (typeof types)[number]) => boolean) => names.filter((_, index) => test(types[index]))
+  const numbers = namesOf(({ kind }) => kind === 'number')
+  const dates = namesOf(({ kind }) => kind === 'date')
+  const ambiguous = namesOf(({ isAmbiguous }) => Boolean(isAmbiguous))
+  const issues: Issue[] = []
 
-/**
- * Como ler os números de uma coluna, ou null para deixá-la como texto. A coluna inteira
- * decide: um código como 00389 mantém todos os outros como texto.
- */
-function numberReader(cells: string[]): ((text: string) => string) | null {
-  const filled = cells.filter(Boolean)
-  if (!filled.length || filled.some((cell) => cell.replace(/\D/g, '').length > 15)) return null
-  const isComma = filled.every((cell) => COMMA_DECIMAL.test(cell))
-  const isDot = filled.every((cell) => DOT_DECIMAL.test(cell))
-  // "1.234" sozinho pode ser mil ou um e pouco: na dúvida, não converte.
-  if (isComma && isDot && filled.some((cell) => cell.includes('.'))) return null
-  if (isDot) return (text) => text
-  return isComma ? (text) => text.replaceAll('.', '').replace(',', '.') : null
+  const found = [numbers.length && `números em ${sample(numbers)}`, dates.length && `datas em ${sample(dates)}`]
+  const list = found.filter(Boolean).join('; ')
+  issues.push({
+    level: 'info',
+    message: list
+      ? `No .xlsx: ${list}. As outras colunas vão como texto, com os zeros à esquerda.`
+      : 'No .xlsx, todas as colunas vão como texto, com os zeros à esquerda.',
+  })
+  if (ambiguous.length) {
+    issues.push({
+      level: 'warning',
+      message: `Não sei se 1.234 é mil ou um e pouco em: ${sample(ambiguous)}. Deixei como texto. Escolha em Números e datas`,
+    })
+  }
+  return issues
 }
 
 function toJson(names: string[], data: string[][], withNumbers: boolean): string {

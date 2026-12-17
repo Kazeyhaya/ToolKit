@@ -16,7 +16,10 @@ export function downloadText(text: string, fileName: string): void {
 
 export const downloadBytes = (bytes: Uint8Array<ArrayBuffer>, fileName: string) => download(new Blob([bytes]), fileName)
 
-function download(blob: Blob, fileName: string): void {
+/** "clientes.csv" vira "clientes". */
+export const withoutExtension = (fileName: string) => fileName.replace(/\.[^.]*$/, '')
+
+export function download(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url

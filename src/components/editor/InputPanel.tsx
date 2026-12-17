@@ -22,6 +22,8 @@ interface InputPanelProps {
   indent?: string
   /** Tipos de arquivo aceitos em "Abrir arquivo". */
   accept?: string
+  /** Ao abrir um arquivo. Sem isto, só o conteúdo importa. */
+  onOpenFile?: (text: string, fileName: string) => void
   view: EditorView
   onViewChange: (changes: Partial<EditorView>) => void
   ref?: Ref<CodeEditorHandle>
@@ -38,6 +40,7 @@ export function InputPanel({
   tab,
   indent,
   accept,
+  onOpenFile,
   view,
   onViewChange,
   ref,
@@ -60,7 +63,7 @@ export function InputPanel({
       actions={
         <>
           {!value && <Button onClick={() => onChange(guide.example)}>Usar exemplo</Button>}
-          <FileButton compact accept={accept} onLoad={onChange} />
+          <FileButton compact accept={accept} onLoad={onOpenFile ?? onChange} />
           {value && (
             <Button
               compact

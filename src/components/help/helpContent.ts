@@ -160,16 +160,17 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
   },
   csv: {
-    when: 'Um CSV não importa, abre tudo em uma coluna só no Excel, ou precisa virar JSON.',
+    when: 'O DBeaver só exportou em CSV e você quer uma planilha, ou um CSV não importa ou precisa virar JSON.',
     steps: [
-      'Cole o conteúdo ou abra o arquivo. O separador é descoberto sozinho.',
+      'Abra o arquivo ou cole o conteúdo. O separador é descoberto sozinho.',
       'Veja na Conferência as linhas com colunas faltando ou sobrando.',
-      'Em O que gerar, escolha CSV, com o separador novo, tabela para o Excel ou JSON.',
+      'Clique em Baixar .xlsx para ter a planilha, ou mude em O que gerar para outro formato.',
     ],
     tips: [
-      'Os valores não mudam: zeros à esquerda e decimais ficam como estão.',
+      'A planilha vem com filtro, cabeçalho fixo, larguras ajustadas, e números e datas de verdade.',
+      'Códigos, NCM, CNPJ e colunas com zero à esquerda vão como texto. A Conferência diz o que virou número ou data.',
       'Se um texto tem o próprio separador, ele precisa estar entre aspas. Na saída, as aspas são postas sozinhas.',
-      'Com dois cliques no .csv, o Excel apaga os zeros à esquerda. Para manter, abra em Dados > De Texto/CSV e escolha não detectar os tipos.',
+      'Com dois cliques no .csv, o Excel apaga os zeros à esquerda. No .xlsx, eles continuam.',
       'Para ir de JSON a CSV, use Formatar JSON.',
     ],
   },
@@ -211,6 +212,7 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Criar clientes para testar', mode: 'testdata' },
   { need: 'Levar um JSON para o Excel', mode: 'json' },
   { need: 'Abrir um conteúdo em Base64', mode: 'text' },
+  { need: 'Transformar um CSV do DBeaver em planilha', mode: 'csv' },
   { need: 'Arrumar um CSV que não importa', mode: 'csv' },
 ]
 
