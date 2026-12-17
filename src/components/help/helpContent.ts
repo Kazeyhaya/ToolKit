@@ -54,6 +54,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     tips: [
       'Em branco, o valor fica fixo na fórmula.',
       'O código do produto é completado até 5 dígitos: 987 vira 00987. Em Tratar como, Adicionar zeros põe sempre 5: 00000987.',
+      'O NCM é completado até 8 dígitos, porque o Excel apaga o zero do começo: 2013000 vira 02013000.',
       'O banco escolhido adapta o comando. O que precisa de troca manual aparece na Conferência.',
       'Se o Excel mostrar #NOME?, troque o Idioma das funções.',
     ],
@@ -109,7 +110,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
   },
   testdata: {
-    when: 'Você precisa de clientes ou empresas fictícios para testar uma tela, uma importação ou uma nota.',
+    when: 'Você precisa de clientes, empresas ou produtos para testar uma tela, uma importação ou uma nota.',
     steps: [
       'Escolha o que gerar, a quantidade e o estado.',
       'Em Formato, escolha a lista para o Excel ou os comandos INSERT.',
@@ -118,6 +119,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     tips: [
       'Use só em base de teste. Um número sorteado pode coincidir com um documento real.',
       'A cidade é sempre a capital do estado, com o código do IBGE. O CEP pode não existir nos Correios.',
+      'Os produtos são inventados, mas os NCMs existem na tabela oficial.',
       'No INSERT, troque os nomes das colunas pelos da sua tabela.',
     ],
   },
@@ -125,14 +127,27 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     when: 'Uma API ou um log trouxe um JSON difícil de ler, ou você quer levar a lista dele para o Excel.',
     steps: [
       'Cole o JSON ou abra o arquivo. Se houver erro, a Conferência mostra a linha e o motivo.',
-      'Em O que gerar, escolha organizado, em uma linha ou a tabela para o Excel.',
-      'Na tabela, escolha em Lista o que vira linha. Copie o resultado.',
+      'Em O que gerar, escolha organizado, em uma linha, tabela para o Excel ou CSV.',
+      'Na tabela e no CSV, escolha em Lista o que vira linha. Copie o resultado.',
     ],
     tips: [
       'Para ler melhor, recolha os grupos pelas setas ou marque Grupos curtos em uma linha.',
       'Os valores não mudam: números longos e campos repetidos ficam como foram colados.',
       'Repetir os dados de fora da lista põe, por exemplo, o número do pedido em cada item.',
       'A Conferência diz quais colunas deixar no formato Texto do Excel antes de colar.',
+    ],
+  },
+  csv: {
+    when: 'Um CSV não importa, abre tudo em uma coluna só no Excel, ou precisa virar JSON.',
+    steps: [
+      'Cole o conteúdo ou abra o arquivo. O separador é descoberto sozinho.',
+      'Veja na Conferência as linhas com colunas faltando ou sobrando.',
+      'Em O que gerar, escolha CSV, com o separador novo, tabela para o Excel ou JSON.',
+    ],
+    tips: [
+      'Os valores não mudam: zeros à esquerda e decimais ficam como estão.',
+      'Se um texto tem o próprio separador, ele precisa estar entre aspas. Na saída, as aspas são postas sozinhas.',
+      'Para ir de JSON a CSV, use Formatar JSON.',
     ],
   },
   text: {
@@ -171,7 +186,7 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Criar clientes para testar', mode: 'testdata' },
   { need: 'Levar um JSON para o Excel', mode: 'json' },
   { need: 'Abrir um conteúdo em Base64', mode: 'text' },
-  { need: 'Calcular um prazo ou vencimento', mode: 'dates' },
+  { need: 'Arrumar um CSV que não importa', mode: 'csv' },
 ]
 
 /** O que funciona do mesmo jeito em várias ferramentas. */

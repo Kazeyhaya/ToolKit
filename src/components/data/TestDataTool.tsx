@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { NCM_TABLE_DATE, PRODUCTS } from '../../core/documents/products'
 import {
   generateTestData,
   MAX_AMOUNT,
@@ -21,6 +22,8 @@ import styles from './TestDataTool.module.css'
 const KIND_OPTIONS: SelectOption<TestDataKind>[] = [
   { value: 'person', label: 'Pessoas' },
   { value: 'company', label: 'Empresas' },
+  { value: 'product', label: 'Produtos' },
+  { value: 'ncm', label: 'NCM' },
   { value: 'cpf', label: 'CPF' },
   { value: 'cnpj', label: 'CNPJ' },
 ]
@@ -40,11 +43,12 @@ interface TestDataToolProps extends Pick<EditorToolProps, 'outputView' | 'onOutp
   onChange: (changes: Partial<TestDataOptions>) => void
 }
 
-/** Ferramenta "Dados de teste": documentos, pessoas e empresas fictícios. */
+/** Ferramenta "Dados de teste": documentos, pessoas e empresas fictícios, produtos e NCM. */
 export function TestDataTool({ state, onChange, outputView, onOutputViewChange }: TestDataToolProps) {
   const { text, rows } = useMemo(() => generateTestData(state), [state])
   const hasAddress = state.kind === 'person' || state.kind === 'company'
   const hasCnpj = state.kind === 'cnpj' || state.kind === 'company'
+  const hasNcm = state.kind === 'product' || state.kind === 'ncm'
   const isInsert = state.format === 'insert'
 
   return (
@@ -57,11 +61,19 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
         }
         checks={
           <>
-            <CheckField
-              label="Escrever com pontuação"
-              checked={state.punctuation}
-              onChange={(punctuation) => onChange({ punctuation })}
-            />
+            {hasNcm ? (
+              <CheckField
+                label="NCM com pontos (0201.30.00)"
+                checked={state.ncmDots}
+                onChange={(ncmDots) => onChange({ ncmDots })}
+              />
+            ) : (
+              <CheckField
+                label="Escrever com pontuação"
+                checked={state.punctuation}
+                onChange={(punctuation) => onChange({ punctuation })}
+              />
+            )}
             {hasCnpj && (
               <CheckField
                 label="CNPJ com letras (formato novo)"
@@ -76,7 +88,7 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
         <NumberField
           label="Quantidade"
           min={1}
-          max={MAX_AMOUNT}
+          max={state.kind === 'ncm' ? PRODUCTS.length : MAX_AMOUNT}
           value={state.amount}
           onChange={(amount) => onChange({ amount })}
         />
@@ -94,7 +106,11 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
       <div className={styles.result}>
         <OutputPanel
           title="Dados fictícios"
-          description="Sorteados, só para testes. Os documentos passam na validação, mas um número pode coincidir com um real."
+          description={
+            hasNcm
+              ? `NCMs da tabela oficial de ${NCM_TABLE_DATE}.${isInsert ? '' : ' No Excel, deixe as colunas de código e NCM no formato Texto antes de colar.'}`
+              : 'Sorteados, só para testes. Os documentos passam na validação, mas um número pode coincidir com um real.'
+          }
           editorLabel="Dados de teste"
           text={text}
           language={isInsert ? 'sql' : 'data'}

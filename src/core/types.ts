@@ -12,6 +12,7 @@ export type ToolMode =
   | 'documents'
   | 'testdata'
   | 'json'
+  | 'csv'
   | 'text'
   | 'dates'
 

@@ -40,6 +40,41 @@ dd {
   color: var(--accent-ink);
 }
 
+/*
+ * Barras de rolagem da aplicação, nas cores do tema. O Firefox não aceita o desenho
+ * detalhado: ali só as cores mudam.
+ */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* A borda transparente deixa a barra fina e solta das laterais, mas fácil de pegar. */
+::-webkit-scrollbar-thumb {
+  min-height: 40px;
+  min-width: 40px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: var(--scroll-thumb) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  border-width: 2px;
+  background-color: var(--scroll-thumb-hover);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: var(--scroll-thumb) transparent;
+  }
+}
+
 /* Lido por leitores de tela, invisível na página. A área que rola em volta precisa de position: relative. */
 .sr-only {
   position: absolute;

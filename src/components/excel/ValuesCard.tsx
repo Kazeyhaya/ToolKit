@@ -10,8 +10,9 @@ const TREATMENTS: { value: Treatment; label: string }[] = [
   { value: 'date', label: 'Data' },
 ]
 
-/** Mostra a diferença entre completar e adicionar. */
-const ZERO_SAMPLE = '987'
+/** Mostra a diferença entre completar e adicionar. Com 8 dígitos, o exemplo é um NCM. */
+const zeroSample = (treatment: Treatment, digits: number) =>
+  treatment === 'code' && digits === 8 ? '2013000' : '987'
 
 interface ValuesCardProps {
   values: MappedValue[]
@@ -82,7 +83,8 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
                         <Amount
                           value={digits}
                           unit="dígitos"
-                          sample={ZERO_SAMPLE.padStart(digits, '0')}
+                          sample={zeroSample(treatment, digits)}
+                          result={zeroSample(treatment, digits).padStart(digits, '0')}
                           onChange={(amount) => onChoose(value.id, { digits: amount })}
                         />
                       )}
@@ -90,7 +92,8 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
                         <Amount
                           value={zeros}
                           unit="zeros"
-                          sample={'0'.repeat(zeros) + ZERO_SAMPLE}
+                          sample={zeroSample(treatment, zeros)}
+                          result={'0'.repeat(zeros) + zeroSample(treatment, zeros)}
                           onChange={(amount) => onChoose(value.id, { zeros: amount })}
                         />
                       )}
@@ -111,13 +114,14 @@ export function ValuesCard({ values, onChoose }: ValuesCardProps) {
 interface AmountProps {
   value: number
   unit: string
-  /** Como o código de exemplo fica. */
+  /** Código de exemplo, antes e depois. */
   sample: string
+  result: string
   onChange: (amount: number) => void
 }
 
 /** Quantidade de dígitos ou de zeros, com um exemplo ao lado. */
-function Amount({ value, unit, sample, onChange }: AmountProps) {
+function Amount({ value, unit, sample, result, onChange }: AmountProps) {
   return (
     <>
       <label>
@@ -133,7 +137,7 @@ function Amount({ value, unit, sample, onChange }: AmountProps) {
         {unit}
       </label>
       <span className={styles.fixed}>
-        {ZERO_SAMPLE} vira {sample}
+        {sample} vira {result}
       </span>
     </>
   )

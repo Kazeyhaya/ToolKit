@@ -4,6 +4,7 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { addToDate, dateDifference, parseDate, toIso, today } from './dates/dates'
 import { checkDocuments, DEFAULT_DOCUMENT_OPTIONS, readDocument, type DocumentOptions } from './documents/checkDocuments'
+import { PRODUCTS } from './documents/products'
 import { CAPITALS, DEFAULT_TEST_DATA_OPTIONS, generateTestData, type TestDataOptions } from './documents/testData'
 import { cleanText, DEFAULT_CLEAN_OPTIONS, type CleanOptions } from './texts/cleanText'
 import { convertText } from './texts/convertText'
@@ -121,6 +122,34 @@ describe('Dados de teste', () => {
       }, 0)
       expect([uf, Number(ibge[6])]).toEqual([uf, (10 - (sum % 10)) % 10])
     }
+  })
+})
+
+describe('Produtos e NCM de teste', () => {
+  const generate = (options: Partial<TestDataOptions>) =>
+    generateTestData({ ...DEFAULT_TEST_DATA_OPTIONS, seed: 7, ...options })
+
+  it('usa NCMs de 8 dígitos, sem repetir produto na lista', () => {
+    expect(PRODUCTS.every(({ ncm, price: [from, to] }) => /^\d{8}$/.test(ncm) && from < to)).toBe(true)
+    expect(new Set(PRODUCTS.map(({ name }) => name)).size).toBe(PRODUCTS.length)
+    expect(new Set(PRODUCTS.map(({ ncm }) => ncm)).size).toBe(PRODUCTS.length)
+  })
+
+  it('gera produtos com código, NCM e preço', () => {
+    const { text, rows } = generate({ kind: 'product', amount: 200 })
+    const [header, ...lines] = text.split('\n').map((line) => line.split('\t'))
+    expect(header).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco'])
+    expect(rows).toBe(200)
+    expect(new Set(lines.map(([code]) => code)).size).toBe(200)
+    expect(lines.every(([code, , ncm, , price]) => /^\d{5}$/.test(code) && /^\d{8}$/.test(ncm) && /^\d+,\d{2}$/.test(price))).toBe(true)
+    expect(generate({ kind: 'product', amount: 1, format: 'insert' }).text).toMatch(/'\d+\.\d{2}'\);$/)
+  })
+
+  it('gera NCMs diferentes, com ou sem pontos', () => {
+    const { text, rows } = generate({ kind: 'ncm', amount: 1000 })
+    expect(rows).toBe(PRODUCTS.length)
+    expect(new Set(text.split('\n')).size).toBe(PRODUCTS.length + 1)
+    expect(generate({ kind: 'ncm', amount: 1, ncmDots: true }).text).toMatch(/\n\d{4}\.\d{2}\.\d{2}\t/)
   })
 })
 

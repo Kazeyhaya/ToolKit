@@ -1,7 +1,8 @@
+import type { Table } from '../table'
 import { formatJson } from './formatJson'
 import { decodeString, type JsonNode, type JsonObject } from './parseJson'
 
-/** Transforma uma lista do JSON em linhas e colunas para colar no Excel. */
+/** Transforma uma lista do JSON em linhas e colunas. */
 
 export interface JsonList {
   /** Identifica a lista entre as opções. */
@@ -20,16 +21,9 @@ export interface JsonTableOptions {
   withParents: boolean
 }
 
-export interface JsonTable {
-  text: string
-  rows: number
-  columns: number
+export interface JsonTable extends Table {
   lists: JsonList[]
   selected: JsonList
-  /** Colunas com valores que o Excel mudaria ao colar. */
-  riskyColumns: string[]
-  /** Células que tinham quebra de linha ou Tab. */
-  joinedCells: number
 }
 
 interface Parent {
@@ -82,42 +76,21 @@ function mainList(root: JsonNode, lists: Found[]): Found {
   return best ?? top
 }
 
-/** O que o Excel altera: zeros à esquerda, mais de 15 dígitos, "1.5" e textos que parecem fórmula. */
-const isRisky = (text: string) =>
-  /^0\d+$/.test(text) || /^-?\d{16,}$/.test(text) || /^\d+\.\d+$/.test(text) || /^(?:[=+@]|-(?![\d\s]|$))./.test(text)
-
-const longNumber = (raw: string) => raw.replace(/^-|\.|[eE].*$/g, '').replace(/^0+/, '').length > 15
-
 export function buildJsonTable(root: JsonNode, options: JsonTableOptions): JsonTable {
   const lists = findLists(root)
   const main = mainList(root, lists)
   const list = lists.find(({ path }) => pathId(path) === options.list) ?? main
-  const risky = new Set<string>()
-  let joinedCells = 0
+  const columnName = (names: string[]) => names.map((name) => name || NO_NAME).join('.')
 
-  const oneLine = (text: string) => text.replace(/\s*[\t\r\n]+\s*/g, ' ')
-  const columnName = (names: string[]) => oneLine(names.map((name) => name || NO_NAME).join('.'))
-
-  const scalar = (node: JsonNode, column: string): string => {
-    if (node.kind === 'number') {
-      if (longNumber(node.raw)) risky.add(column)
-      return options.decimalComma ? node.raw.replace('.', ',') : node.raw
-    }
+  const scalar = (node: JsonNode): string => {
+    if (node.kind === 'number') return options.decimalComma ? node.raw.replace('.', ',') : node.raw
     if (node.kind === 'literal') return node.raw === 'null' ? '' : node.raw
-    if (node.kind !== 'string') return formatJson(node, { indent: '', joinShort: false, sortNames: false, readable: true })
-    const text = decodeString(node.raw)
-    if (isRisky(text)) risky.add(column)
-    return text
+    if (node.kind === 'string') return decodeString(node.raw)
+    return formatJson(node, { indent: '', joinShort: false, sortNames: false, readable: true })
   }
 
-  const cell = (node: JsonNode, column: string): string => {
-    const isSimpleList = node.kind === 'array' && !node.items.some(isContainer)
-    const text = isSimpleList ? node.items.map((item) => scalar(item, column)).join(', ') : scalar(node, column)
-    const line = oneLine(text)
-    if (line !== text) joinedCells++
-    // O Excel trata aspas no começo da célula como delimitador.
-    return line.startsWith('"') ? `"${line.replaceAll('"', '""')}"` : line
-  }
+  const cell = (node: JsonNode): string =>
+    node.kind === 'array' && !node.items.some(isContainer) ? node.items.map(scalar).join(', ') : scalar(node)
 
   /** Objeto dentro de objeto vira colunas: cliente.nome, cliente.cidade. */
   const flatten = (node: JsonObject, prefix: string[], target: Map<string, string>, skipLists = false): void => {
@@ -125,7 +98,7 @@ export function buildJsonTable(root: JsonNode, options: JsonTableOptions): JsonT
       const names = [...prefix, name]
       if (value.kind === 'object' && value.entries.length) flatten(value, names, target, skipLists)
       else if (value.kind === 'object') target.set(columnName(names), '')
-      else if (value.kind !== 'array' || !skipLists) target.set(columnName(names), cell(value, columnName(names)))
+      else if (value.kind !== 'array' || !skipLists) target.set(columnName(names), cell(value))
     }
   }
 
@@ -133,14 +106,8 @@ export function buildJsonTable(root: JsonNode, options: JsonTableOptions): JsonT
     const cells = new Map<string, string>()
     if (node.kind === 'object') flatten(node, [], cells)
     else if (node.kind === 'array') {
-      node.items.forEach((item, index) => {
-        const column = `coluna ${index + 1}`
-        cells.set(column, cell(item, column))
-      })
-    } else {
-      const column = columnName(list.path.slice(-1)) || 'valor'
-      cells.set(column, cell(node, column))
-    }
+      node.items.forEach((item, index) => cells.set(`coluna ${index + 1}`, cell(item)))
+    } else cells.set(columnName(list.path.slice(-1)) || 'valor', cell(node))
     return cells
   }
 
@@ -163,7 +130,7 @@ export function buildJsonTable(root: JsonNode, options: JsonTableOptions): JsonT
   const taken = new Set(own)
 
   const header = [...above.map((name) => (taken.has(name) ? `${name} (nível de cima)` : name)), ...own]
-  const lines = rows.map((row) => [
+  const body = rows.map((row) => [
     ...above.map((name) => row.above.get(name) ?? ''),
     ...own.map((name) => row.own.get(name) ?? ''),
   ])
@@ -174,12 +141,9 @@ export function buildJsonTable(root: JsonNode, options: JsonTableOptions): JsonT
     rows: length,
   })
   return {
-    text: header.length ? [header, ...lines].map((cells) => cells.join('\t')).join('\n') : '',
-    rows: lines.length,
-    columns: header.length,
+    header,
+    rows: body,
     lists: lists.map(describe),
     selected: describe(list),
-    riskyColumns: [...risky],
-    joinedCells,
   }
 }

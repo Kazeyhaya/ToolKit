@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
 import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
 import { CnpjTool } from './components/cnpj/CnpjTool'
+import { CsvTool } from './components/csv/CsvTool'
 import { DocumentsTool } from './components/data/DocumentsTool'
 import { TestDataTool } from './components/data/TestDataTool'
 import { DatesTool } from './components/dates/DatesTool'
@@ -136,6 +137,8 @@ export default function App() {
               <TestDataTool {...utilities.testData} {...outputProps} />
             ) : mode === 'json' ? (
               <JsonTool {...utilities.json} {...toolProps} {...outputProps} />
+            ) : mode === 'csv' ? (
+              <CsvTool {...utilities.csv} {...toolProps} {...outputProps} />
             ) : mode === 'text' ? (
               <TextTool {...utilities.text} {...toolProps} {...outputProps} />
             ) : mode === 'dates' ? (

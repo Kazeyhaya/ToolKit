@@ -2,11 +2,12 @@ import { formatCnpj } from '../cnpj/cnpj'
 import { DIALECTS } from '../dialects'
 import { formatCpf } from '../nfe/accessKey'
 import { toLiteral } from '../sql'
+import { PRODUCTS } from './products'
 import { cnpjDigits, cpfDigits } from '../xml/documents'
 
 /** Dados fictícios para testes. Os documentos são sorteados e passam na validação dos dígitos. */
 
-export type TestDataKind = 'cpf' | 'cnpj' | 'person' | 'company'
+export type TestDataKind = 'cpf' | 'cnpj' | 'person' | 'company' | 'product' | 'ncm'
 
 export interface TestDataOptions {
   kind: TestDataKind
@@ -18,6 +19,8 @@ export interface TestDataOptions {
   punctuation: boolean
   /** CNPJ com letras, o formato novo da Receita. */
   letters: boolean
+  /** NCM como 0201.30.00. Os sistemas costumam gravar sem pontos. */
+  ncmDots: boolean
   /** O mesmo número gera sempre os mesmos dados. */
   seed: number
 }
@@ -33,6 +36,7 @@ export const DEFAULT_TEST_DATA_OPTIONS: Omit<TestDataOptions, 'seed'> = {
   table: DEFAULT_TABLE,
   punctuation: true,
   letters: false,
+  ncmDots: false,
 }
 
 interface Capital {
@@ -102,6 +106,14 @@ function createRandom(seed: number) {
   const between = (min: number, max: number) => min + Math.floor(next() * (max - min + 1))
   return {
     between,
+    shuffle: <T>(items: readonly T[]): T[] => {
+      const order = [...items]
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = between(0, i)
+        ;[order[i], order[j]] = [order[j], order[i]]
+      }
+      return order
+    },
     pick: <T>(items: readonly T[]): T => items[between(0, items.length - 1)],
     chars: (length: number, alphabet = '0123456789') =>
       Array.from({ length }, () => alphabet[between(0, alphabet.length - 1)]).join(''),
@@ -154,9 +166,12 @@ function createContact(random: Random, { uf, punctuation }: TestDataOptions, nam
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
+type ProductKind = 'product' | 'ncm'
+const isProductKind = (kind: TestDataKind): kind is ProductKind => kind === 'product' || kind === 'ncm'
+
 /** Os nomes das propriedades são os das colunas, no cabeçalho e no INSERT. */
-function createRow(random: Random, options: TestDataOptions): DataRow {
-  switch (options.kind) {
+function createRow(random: Random, kind: Exclude<TestDataKind, ProductKind>, options: TestDataOptions): DataRow {
+  switch (kind) {
     case 'cpf':
       return { cpf: createCpf(random, options) }
     case 'cnpj':
@@ -184,18 +199,42 @@ function createRow(random: Random, options: TestDataOptions): DataRow {
   }
 }
 
+const formatNcm = (ncm: string, { ncmDots }: TestDataOptions) =>
+  ncmDots ? ncm.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3') : ncm
+
+/** Produtos diferentes até a lista acabar; depois ela recomeça, com outro código e preço. */
+function createProducts(random: Random, options: TestDataOptions, amount: number): DataRow[] {
+  const products = random.shuffle(PRODUCTS)
+  const firstCode = random.between(1, 99999 - MAX_AMOUNT)
+  return Array.from({ length: amount }, (_, index): DataRow => {
+    const { name, ncm, unit, price } = products[index % products.length]
+    if (options.kind === 'ncm') return { ncm: formatNcm(ncm, options), descricao: name }
+    const value = `${random.between(price[0], price[1] - 1)}.${twoDigits(random.between(0, 99))}`
+    return {
+      codigo: String(firstCode + index).padStart(5, '0'),
+      descricao: name,
+      ncm: formatNcm(ncm, options),
+      unidade: unit,
+      preco: options.format === 'table' ? value.replace('.', ',') : value,
+    }
+  })
+}
+
 export function generateTestData(options: TestDataOptions): { text: string; rows: number } {
   const random = createRandom(options.seed)
   const amount = Math.min(MAX_AMOUNT, Math.max(1, options.amount))
-  const rows = Array.from({ length: amount }, () => createRow(random, options))
+  const { kind } = options
+  const rows = isProductKind(kind)
+    ? createProducts(random, options, kind === 'ncm' ? Math.min(amount, PRODUCTS.length) : amount)
+    : Array.from({ length: amount }, () => createRow(random, kind, options))
   const columns = Object.keys(rows[0])
 
   if (options.format === 'insert') {
     // Um INSERT por linha, com aspas comuns: serve em qualquer banco.
     const head = `INSERT INTO ${options.table.trim() || DEFAULT_TABLE} (${columns.join(', ')}) VALUES`
     const write = (row: DataRow) => columns.map((column) => toLiteral(row[column], true, DIALECTS.generic)).join(', ')
-    return { text: rows.map((row) => `${head} (${write(row)});`).join('\n'), rows: amount }
+    return { text: rows.map((row) => `${head} (${write(row)});`).join('\n'), rows: rows.length }
   }
   const lines = rows.map((row) => columns.map((column) => row[column]).join('\t'))
-  return { text: (columns.length > 1 ? [columns.join('\t'), ...lines] : lines).join('\n'), rows: amount }
+  return { text: (columns.length > 1 ? [columns.join('\t'), ...lines] : lines).join('\n'), rows: rows.length }
 }

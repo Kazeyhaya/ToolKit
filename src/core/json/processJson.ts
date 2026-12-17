@@ -1,3 +1,4 @@
+import { SEPARATORS, writeCsv, writeForExcel, type Separator } from '../table'
 import { plural, sample, splitLines } from '../text'
 import type { InputSummary, Issue } from '../types'
 import { formatJson } from './formatJson'
@@ -6,7 +7,7 @@ import { decodeString, JsonError, parseJson, type ParsedJson } from './parseJson
 
 /** Ponto de entrada de "Formatar JSON": texto colado + opções = resultado e avisos. */
 
-export type JsonOutput = 'pretty' | 'compact' | 'table'
+export type JsonOutput = 'pretty' | 'compact' | 'table' | 'csv'
 export type JsonIndent = '2' | '4' | 'tab'
 
 export interface JsonOptions {
@@ -18,6 +19,8 @@ export interface JsonOptions {
   /** Lista que vira tabela. null = a principal. */
   list: string | null
   decimalComma: boolean
+  /** Separador do CSV. */
+  separator: Separator
   withParents: boolean
 }
 
@@ -29,6 +32,7 @@ export const DEFAULT_JSON_OPTIONS: JsonOptions = {
   readable: true,
   list: null,
   decimalComma: true,
+  separator: 'semicolon',
   withParents: false,
 }
 
@@ -143,7 +147,7 @@ export function processJson(input: string, options: JsonOptions): JsonResult {
   if (invisible.length) issues.push({ level: 'info', message: 'Tirei espaços invisíveis', lines: at(invisible) })
 
   const summary = summarize([])
-  if (options.output !== 'table') {
+  if (options.output === 'pretty' || options.output === 'compact') {
     const isPretty = options.output === 'pretty'
     const text = formatJson(root, { ...options, indent: isPretty ? INDENTS[options.indent] : '' })
     const stats = [
@@ -155,20 +159,15 @@ export function processJson(input: string, options: JsonOptions): JsonResult {
   }
 
   const table = buildJsonTable(root, options)
-  if (table.riskyColumns.length) {
-    issues.push({
-      level: 'warning',
-      message: `Antes de colar, deixe estas colunas no formato Texto, ou o Excel muda zeros à esquerda e números longos: ${sample(table.riskyColumns)}.`,
-    })
-  }
-  if (table.joinedCells) {
-    const cells = plural(table.joinedCells, 'célula tinha', 'células tinham')
-    issues.push({ level: 'info', message: `${cells} quebra de linha ou Tab. Troquei por espaço.` })
-  }
+  const { header, rows } = table
+  const isCsv = options.output === 'csv'
+  const result = isCsv
+    ? { text: writeCsv([header, ...rows], SEPARATORS[options.separator].char), issues: [] }
+    : writeForExcel(table)
   return {
-    text: table.text,
-    stats: [plural(table.rows, 'linha', 'linhas'), plural(table.columns, 'coluna', 'colunas')],
-    issues,
+    text: header.length ? result.text : '',
+    stats: [plural(rows.length, 'linha', 'linhas'), plural(header.length, 'coluna', 'colunas')],
+    issues: [...issues, ...result.issues],
     summary,
     lists: table.lists,
     selectedList: table.selected,

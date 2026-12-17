@@ -30,6 +30,10 @@
   --well: light-dark(#d9e1ea, #1a212d);
   --raised: light-dark(#ffffff, #33405a);
 
+  /* Barras de rolagem */
+  --scroll-thumb: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  --scroll-thumb-hover: var(--accent);
+
   /* Estados */
   --danger: light-dark(#b3261e, #ff9a92);
   --danger-soft: light-dark(#fde4e1, #4a211f);

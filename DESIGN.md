@@ -91,6 +91,8 @@ Uma família para a interface e uma monoespaçada só para código e dados. A hi
 
 Os cartões têm borda e uma sombra curta (`--shadow-card`), só para se soltarem do fundo. A sombra grande (`--shadow`) é de quem flutua sobre a página: a lista de atalhos, o quadro de ajuda e o menu no celular.
 
+**Barras de rolagem.** São da aplicação, não do navegador: finas, arredondadas, em verde-azulado suave que acende ao passar o mouse, sem setas e sem trilho. As cores são `--scroll-thumb` e `--scroll-thumb-hover`; o desenho fica em `src/styles/global.css` e vale em toda área que rola.
+
 ## Shapes
 
 Cartões com cantos de 12px, campos e botões com 8px, detalhes dentro do texto (contadores, número da linha) com 5px.

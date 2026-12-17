@@ -82,7 +82,7 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'testdata',
         label: 'Dados de teste',
         icon: 'dice',
-        description: 'Gera CPF, CNPJ, pessoas e empresas fictícios para testar o sistema.',
+        description: 'Gera pessoas, empresas, produtos com NCM e documentos fictícios para testar o sistema.',
       },
     ],
   },
@@ -93,7 +93,13 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'json',
         label: 'Formatar JSON',
         icon: 'braces',
-        description: 'Organiza o JSON, aponta o erro e transforma listas em tabela para o Excel.',
+        description: 'Organiza o JSON, aponta o erro e transforma listas em tabela ou CSV.',
+      },
+      {
+        value: 'csv',
+        label: 'Formatar CSV',
+        icon: 'table',
+        description: 'Confere as colunas do CSV, troca o separador e converte em tabela ou JSON.',
       },
       {
         value: 'text',

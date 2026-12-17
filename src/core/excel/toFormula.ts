@@ -142,14 +142,14 @@ function mapValues(values: SqlValue[], choices: ValueChoices, settings: ExcelSet
     const column = (choice.column ?? suggested).trim().toUpperCase()
     const reference = readReference(column, value.cell?.row ?? settings.row)
     // Com zero, o código do produto é tratado como qualquer outro.
-    const productDigits = isProductCode(value) ? settings.productDigits : 0
+    const fixedDigits = isProductCode(value) ? settings.productDigits : isNcm(value) ? NCM_DIGITS : 0
     return {
       value,
       column,
       cell: reference?.cell ?? '',
       row: reference?.row,
-      treatment: choice.treatment ?? suggestTreatment(value, productDigits > 0),
-      digits: choice.digits ?? suggestDigits(value, productDigits),
+      treatment: choice.treatment ?? suggestTreatment(value, fixedDigits > 0),
+      digits: choice.digits ?? suggestDigits(value, fixedDigits),
       zeros: choice.zeros ?? DEFAULT_ZEROS,
       hasInvalidColumn: column !== '' && !reference,
     }
@@ -169,14 +169,21 @@ const isProductCode = ({ field, table }: SqlValue) =>
   /^([a-z]_)?(cod_?prod\w*|cprod)$/i.test(field) ||
   (/^([a-z]_)?(cod|codigo)$/i.test(field) && /prod/i.test(table))
 
+const NCM_DIGITS = 8
+
+/** c_codncm em qualquer tabela, ou c_codigo na tabela de NCM. "0201" é um capítulo, não um NCM sem zeros. */
+const isNcm = ({ field, table, content }: SqlValue) =>
+  (/ncm$/i.test(field) || (/^([a-z]_)?(cod|codigo)$/i.test(field) && /ncm/i.test(table))) &&
+  (!/^\d+$/.test(content) || content.length >= NCM_DIGITS - 1)
+
 function suggestDigits({ content }: SqlValue, minimum: number): number {
   const size = /^\d+$/.test(content) ? content.length : 0
   return Math.max(size, minimum) || 5
 }
 
-function suggestTreatment({ content, isQuoted, cell }: SqlValue, isProduct: boolean): Treatment {
+function suggestTreatment({ content, isQuoted, cell }: SqlValue, hasFixedSize: boolean): Treatment {
   // Vazio ou com um texto de exemplo ('' ou 'codigo') também é código. Só letra com número, como A12, não é.
-  if (isProduct && (cell || /^(?:\d+|\D*)$/.test(content))) return 'code'
+  if (hasFixedSize && (cell || /^(?:\d+|\D*)$/.test(content))) return 'code'
   if (!isQuoted) return 'number'
   if (ISO_DATE.test(content)) return 'date'
   return /^\d+$/.test(content) ? 'code' : 'text'
@@ -336,9 +343,11 @@ class FormulaBuilder {
       this.addExpression(clean(this.settings.apostrophe === 'keep' ? "''" : '', source))
     }
     else if (treatment === 'code') {
+      // O NCM pode vir da planilha com pontos: 0201.30.00.
+      const source = /ncm$/i.test(value.field) ? this.call('SUBSTITUTE', cell, quote('.'), quote('')) : cell
       const format = quote('0'.repeat(Math.max(1, digits)))
       this.text += apostrophe
-      this.addExpression(this.call('TEXT', this.call('VALUE', clean('')), format))
+      this.addExpression(this.call('TEXT', this.call('VALUE', clean('', source)), format))
       this.text += apostrophe
     } else if (treatment === 'zeros') {
       this.text += apostrophe + '0'.repeat(zeros)

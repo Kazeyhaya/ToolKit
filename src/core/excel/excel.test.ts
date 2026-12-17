@@ -167,7 +167,7 @@ describe('SQL para fórmula', () => {
   it('completa com zeros também quando o SQL vem com o código vazio', () => {
     const sql = "update a_produt set c_codncm = '' where c_codigo = ''"
     const { text, values } = toFormula(sql, { 'c_codncm#1': { column: 'B3' }, 'c_codigo#1': { column: 'A3' } })
-    expect(values.map(({ treatment }) => treatment)).toEqual(['text', 'code'])
+    expect(values.map(({ treatment }) => treatment)).toEqual(['code', 'code'])
     for (const [typed, code] of [['7349', '07349'], ['453', '00453'], ['12448', '12448'], ['07349', '07349']]) {
       expect(calculate(text, { A3: typed, B3: '15159090' })).toBe(
         `update a_produt set c_codncm = '15159090' where c_codigo = '${code}'`,
@@ -177,6 +177,21 @@ describe('SQL para fórmula', () => {
       toFormula(`delete from a_produt where c_codigo = '${code}'`).values[0].treatment
     expect(treatment('codigo')).toBe('code')
     expect(treatment('A12')).toBe('text')
+  })
+
+  it('completa o NCM até 8 dígitos, mesmo com pontos ou com o SQL vazio', () => {
+    for (const sample of ['', 'ncm', '15159090', '2013000']) {
+      const { text, values } = toFormula(`update a_produt set c_codncm = '${sample}'`)
+      expect(values[0]).toMatchObject({ treatment: 'code', digits: 8 })
+      for (const typed of ['2013000', '02013000', '0201.30.00']) {
+        expect(calculate(text, { A2: typed })).toBe("update a_produt set c_codncm = '02013000'")
+      }
+    }
+    const treatment = (sql: string) => toFormula(sql).values.map(({ treatment, digits }) => `${treatment} ${digits}`)
+    expect(treatment("delete from a_tabncm where c_codigo = ''")).toEqual(['code 8'])
+    expect(treatment("delete from t where c_codncm = '0201'")).toEqual(['code 4'])
+    expect(treatment("delete from t where c_codncm = '0201.30.00'")[0]).toContain('text')
+    expect(treatment("delete from t where c_ncm_desc = ''")[0]).toContain('text')
   })
 
   it('adiciona sempre a mesma quantidade de zeros quando pedido', () => {

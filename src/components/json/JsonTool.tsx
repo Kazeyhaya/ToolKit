@@ -4,6 +4,7 @@ import { processJson, type JsonIndent, type JsonOptions, type JsonOutput } from 
 import type { InputGuide } from '../../core/modes'
 import { plural } from '../../core/text'
 import type { JsonState } from '../../hooks/useUtilityTools'
+import { SEPARATOR_OPTIONS } from '../csv/separatorOptions'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
 import type { EditorToolProps } from '../editor/editorTool'
 import { InputPanel } from '../editor/InputPanel'
@@ -24,6 +25,7 @@ const OUTPUT_OPTIONS: SelectOption<JsonOutput>[] = [
   { value: 'pretty', label: 'JSON organizado' },
   { value: 'compact', label: 'JSON em uma linha' },
   { value: 'table', label: 'Tabela para o Excel' },
+  { value: 'csv', label: 'CSV' },
 ]
 const INDENT_OPTIONS: SelectOption<JsonIndent>[] = [
   { value: '2', label: '2 espaços' },
@@ -45,6 +47,7 @@ const DESCRIPTIONS: Record<JsonOutput, string> = {
   pretty: 'Organizado, para ler melhor.',
   compact: 'Sem espaços, para enviar ou gravar.',
   table: 'Em colunas, para colar no Excel.',
+  csv: 'O arquivo baixado abre no Excel com os acentos certos.',
 }
 
 interface JsonToolProps extends EditorToolProps {
@@ -67,7 +70,8 @@ export function JsonTool({
   const result = useMemo(() => processJson(deferred.text, deferred), [deferred])
   const { lists, selectedList } = result
   const hasError = Boolean(result.summary?.invalid)
-  const isTable = state.output === 'table'
+  const isCsv = state.output === 'csv'
+  const isTable = isCsv || state.output === 'table'
   const checks = isTable
     ? [COMMA_CHECK, ...(selectedList?.path ? [PARENTS_CHECK] : [])]
     : [...(state.output === 'pretty' ? [SHORT_CHECK] : []), ...JSON_CHECKS]
@@ -98,6 +102,14 @@ export function JsonTool({
             onChange={(indent) => onChange({ indent })}
           />
         )}
+        {isCsv && (
+          <SelectField
+            label="Separador"
+            options={SEPARATOR_OPTIONS}
+            value={state.separator}
+            onChange={(separator) => onChange({ separator })}
+          />
+        )}
         {isTable && lists.length > 1 && selectedList && (
           <SelectField
             label="Lista"
@@ -124,7 +136,7 @@ export function JsonTool({
           onViewChange={onViewChange}
         />
         <OutputPanel
-          title={isTable ? 'Tabela' : 'Resultado'}
+          title={isCsv ? 'CSV' : isTable ? 'Tabela' : 'Resultado'}
           description={DESCRIPTIONS[state.output]}
           editorLabel={isTable ? 'Tabela gerada' : 'JSON gerado'}
           text={result.text}
@@ -136,8 +148,8 @@ export function JsonTool({
                 ? { icon: 'braces', title: 'Esta lista está vazia' }
                 : { icon: 'braces', title: 'O resultado aparece aqui' }
           }
-          fileName={isTable ? 'tabela.txt' : 'dados.json'}
-          noun={isTable ? 'tabela' : 'JSON'}
+          fileName={isCsv ? 'dados.csv' : isTable ? 'tabela.txt' : 'dados.json'}
+          noun={isCsv ? 'CSV' : isTable ? 'tabela' : 'JSON'}
           stats={result.stats}
           view={outputView}
           onViewChange={onOutputViewChange}
