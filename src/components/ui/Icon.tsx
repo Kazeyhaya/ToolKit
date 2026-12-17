@@ -35,6 +35,12 @@ const PATHS = {
   sliders: 'M4 7h9M17 7h3M15 5v4M4 17h3M11 17h9M9 15v4',
   error: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9 9l6 6M15 9l-6 6',
   warning: 'M12 4 2.5 20h19zM12 10v4M12 17v.01',
+  help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.4 9.6a2.6 2.6 0 1 1 3.8 2.3c-.8.4-1.2.9-1.2 1.8M12 16.7v.01',
+  idCheck: 'M3 5h18v14H3zM7 10h5M7 14h3M14 13.5l1.8 1.8 3-3.3',
+  dice: 'M4 4h16v16H4zM8.5 8.5v.01M15.5 8.5v.01M12 12v.01M8.5 15.5v.01M15.5 15.5v.01',
+  text: 'M5 7V5h14v2M12 5v14M9 19h6',
+  binary: 'M6 5h3v5H6zM15 5l2-1v6M6 15l2-1v6M15 14h3v6h-3z',
+  calendar: 'M4 6h16v14H4zM4 10.5h16M8.5 3v5M15.5 3v5',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8v.01',
 } as const
 

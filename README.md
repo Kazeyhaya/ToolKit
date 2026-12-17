@@ -1,6 +1,6 @@
 # ToolKit
 
-Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso e consulta empresas pelo CNPJ. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
+Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.csv`, organiza SQL já escrito, transforma SQL em fórmula do Excel e fórmula em SQL, compara listas de códigos, valida XML de nota fiscal, analisa chaves de acesso, consulta empresas pelo CNPJ, confere CPF e CNPJ, gera dados de teste, limpa e converte textos e calcula datas. Roda inteiro no navegador: nada do que é colado sai do computador, com uma exceção. Em **Consultar CNPJ**, o CNPJ digitado é enviado à CNPJá.
 
 ## O que ele faz
 
@@ -14,6 +14,12 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 | **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
 | **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML de **Validar XML** | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
 | **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
+| **Validar documentos** | Uma lista de CPF e CNPJ | A situação de cada um, com o motivo do erro |
+| **Dados de teste** | O tipo, a quantidade e o estado | CPF, CNPJ, pessoas ou empresas fictícios, em lista para o Excel ou `INSERT` |
+| **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, ou o hash |
+| **Calcular datas** | Duas datas, ou uma data e um prazo | Dias corridos e úteis, ou a data final |
+
+**Ajuda:** o ícone de interrogação ao lado do nome explica a ferramenta aberta. A página **Ajuda**, no fim do menu, mostra o que o site todo faz.
 
 **Validação:** códigos com letra, espaço no meio ou mais de 5 dígitos ficam fora do script, com a linha destacada. A faixa abaixo do editor mostra itens, duplicados removidos e inválidos. A área **Conferência** explica cada caso; clique no número de uma linha para ir até ela, ou no título para recolher a área, que continua mostrando o total de erros.
 
@@ -51,6 +57,14 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Em **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
 
 **Consultar CNPJ** usa a [API pública da CNPJá](https://cnpja.com/docs/api/public-access), sem chave nem cadastro, com limite de 5 consultas por segundo em cada IP. Aceita o CNPJ com ou sem pontuação, no meio de um texto, alfanumérico ou sem os zeros que o Excel apaga, e confere os dígitos antes de enviar. Empresa baixada, inapta ou em recuperação judicial aparece com um aviso no alto. Inscrição estadual, Simples Nacional e Suframa exigem uma chave paga e não são mostrados. As últimas consultas somem ao fechar a página.
+
+**Validar documentos** confere os dígitos de CPF e CNPJ, inclusive o CNPJ com letras, e completa os zeros que o Excel apaga. Só confere o número: não diz se o documento existe na Receita. Inscrição estadual não é conferida.
+
+**Dados de teste** são sorteados. Os documentos passam na validação, mas um número pode coincidir com um real: use só em ambiente de teste. Os e-mails usam `example.com`, que não pertence a ninguém.
+
+**Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar.
+
+**Calcular datas** conta dias úteis de segunda a sexta, sem descontar feriados.
 
 **Editores** usam o [CodeMirror](https://codemirror.net): realce de sintaxe, vários cursores, localizar e substituir (Ctrl+H), quebra de linhas e minimapa. A lista de atalhos está no cabeçalho.
 
@@ -92,6 +106,9 @@ src/
     excel/              Leitura e montagem de fórmulas do Excel
     cnpj/               Leitura do CNPJ, consulta à CNPJá e dados da empresa
     nfe/                Chave de acesso, comparação com o XML e dados do DANFE
+    documents/          Conferência de CPF e CNPJ em lista e dados de teste
+    texts/              Limpeza de texto, Base64, URL e hashes
+    dates/              Contas com datas
     generators/         Leitura dos dados e montagem de cada script
   components/
     ui/                 Campos, botões e painéis reutilizáveis
@@ -104,6 +121,11 @@ src/
     xml/                "Validar XML"
     nfe/                "NF-e Toolkit" e área "Chave de acesso"
     cnpj/               "Consultar CNPJ"
+    data/               "Validar documentos" e "Dados de teste"
+    texts/              "Textos e códigos"
+    dates/              "Calcular datas"
+    help/               Ícone de ajuda e página "Ajuda"
+      helpContent.ts      Textos da ajuda de todas as ferramentas
     settings/           Grupos de parâmetros
     summary/            Conferência
   hooks/              Parâmetros e arrumação da tela salvos, tema e cópia
@@ -120,6 +142,7 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 | Tabela, campos e demais valores padrão | `core/settings.ts` |
 | Cores e fontes, inclusive as do SQL | `styles/tokens.css` (regras em `DESIGN.md`) |
 | Atalhos dos editores | `components/editor/codemirror/setup.ts` |
+| Textos da ajuda | `components/help/helpContent.ts` |
 | Textos das listas de opções | `components/settings/options.ts` |
 | Ordem dos grupos de parâmetros | `components/settings/SettingsPanel.tsx` |
 | Um banco de dados novo | `core/dialects.ts` |
@@ -132,4 +155,4 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 
 **Novo parâmetro:** declare o tipo e o padrão em `core/settings.ts`, use-o no gerador em `core/generators/` e acrescente o campo em `components/settings/`, incluindo-o em `fields` do grupo para o **Restaurar** da seção alcançá-lo.
 
-**Novo modo:** crie o gerador em `core/generators/`, registre-o em `core/generate.ts` e `core/modes.ts` e monte os grupos dele em `SettingsPanel.tsx`.
+**Novo modo:** crie o gerador em `core/generators/`, registre-o em `core/generate.ts` e `core/modes.ts` e monte os grupos dele em `SettingsPanel.tsx`. Toda ferramenta nova também entra em `components/layout/tools.ts` e ganha a ajuda dela em `components/help/helpContent.ts`.

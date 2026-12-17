@@ -1,0 +1,63 @@
+.tool {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: var(--gap);
+  max-width: 1100px;
+}
+
+.card {
+  composes: card from '../ui/Card.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 20px;
+}
+
+.card h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.note,
+.warning {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.missing {
+  grid-column: 1 / -1;
+  color: var(--danger);
+}
+
+.warning {
+  grid-column: 1 / -1;
+}

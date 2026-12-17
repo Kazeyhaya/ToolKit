@@ -1,4 +1,5 @@
 import type { Mode } from '../../core/types'
+import { HelpButton } from '../help/HelpButton'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import styles from './PageHeader.module.css'
@@ -11,17 +12,21 @@ interface PageHeaderProps {
   mode: Mode
   /** Presente só com o painel de parâmetros escondido. */
   onShowSettings?: () => void
+  onOpenHelp: () => void
 }
 
 /** Nome da ferramenta, para que ela serve e as opções da página. */
-export function PageHeader({ mode, onShowSettings }: PageHeaderProps) {
+export function PageHeader({ mode, onShowSettings, onOpenHelp }: PageHeaderProps) {
   const { label, description } = findTool(mode)
   return (
     <header className={styles.header}>
       <button type="button" className={styles.menu} popoverTarget={MENU_ID} aria-label="Ferramentas">
         <Icon name="menu" size={22} />
       </button>
-      <h1 className={styles.title}>{label}</h1>
+      <div className={styles.name}>
+        <h1>{label}</h1>
+        {mode !== 'help' && <HelpButton mode={mode} onOpenHelp={onOpenHelp} />}
+      </div>
       <p className={styles.description}>{description}</p>
       <div className={styles.tools}>
         {onShowSettings && (

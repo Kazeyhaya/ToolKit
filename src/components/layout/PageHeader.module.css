@@ -7,8 +7,15 @@
   padding: 14px var(--gap) 12px;
 }
 
-.title {
+.name {
+  display: flex;
   grid-column: 1 / 3;
+  align-items: center;
+  gap: 10px;
+}
+
+.name h1 {
+  margin: 0;
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: -0.015em;
@@ -50,8 +57,11 @@
     cursor: pointer;
   }
 
-  .title {
+  .name {
     grid-column: 2;
+  }
+
+  .name h1 {
     font-size: 1.3rem;
   }
 

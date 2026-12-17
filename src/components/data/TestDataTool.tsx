@@ -1,0 +1,111 @@
+import { useMemo } from 'react'
+import {
+  generateTestData,
+  MAX_AMOUNT,
+  type TestDataKind,
+  type TestDataOptions,
+} from '../../core/documents/testData'
+import { plural } from '../../core/text'
+import { UF_CODES } from '../../core/xml/documents'
+import { newSeed } from '../../hooks/useUtilityTools'
+import type { EditorToolProps } from '../editor/editorTool'
+import { OutputPanel } from '../editor/OutputPanel'
+import { Button } from '../ui/Button'
+import { CheckField } from '../ui/CheckField'
+import { NumberField } from '../ui/NumberField'
+import { OptionsBar } from '../ui/OptionsBar'
+import { SelectField, type SelectOption } from '../ui/SelectField'
+import { TextField } from '../ui/TextField'
+import styles from './TestDataTool.module.css'
+
+const KIND_OPTIONS: SelectOption<TestDataKind>[] = [
+  { value: 'person', label: 'Pessoas' },
+  { value: 'company', label: 'Empresas' },
+  { value: 'cpf', label: 'CPF' },
+  { value: 'cnpj', label: 'CNPJ' },
+]
+const FORMAT_OPTIONS: SelectOption<TestDataOptions['format']>[] = [
+  { value: 'table', label: 'Lista para o Excel' },
+  { value: 'insert', label: 'INSERT do SQL' },
+]
+const UF_OPTIONS: SelectOption<string>[] = [
+  { value: '', label: 'Qualquer um' },
+  ...Object.keys(UF_CODES)
+    .toSorted()
+    .map((uf) => ({ value: uf, label: uf })),
+]
+
+interface TestDataToolProps extends Pick<EditorToolProps, 'outputView' | 'onOutputViewChange'> {
+  state: TestDataOptions
+  onChange: (changes: Partial<TestDataOptions>) => void
+}
+
+/** Ferramenta "Dados de teste": documentos, pessoas e empresas fictícios. */
+export function TestDataTool({ state, onChange, outputView, onOutputViewChange }: TestDataToolProps) {
+  const { text, rows } = useMemo(() => generateTestData(state), [state])
+  const hasAddress = state.kind === 'person' || state.kind === 'company'
+  const hasCnpj = state.kind === 'cnpj' || state.kind === 'company'
+  const isInsert = state.format === 'insert'
+
+  return (
+    <>
+      <OptionsBar
+        action={
+          <Button variant="outline" icon="reset" onClick={() => onChange({ seed: newSeed() })}>
+            Gerar outros
+          </Button>
+        }
+        checks={
+          <>
+            <CheckField
+              label="Escrever com pontuação"
+              checked={state.punctuation}
+              onChange={(punctuation) => onChange({ punctuation })}
+            />
+            {hasCnpj && (
+              <CheckField
+                label="CNPJ com letras (formato novo)"
+                checked={state.letters}
+                onChange={(letters) => onChange({ letters })}
+              />
+            )}
+          </>
+        }
+      >
+        <SelectField label="O que gerar" options={KIND_OPTIONS} value={state.kind} onChange={(kind) => onChange({ kind })} />
+        <NumberField
+          label="Quantidade"
+          min={1}
+          max={MAX_AMOUNT}
+          value={state.amount}
+          onChange={(amount) => onChange({ amount })}
+        />
+        {hasAddress && (
+          <SelectField label="Estado" options={UF_OPTIONS} value={state.uf} onChange={(uf) => onChange({ uf })} />
+        )}
+        <SelectField
+          label="Formato"
+          options={FORMAT_OPTIONS}
+          value={state.format}
+          onChange={(format) => onChange({ format })}
+        />
+        {isInsert && <TextField label="Tabela" value={state.table} onChange={(table) => onChange({ table })} />}
+      </OptionsBar>
+      <div className={styles.result}>
+        <OutputPanel
+          title="Dados fictícios"
+          description="Sorteados, só para testes. Os documentos passam na validação, mas um número pode coincidir com um real."
+          editorLabel="Dados de teste"
+          text={text}
+          language={isInsert ? 'sql' : 'data'}
+          empty={{ icon: 'dice', title: 'Os dados aparecem aqui' }}
+          fileName={isInsert ? 'dados-de-teste.sql' : 'dados-de-teste.txt'}
+          noun="dados"
+          stats={[plural(rows, 'registro', 'registros')]}
+          view={outputView}
+          onViewChange={onOutputViewChange}
+        />
+      </div>
+    </>
+  )
+}

@@ -23,20 +23,27 @@ export function InputStatus({ summary, onSelectLine }: InputStatusProps) {
           {plural(duplicates, 'duplicado removido', 'duplicados removidos')}
         </span>
       )}
-      <span className={invalid ? styles.invalid : styles.none}>
-        {plural(invalid, ...invalidNoun)}
-        {invalidLines.length > 0 && (
-          <>
-            {invalidLines.length === 1 ? ' na linha ' : ' nas linhas '}
-            {invalidLines.slice(0, VISIBLE_LINES).map((line) => (
-              <button key={line} type="button" aria-label={`Ir para a linha ${line}`} onClick={() => onSelectLine(line)}>
-                {line}
-              </button>
-            ))}
-            {hidden > 0 && ` e mais ${hidden}`}
-          </>
-        )}
-      </span>
+      {invalid !== null && (
+        <span className={invalid ? styles.invalid : styles.none}>
+          {plural(invalid, ...invalidNoun)}
+          {invalidLines.length > 0 && (
+            <>
+              {invalidLines.length === 1 ? ' na linha ' : ' nas linhas '}
+              {invalidLines.slice(0, VISIBLE_LINES).map((line) => (
+                <button
+                  key={line}
+                  type="button"
+                  aria-label={`Ir para a linha ${line}`}
+                  onClick={() => onSelectLine(line)}
+                >
+                  {line}
+                </button>
+              ))}
+              {hidden > 0 && ` e mais ${hidden}`}
+            </>
+          )}
+        </span>
+      )}
     </div>
   )
 }

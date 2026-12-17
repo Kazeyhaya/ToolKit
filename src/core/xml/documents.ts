@@ -15,19 +15,29 @@ const mod11 = (text: string) => {
 /** Aceita o CNPJ alfanumérico: 12 letras ou números e 2 dígitos verificadores. */
 export function isCnpj(cnpj: string): boolean {
   if (!/^[0-9A-Z]{12}\d{2}$/.test(cnpj) || /^(.)\1+$/.test(cnpj)) return false
-  const first = mod11(cnpj.slice(0, 12))
-  return cnpj.slice(12) === first + mod11(cnpj.slice(0, 12) + first)
+  return cnpj.slice(12) === cnpjDigits(cnpj.slice(0, 12))
+}
+
+/** Os dois dígitos verificadores dos 12 primeiros caracteres do CNPJ. */
+export function cnpjDigits(base: string): string {
+  const first = mod11(base)
+  return first + mod11(base + first)
 }
 
 export function isCpf(cpf: string): boolean {
   if (!/^\d{11}$/.test(cpf) || /^(.)\1+$/.test(cpf)) return false
+  return cpf.slice(9) === cpfDigits(cpf.slice(0, 9))
+}
+
+/** Os dois dígitos verificadores dos 9 primeiros números do CPF. */
+export function cpfDigits(base: string): string {
   const digit = (text: string) => {
     let sum = 0
     for (let i = 0; i < text.length; i++) sum += Number(text[i]) * (text.length + 1 - i)
     return String(((sum * 10) % 11) % 10)
   }
-  const first = digit(cpf.slice(0, 9))
-  return cpf.slice(9) === first + digit(cpf.slice(0, 9) + first)
+  const first = digit(base)
+  return first + digit(base + first)
 }
 
 /** Dígito verificador dos 43 primeiros caracteres da chave de acesso. */

@@ -2,27 +2,36 @@ import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
 import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
 import { CnpjTool } from './components/cnpj/CnpjTool'
+import { DocumentsTool } from './components/data/DocumentsTool'
+import { TestDataTool } from './components/data/TestDataTool'
+import { DatesTool } from './components/dates/DatesTool'
 import { ExcelTool } from './components/excel/ExcelTool'
 import type { CodeEditorHandle } from './components/editor/CodeEditor'
 import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
 import { SqlOutputPanel } from './components/editor/SqlOutputPanel'
+import { HelpPage } from './components/help/HelpPage'
 import { PageHeader } from './components/layout/PageHeader'
 import { SideMenu } from './components/layout/SideMenu'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
 import { NfeTool } from './components/nfe/NfeTool'
+import { TextTool } from './components/texts/TextTool'
 import { XmlTool } from './components/xml/XmlTool'
 import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
 import type { Settings } from './core/settings'
-import type { SqlMode } from './core/types'
+import type { Mode, SqlMode } from './core/types'
 import { useCnpjLookup } from './hooks/useCnpjLookup'
 import { useExcelTool } from './hooks/useExcelTool'
 import { useLayout, type EditorView } from './hooks/useLayout'
 import { useNfeToolkit } from './hooks/useNfeToolkit'
+import { useUtilityTools } from './hooks/useUtilityTools'
 import { useWorkspace } from './hooks/useWorkspace'
+
+/** As outras têm poucas opções, no alto da própria tela, e usam a largura toda. */
+const MODES_WITH_SETTINGS: readonly Mode[] = ['in', 'update', 'format', 'excel', 'compare', 'xml']
 
 export default function App() {
   const { settings, setMode, updateSection, resetAll } = useWorkspace()
@@ -36,6 +45,7 @@ export default function App() {
   const cnpj = useCnpjLookup()
   const nfe = useNfeToolkit()
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
+  const utilities = useUtilityTools()
 
   /** O XML é um só para as ferramentas. Um XML novo leva a chave dele ao analisador. */
   const changeXml = (text: string) => {
@@ -43,8 +53,7 @@ export default function App() {
     nfe.update({ invoice: 0, ...(text.trim() && { key: null }) })
   }
 
-  // Estas ferramentas não têm parâmetros: os dados usam a largura toda.
-  const hasSettings = mode !== 'cnpj' && mode !== 'nfe'
+  const hasSettings = MODES_WITH_SETTINGS.includes(mode)
   const isPanelHidden = layout.panel === 'hidden'
   const showsPanel = hasSettings && !isPanelHidden
 
@@ -75,7 +84,11 @@ export default function App() {
         onCollapse={setMenuCollapsed}
       />
       <div className={styles.page}>
-        <PageHeader mode={mode} onShowSettings={hasSettings && isPanelHidden ? () => setPanel('normal') : undefined} />
+        <PageHeader
+          mode={mode}
+          onShowSettings={hasSettings && isPanelHidden ? () => setPanel('normal') : undefined}
+          onOpenHelp={() => setMode('help')}
+        />
         <main className={styles.main} data-panel={showsPanel ? layout.panel : 'none'}>
           <div className={styles.workspace}>
             {mode === 'compare' ? (
@@ -116,6 +129,16 @@ export default function App() {
               />
             ) : mode === 'cnpj' ? (
               <CnpjTool {...cnpj} />
+            ) : mode === 'documents' ? (
+              <DocumentsTool {...utilities.documents} {...toolProps} {...outputProps} />
+            ) : mode === 'testdata' ? (
+              <TestDataTool {...utilities.testData} {...outputProps} />
+            ) : mode === 'text' ? (
+              <TextTool {...utilities.text} {...toolProps} {...outputProps} />
+            ) : mode === 'dates' ? (
+              <DatesTool {...utilities.dates} />
+            ) : mode === 'help' ? (
+              <HelpPage onOpenTool={setMode} />
             ) : (
               <SqlTool
                 key={mode}

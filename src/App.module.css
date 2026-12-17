@@ -59,7 +59,8 @@
 .editors[data-mode='format'],
 .editors[data-mode='excel'],
 .editors[data-mode='xml'],
-.editors[data-mode='nfe'] {
+.editors[data-mode='nfe'],
+.editors[data-mode='equal'] {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 

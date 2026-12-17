@@ -1,7 +1,8 @@
+import { useEffect, useRef } from 'react'
 import type { Mode } from '../../core/types'
 import { Icon } from '../ui/Icon'
 import styles from './SideMenu.module.css'
-import { TOOL_GROUPS } from './tools'
+import { HELP_OPTION, TOOL_GROUPS, type ToolOption } from './tools'
 
 export const MENU_ID = 'menu'
 
@@ -36,23 +37,17 @@ export function SideMenu({ mode, isCollapsed, onModeChange, onCollapse }: SideMe
               <span>{title}</span>
             </h2>
             <ul>
-              {tools.map(({ value, label, icon }) => (
-                <li key={value}>
-                  <button
-                    type="button"
-                    className={styles.item}
-                    aria-current={value === mode ? 'page' : undefined}
-                    title={label}
-                    onClick={() => choose(value)}
-                  >
-                    <Icon name={icon} size={20} />
-                    <span>{label}</span>
-                  </button>
+              {tools.map((tool) => (
+                <li key={tool.value}>
+                  <MenuItem option={tool} isCurrent={tool.value === mode} onChoose={choose} />
                 </li>
               ))}
             </ul>
           </section>
         ))}
+      </div>
+      <div className={styles.help}>
+        <MenuItem option={HELP_OPTION} isCurrent={mode === 'help'} onChoose={choose} />
       </div>
       <button
         type="button"
@@ -65,5 +60,34 @@ export function SideMenu({ mode, isCollapsed, onModeChange, onCollapse }: SideMe
         <span>{isCollapsed ? 'Abrir o menu' : 'Recolher o menu'}</span>
       </button>
     </nav>
+  )
+}
+
+interface MenuItemProps {
+  option: ToolOption<Mode>
+  isCurrent: boolean
+  onChoose: (mode: Mode) => void
+}
+
+function MenuItem({ option: { value, label, icon }, isCurrent, onChoose }: MenuItemProps) {
+  const ref = useRef<HTMLButtonElement>(null)
+
+  // Em telas baixas a lista rola: a ferramenta aberta fica sempre à vista.
+  useEffect(() => {
+    if (isCurrent) ref.current?.scrollIntoView({ block: 'nearest' })
+  }, [isCurrent])
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      className={styles.item}
+      aria-current={isCurrent ? 'page' : undefined}
+      title={label}
+      onClick={() => onChoose(value)}
+    >
+      <Icon name={icon} size={20} />
+      <span>{label}</span>
+    </button>
   )
 }

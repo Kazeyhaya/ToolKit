@@ -1,0 +1,77 @@
+.trigger,
+.header button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.header button {
+  color: var(--muted);
+}
+
+.trigger:hover,
+.header button:hover {
+  background: var(--hover);
+}
+
+/* Abre embaixo do título, sem cobrir o nome da ferramenta. */
+.popover {
+  position: fixed;
+  inset: 56px auto auto calc(228px + var(--gap));
+  width: min(480px, calc(100vw - 24px));
+  max-height: calc(100dvh - 72px);
+  margin: 0;
+  padding: 14px 20px 18px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -8px;
+}
+
+.header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.when {
+  margin-top: 8px;
+}
+
+.popover > :last-child {
+  margin-top: 14px;
+}
+
+/* O menu já está recolhido. */
+@media (max-width: 1240px) {
+  .popover {
+    left: calc(68px + var(--gap));
+  }
+}
+
+@media (max-width: 760px) {
+  .trigger {
+    width: 40px;
+    height: 40px;
+  }
+
+  .popover {
+    left: 12px;
+  }
+}

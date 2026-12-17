@@ -1,0 +1,177 @@
+import type { ToolMode } from '../../core/types'
+
+export interface ToolHelp {
+  /** Situações em que a ferramenta ajuda. */
+  when: string
+  steps: string[]
+  /** O que cada aba ou botão importante faz, e o que convém saber. */
+  tips: string[]
+}
+
+/**
+ * Textos do ícone de ajuda de cada ferramenta, reunidos também na página "Ajuda".
+ * Uma ferramenta nova só compila depois de ganhar o texto dela aqui.
+ */
+export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
+  in: {
+    when: 'Você tem uma lista de códigos e quer consultar ou alterar só eles no banco.',
+    steps: [
+      'Cole os códigos, um por linha ou separados por vírgula.',
+      'Em Parâmetros, escolha se quer só o IN, um WHERE ou o SELECT completo.',
+      'Confira os avisos embaixo e clique em Copiar SQL.',
+    ],
+    tips: [
+      'Códigos com menos de 5 dígitos ganham zeros à esquerda: 389 vira 00389.',
+      'Listas grandes são divididas em blocos de até 1000 códigos.',
+    ],
+  },
+  update: {
+    when: 'Você tem uma planilha com o código e o valor novo, e quer gravar isso no banco.',
+    steps: [
+      'Copie as duas colunas do Excel e cole aqui.',
+      'Em Destino, informe a tabela e os campos. Sem o Campo do valor, não dá para copiar.',
+      'Use Gerar SELECT de conferência para ver as linhas antes de alterar.',
+      'Copie o script e execute no banco.',
+    ],
+    tips: [
+      'Envolver em transação deixa você desfazer com ROLLBACK se algo sair errado.',
+      'Presets guardam a tabela e os campos que você usa sempre.',
+      'Para atualizar NCM, troque O que foi colado para Código e NCM.',
+    ],
+  },
+  format: {
+    when: 'Você recebeu um SQL bagunçado e quer entender o que ele faz.',
+    steps: ['Cole o SQL.', 'Escolha o banco de dados e o estilo em Parâmetros.', 'Copie o resultado.'],
+    tips: ['Só mudam espaços, quebras de linha e maiúsculas. Se algo mais fosse mudar, nada é gerado.'],
+  },
+  excel: {
+    when: 'Você quer gerar um comando por linha da planilha, ou entender uma fórmula que monta SQL.',
+    steps: [
+      'Cole o SQL de uma linha para virar fórmula. Ou cole uma fórmula, que começa com =, para virar SQL.',
+      'Em Valores da planilha, escreva a coluna (C) ou a célula exata (C4) de cada valor.',
+      'Copie a fórmula, cole na linha indicada na Conferência e arraste para baixo.',
+    ],
+    tips: [
+      'Em branco, o valor fica fixo na fórmula.',
+      'O código do produto é completado com zeros até 5 dígitos: 987 vira 00987.',
+      'O banco escolhido adapta o comando. O que precisa de troca manual aparece na Conferência.',
+      'Se o Excel mostrar #NOME?, troque o Idioma das funções.',
+    ],
+  },
+  compare: {
+    when: 'Você quer saber o que falta ou sobra entre duas listas, como sistema e planilha.',
+    steps: ['Cole uma lista em cada lado.', 'Veja o que está só em A, só em B e nas duas.', 'Copie a parte que precisar.'],
+    tips: ['00378 e 378 são o mesmo código quando os zeros à esquerda são completados.'],
+  },
+  xml: {
+    when: 'Uma nota foi rejeitada, ou você quer conferir o XML antes de enviar.',
+    steps: [
+      'Cole o XML ou abra o arquivo.',
+      'Veja os erros na Conferência. O número da linha leva até o ponto do XML.',
+      'Use Como resolver para abrir o artigo da rejeição na base de conhecimento.',
+    ],
+    tips: [
+      'Passar aqui não garante a autorização: cadastro, NCM vigente e assinatura não são conferidos.',
+      'Envie sempre o arquivo original. Organizar um XML assinado invalida a assinatura.',
+    ],
+  },
+  nfe: {
+    when: 'Você tem uma chave de acesso, ou quer ver uma nota sem abrir outro programa.',
+    steps: [
+      'Analisador de chave: cole a chave para ver UF, data, emitente, série e número.',
+      'Formatador de chave: cole um texto com várias chaves para receber uma por linha.',
+      'Visualizador DANFe: mostra na tela a nota do XML.',
+    ],
+    tips: [
+      'O XML é o mesmo de Validar XML: não precisa colar de novo.',
+      'A visualização não é um DANFE e não tem validade fiscal.',
+    ],
+  },
+  cnpj: {
+    when: 'Você precisa dos dados de uma empresa para fazer ou conferir um cadastro.',
+    steps: ['Cole o CNPJ. A consulta começa sozinha.', 'Copie cada dado pelo botão ao lado dele.'],
+    tips: [
+      'Esta é a única ferramenta que usa a internet: o CNPJ digitado é enviado à CNPJá.',
+      'Inscrição estadual e Simples Nacional não aparecem.',
+    ],
+  },
+  documents: {
+    when: 'Você vai importar clientes, ou quer achar um cadastro com CPF ou CNPJ errado.',
+    steps: [
+      'Cole a coluna de documentos, ou várias colunas da planilha.',
+      'Veja a situação de cada um. Os inválidos mostram o motivo.',
+      'Em Mostrar, escolha Só os inválidos para copiar o que precisa de correção.',
+    ],
+    tips: [
+      'Só os dígitos são conferidos. Para saber se a empresa está ativa, use Consultar CNPJ.',
+      'Os zeros à esquerda que o Excel apagou são completados, com um aviso.',
+      'O CNPJ com letras também é aceito.',
+    ],
+  },
+  testdata: {
+    when: 'Você precisa de clientes ou empresas fictícios para testar uma tela, uma importação ou uma nota.',
+    steps: [
+      'Escolha o que gerar, a quantidade e o estado.',
+      'Em Formato, escolha a lista para o Excel ou os comandos INSERT.',
+      'Copie. Gerar outros sorteia dados novos.',
+    ],
+    tips: [
+      'Use só em base de teste. Um número sorteado pode coincidir com um documento real.',
+      'A cidade é sempre a capital do estado, com o código do IBGE. O CEP pode não existir nos Correios.',
+      'No INSERT, troque os nomes das colunas pelos da sua tabela.',
+    ],
+  },
+  text: {
+    when: 'Um texto precisa de ajuste antes de ir para o banco, ou uma integração mandou um código que você quer abrir.',
+    steps: [
+      'Limpar texto: tira acentos, espaços e repetidos, e troca maiúsculas e quebras de linha.',
+      'Codificar e decodificar: abre e cria Base64, códigos de URL e hashes.',
+    ],
+    tips: [
+      'Em Tamanho do campo, informe o limite da coluna no banco para destacar o que não cabe.',
+      'Abrir Base64 também descompacta o docZip da SEFAZ e reconhece PDF e imagens.',
+      'MD5 e SHA só vão em um sentido: não dá para voltar ao texto original.',
+    ],
+  },
+  dates: {
+    when: 'Você quer conferir um prazo, um vencimento ou quantos dias se passaram.',
+    steps: [
+      'Dias entre duas datas: escolha as duas datas.',
+      'Somar ou subtrair: escolha a data, a quantidade e a unidade.',
+      'Copie o resultado pelo botão ao lado dele.',
+    ],
+    tips: ['Dias úteis são de segunda a sexta. Feriados não são descontados.'],
+  },
+}
+
+/** "Preciso de…", no alto da página de ajuda. */
+export const NEEDS: { need: string; mode: ToolMode }[] = [
+  { need: 'Consultar vários códigos no banco', mode: 'in' },
+  { need: 'Gravar no banco o que está na planilha', mode: 'update' },
+  { need: 'Gerar comandos SQL dentro do Excel', mode: 'excel' },
+  { need: 'Entender por que a nota foi rejeitada', mode: 'xml' },
+  { need: 'Saber o que falta entre duas listas', mode: 'compare' },
+  { need: 'Achar CPF ou CNPJ errado', mode: 'documents' },
+  { need: 'Criar clientes para testar', mode: 'testdata' },
+  { need: 'Abrir um conteúdo em Base64', mode: 'text' },
+]
+
+/** O que funciona do mesmo jeito em várias ferramentas. */
+export const GENERAL_HELP: { title: string; text: string }[] = [
+  {
+    title: 'Colar e copiar',
+    text: 'Cole os dados à esquerda e copie o resultado à direita. Usar exemplo mostra a ferramenta funcionando. Também dá para abrir e baixar arquivos.',
+  },
+  {
+    title: 'Conferência',
+    text: 'Fica embaixo e mostra erros, avisos e o que foi ajustado. Clique no número da linha para ir até ela.',
+  },
+  {
+    title: 'Parâmetros',
+    text: 'Ficam à direita em algumas ferramentas e são lembrados no seu navegador. Cada ferramenta tem os seus. O banco de dados começa em PostgreSQL.',
+  },
+  {
+    title: 'Seus dados',
+    text: 'O que você cola não é salvo nem sai do computador. A exceção é Consultar CNPJ, que envia o CNPJ digitado à CNPJá.',
+  },
+]

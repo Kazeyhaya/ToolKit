@@ -8,8 +8,13 @@ export async function readTextFile(file: File): Promise<string> {
   }
 }
 
-export function downloadText(text: string, fileName: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
+export const downloadText = (text: string, fileName: string) =>
+  download(new Blob([text], { type: 'text/plain;charset=utf-8' }), fileName)
+
+export const downloadBytes = (bytes: Uint8Array<ArrayBuffer>, fileName: string) => download(new Blob([bytes]), fileName)
+
+function download(blob: Blob, fileName: string): void {
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = fileName

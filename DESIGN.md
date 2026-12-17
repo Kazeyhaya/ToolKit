@@ -79,15 +79,17 @@ Uma família para a interface e uma monoespaçada só para código e dados. A hi
 
 ## Layout
 
-**Menu lateral.** As ferramentas ficam à esquerda, com ícone, agrupadas por assunto (SQL, Notas fiscais, Empresas). São 228px, ou 68px recolhido; até 1240px de janela ele fica sempre recolhido, e até 760px vira uma gaveta aberta pelo botão do cabeçalho. Uma ferramenta nova entra em `components/layout/tools.ts`.
+**Menu lateral.** As ferramentas ficam à esquerda, com ícone, agrupadas por assunto (SQL, Notas fiscais, Cadastros, Utilidades). **Ajuda** fica fixa embaixo, fora dos grupos. São 228px, ou 68px recolhido; até 1240px de janela ele fica sempre recolhido, e até 760px vira uma gaveta aberta pelo botão do cabeçalho. Uma ferramenta nova entra em `components/layout/tools.ts`.
 
-**Cartões.** Cada área é um cartão (`components/ui/Card.module.css`), com `--gap` (14px) entre eles. Cartão não fica dentro de cartão: lá dentro, quem separa é a linha de 1px. Os parâmetros ficam à direita (330px ou 680px expandido) e, escondidos, voltam pelo botão "Mostrar parâmetros" do cabeçalho. Com pouca área útil os editores se empilham; abaixo de 1024px de janela, os parâmetros descem para o fim da página. "Consultar CNPJ" e "NF-e Toolkit" não têm parâmetros e usam a largura toda.
+**Cartões.** Cada área é um cartão (`components/ui/Card.module.css`), com `--gap` (14px) entre eles. Cartão não fica dentro de cartão: lá dentro, quem separa é a linha de 1px. Os parâmetros ficam à direita (330px ou 680px expandido) e, escondidos, voltam pelo botão "Mostrar parâmetros" do cabeçalho. Com pouca área útil os editores se empilham; abaixo de 1024px de janela, os parâmetros descem para o fim da página. Só as ferramentas de SQL, "Comparar listas" e "Validar XML" têm esse painel; as demais usam a largura toda. Quando precisam de poucas opções, elas vão em uma faixa acima dos editores (`components/ui/OptionsBar.tsx`).
 
 **Telas vazias.** Onde o resultado vai aparecer há um `EmptyState`: ícone, uma frase do que falta e, quando ajuda, um botão para começar.
 
+**Ajuda.** Toda ferramenta tem o ícone de interrogação ao lado do nome, que abre um quadro com o que ela faz, quando usar, até três passos e o que é bom saber. A página "Ajuda" usa os mesmos textos, de `components/help/helpContent.ts`. O quadro deve caber em 768px de altura sem rolar: frases curtas, com os nomes dos campos como aparecem na tela.
+
 ## Elevation & Depth
 
-Os cartões têm borda e uma sombra curta (`--shadow-card`), só para se soltarem do fundo. A sombra grande (`--shadow`) é de quem flutua sobre a página: a lista de atalhos e o menu no celular.
+Os cartões têm borda e uma sombra curta (`--shadow-card`), só para se soltarem do fundo. A sombra grande (`--shadow`) é de quem flutua sobre a página: a lista de atalhos, o quadro de ajuda e o menu no celular.
 
 ## Shapes
 

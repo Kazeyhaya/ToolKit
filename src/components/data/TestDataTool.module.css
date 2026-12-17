@@ -1,0 +1,14 @@
+/* Um editor só, ocupando o que sobra da página. */
+.result {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .result {
+    flex: none;
+    height: 560px;
+  }
+}

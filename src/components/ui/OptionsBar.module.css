@@ -1,0 +1,45 @@
+.bar {
+  composes: card from './Card.module.css';
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+}
+
+.fields > * {
+  flex: 0 1 210px;
+}
+
+.fields > .action {
+  flex: none;
+  margin-left: auto;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+
+/* No celular, dois campos por linha. */
+@container workspace (max-width: 560px) {
+  .fields > * {
+    flex: 1 1 140px;
+  }
+
+  .fields > .action {
+    flex: 1 1 100%;
+  }
+
+  .action > button {
+    width: 100%;
+  }
+}

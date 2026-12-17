@@ -1,8 +1,8 @@
-import type { Mode } from '../../core/types'
+import type { Mode, ToolMode } from '../../core/types'
 import type { IconName } from '../ui/Icon'
 
-export interface ToolOption {
-  value: Mode
+export interface ToolOption<M extends Mode = ToolMode> {
+  value: M
   label: string
   icon: IconName
   /** Aparece embaixo do título da página. */
@@ -64,7 +64,7 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
     ],
   },
   {
-    title: 'Empresas',
+    title: 'Cadastros',
     tools: [
       {
         value: 'cnpj',
@@ -72,9 +72,46 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         icon: 'building',
         description: 'Busca os dados públicos de uma empresa pelo CNPJ.',
       },
+      {
+        value: 'documents',
+        label: 'Validar documentos',
+        icon: 'idCheck',
+        description: 'Confere uma lista de CPF e CNPJ e mostra o motivo de cada erro.',
+      },
+      {
+        value: 'testdata',
+        label: 'Dados de teste',
+        icon: 'dice',
+        description: 'Gera CPF, CNPJ, pessoas e empresas fictícios para testar o sistema.',
+      },
+    ],
+  },
+  {
+    title: 'Utilidades',
+    tools: [
+      {
+        value: 'text',
+        label: 'Textos e códigos',
+        icon: 'text',
+        description: 'Limpa textos e listas, abre Base64 e calcula hashes.',
+      },
+      {
+        value: 'dates',
+        label: 'Calcular datas',
+        icon: 'calendar',
+        description: 'Conta os dias entre duas datas e soma ou subtrai prazos.',
+      },
     ],
   },
 ]
 
-export const findTool = (mode: Mode): ToolOption =>
-  TOOL_GROUPS.flatMap(({ tools }) => tools).find(({ value }) => value === mode)!
+/** Fica separada, no fim do menu. */
+export const HELP_OPTION: ToolOption<'help'> = {
+  value: 'help',
+  label: 'Ajuda',
+  icon: 'help',
+  description: 'O que o ToolKit faz e como usar cada ferramenta.',
+}
+
+export const findTool = (mode: Mode): ToolOption<Mode> =>
+  [...TOOL_GROUPS.flatMap(({ tools }) => tools), HELP_OPTION].find(({ value }) => value === mode)!

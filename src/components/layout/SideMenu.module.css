@@ -54,6 +54,13 @@
   list-style: none;
 }
 
+/* Sempre à vista, mesmo quando a lista de ferramentas rola. */
+.help {
+  flex: none;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+}
+
 .group {
   padding: 14px 10px 6px;
   color: var(--muted);
@@ -111,7 +118,7 @@
 .collapse {
   flex: none;
   width: auto;
-  margin: 8px 12px 12px;
+  margin: 0 12px 12px;
   color: var(--muted);
 }
 
@@ -148,6 +155,30 @@
   .collapse {
     justify-content: center;
     padding: 0;
+  }
+}
+
+/* Em telas baixas, itens mais próximos, para a lista caber sem rolar. */
+@media (max-height: 840px) and (min-width: 761px) {
+  .brand {
+    padding-block: 12px 8px;
+  }
+
+  .group {
+    padding-block: 8px 4px;
+  }
+
+  .item,
+  .collapse {
+    min-height: 34px;
+  }
+
+  .help {
+    padding-block: 6px 2px;
+  }
+
+  .collapse {
+    margin-bottom: 6px;
   }
 }
 
