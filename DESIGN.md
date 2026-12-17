@@ -67,7 +67,7 @@ Uma tela calma, em que os dados e o SQL chamam mais atenção que a interface: m
 
 **The One Action Rule.** Cada painel tem no máximo um botão com o degradê. Opções ligadas usam `--accent-soft`.
 
-**Exceção: Visualizador DANFe.** É sempre azul-marinho, nos dois temas, a pedido de quem usa, para não ser confundido com o documento impresso. As cores ficam em `components/nfe/DanfeViewer.module.css`, que troca os tokens só ali dentro.
+**Exceção: Visualizador DANFe.** É sempre azul-marinho, nos dois temas, a pedido de quem usa, para não ser confundido com o documento impresso. As cores ficam em `components/nfe/DanfeViewer.module.css`, que troca os tokens só ali dentro. O topo mostra de relance emitente, número, valor, chave e situação; abaixo, cada seção é um bloco de campos colados, como no formulário impresso, que crescem até fechar a linha. Valor zerado fica apagado.
 
 ### Sintaxe
 
@@ -75,7 +75,7 @@ SELECT azul, INSERT verde, UPDATE laranja e DELETE vermelho, em negrito. Demais 
 
 ## Typography
 
-Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e de três tamanhos: nome da ferramenta (1.55rem), título do cartão (1.15rem) e texto. A exceção é a razão social em "Consultar CNPJ" (1.45rem), que é o resultado da tela.
+Uma família para a interface e uma monoespaçada só para código e dados. A hierarquia vem do peso (400, 600 e 700) e de três tamanhos: nome da ferramenta (1.55rem), título do cartão (1.15rem) e texto. A exceção (1.45rem) é o que se procura primeiro na tela: a razão social em "Consultar CNPJ" e o emitente, o número e o valor no Visualizador DANFe.
 
 ## Layout
 

@@ -1,67 +1,161 @@
 .document {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
   width: 100%;
-  max-width: 1500px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 16px 20px 28px;
+  padding: 18px 20px 28px;
+}
+
+.document h3 {
+  margin: 0;
+}
+
+.caption {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.missing,
+.zero {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* ---------- Topo ---------- */
+
+.heading {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: var(--field);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 32px;
+  padding: 16px 18px 14px;
+}
+
+.issuer {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.issuer h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+.figures dt {
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.figures dd {
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.total dd {
+  color: var(--accent);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 9px 18px;
+  border-top: 1px solid var(--line);
+}
+
+.digits {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.digits code {
+  font-family: var(--mono);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .situation {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
-  font-size: 1.07rem;
+  gap: 4px 9px;
+  padding: 9px 18px;
+  border-top: 1px solid var(--line);
   font-weight: 600;
 }
 
-.situation span {
-  display: flex;
-  gap: 8px;
+.situation > span {
+  flex: 1 1 200px;
+  min-width: 0;
 }
 
 .situation svg {
   flex: none;
-  margin-top: 3px;
 }
 
-.situation[data-level='success'] svg {
+.situation[data-level='success'] {
+  background: var(--success-soft);
   color: var(--success);
 }
 
-.situation[data-level='warning'] svg {
+.situation[data-level='warning'] {
+  background: var(--warning-soft);
   color: var(--warning);
 }
 
-.situation[data-level='error'] svg {
+.situation[data-level='error'] {
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
 .situation strong {
-  padding: 1px 8px;
+  margin-left: auto;
+  padding: 1px 9px;
+  border: 1px solid var(--warning);
   border-radius: var(--radius-small);
-  background: var(--warning-soft);
   color: var(--warning);
   font-size: 0.93rem;
 }
 
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 18px;
-}
+/* ---------- Seções ---------- */
 
 .section {
   min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--field);
 }
 
 .section h3 {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  margin: 0 0 6px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--strip);
   color: var(--accent);
   font-size: 1rem;
   font-weight: 700;
@@ -75,35 +169,34 @@
   font-size: 0.93rem;
 }
 
+/*
+ * Campos colados, como no formulário impresso. Eles crescem até fechar a linha, e as
+ * bordas de fora ficam escondidas debaixo da borda da seção.
+ */
 .fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -1px -1px 0;
 }
 
 .field {
+  flex: 1 1 172px;
   min-width: 0;
-  padding: 6px 11px 7px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--field);
+  padding: 8px 16px 9px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .field[data-size='wide'] {
-  grid-column: span 2;
+  flex: 2 1 300px;
 }
 
-.field[data-size='full'] {
-  grid-column: 1 / -1;
+.field[data-size='small'] {
+  flex: 0.3 1 64px;
 }
 
-.field[data-total='true'] {
-  border-color: var(--line-strong);
-  background: var(--accent-soft);
-}
-
-.field[data-total='true'] dt {
-  color: var(--ink);
+.field[data-short='true'] dd {
+  white-space: nowrap;
 }
 
 .field dt {
@@ -116,30 +209,90 @@
   overflow-wrap: anywhere;
 }
 
-.field[data-number='true'] dd {
-  text-align: right;
-}
-
-.field .missing {
-  color: var(--muted);
+.field .missing,
+.field .zero {
   font-weight: 400;
 }
 
+/* ---------- Impostos e soma ---------- */
+
+.totals {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 14px;
+}
+
+/* Os campos acompanham a altura da soma, sem deixar um vazio embaixo. */
+.totals > .section {
+  display: flex;
+  flex-direction: column;
+}
+
+.totals .fields {
+  flex: 1;
+}
+
+.sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 16px;
+}
+
+.sum > div:first-child {
+  padding-top: 10px;
+}
+
+.sum dt {
+  color: var(--muted);
+}
+
+.sum dd {
+  font-weight: 600;
+  text-align: right;
+}
+
+.sum .zero,
+.sum .missing {
+  font-weight: 400;
+}
+
+.sum > [data-total='true'] {
+  align-items: baseline;
+  margin-top: 6px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+
+.sum > [data-total='true'] dt {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.sum > [data-total='true'] dd {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* ---------- Produtos ---------- */
+
 .table {
   overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+}
+
+.table:focus-visible {
+  outline-offset: -2px;
 }
 
 .table table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--field);
-  font-size: 0.93rem;
 }
 
 .table th {
-  background: var(--accent-soft);
+  color: var(--muted);
+  font-size: 0.86rem;
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
@@ -147,12 +300,34 @@
 
 .table th,
 .table td {
-  padding: 6px 9px;
+  padding: 8px 10px;
   vertical-align: top;
 }
 
-.table td {
+.table :is(th, td):first-child {
+  padding-left: 16px;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 16px;
+}
+
+.table tbody {
   border-top: 1px solid var(--line);
+}
+
+/* O produto e os impostos dele são lidos juntos. */
+.table tbody:nth-of-type(even) {
+  background: var(--strip);
+}
+
+.table tr + tr td {
+  padding-top: 0;
+  padding-bottom: 11px;
+}
+
+.position {
+  color: var(--muted);
 }
 
 .name {
@@ -173,50 +348,69 @@
   white-space: nowrap;
 }
 
-.table th:nth-child(n + 7):nth-child(-n + 10) {
-  text-align: right;
+.amount {
+  font-weight: 700;
 }
 
 .taxes {
-  min-width: 330px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin: 0;
+  padding: 0;
   list-style: none;
 }
 
 .taxes li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.3fr) auto;
-  gap: 10px;
+  display: flex;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
-.taxes span:nth-child(2) {
+.taxes span {
   color: var(--muted);
 }
 
+.taxes .code {
+  color: var(--accent);
+}
+
 .note {
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--field);
+  padding: 11px 16px 13px;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
 
 button.more {
-  margin-top: 8px;
+  margin: 10px 16px 12px;
 }
 
-@container workspace (max-width: 900px) {
-  .top {
+@container workspace (max-width: 860px) {
+  .totals {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@container workspace (max-width: 420px) {
+@container workspace (max-width: 480px) {
   .document {
     padding-inline: 12px;
   }
 
-  .fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .field {
+    flex-basis: 130px;
+    padding-inline: 12px;
+  }
+
+  .field[data-size='wide'] {
+    flex-basis: 100%;
+  }
+
+  .situation strong {
+    margin-left: 27px;
   }
 }

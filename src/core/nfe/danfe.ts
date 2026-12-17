@@ -17,10 +17,24 @@ export interface DanfeField {
   value: string
   /** Valor em dinheiro ou quantidade, alinhado à direita. */
   isNumber?: boolean
-  /** Nomes e endereços ocupam dois espaços; a chave de acesso, a linha toda. */
-  size?: 'wide' | 'full'
+  /** Nomes e endereços ocupam dois espaços; a UF, menos de um. */
+  size?: 'wide' | 'small'
+  /** Já aparece no topo da nota e não se repete entre os campos. */
+  isHeading?: boolean
+  /** Parcela do valor da nota, mostrada como soma e não entre os impostos. */
+  isSum?: boolean
   /** O valor que se procura primeiro. */
   isTotal?: boolean
+}
+
+/** O que identifica a nota de relance. */
+export interface DanfeHeading {
+  issuer: string
+  number: string
+  series: string
+  /** Só os dígitos, para copiar. */
+  key: string
+  total: string
 }
 
 export interface DanfeSection {
@@ -48,6 +62,7 @@ export interface Danfe {
   /** Ex.: "NF-e 1234". */
   label: string
   isTest: boolean
+  heading: DanfeHeading
   situation: { level: 'success' | 'warning' | 'error'; text: string }
   identification: DanfeSection
   /** Emitente, destinatário, cobrança, impostos e transporte, na ordem do DANFE. */
@@ -83,6 +98,13 @@ export function buildDanfe(root: XmlElement, invoice: Invoice): Danfe {
   return {
     label,
     isTest: textOf(infNFe, 'ide', 'tpAmb') === '2',
+    heading: {
+      issuer: textOf(infNFe, 'emit', 'xNome'),
+      number: formatDecimal(textOf(infNFe, 'ide', 'nNF'), 0),
+      series: textOf(infNFe, 'ide', 'serie'),
+      key: readKey(infNFe, protocol),
+      total: formatMoney(textOf(infNFe, 'total', 'ICMSTot', 'vNF')),
+    },
     situation: readSituation(infNFe, protocol),
     identification: readIdentification(infNFe, protocol),
     before: [
@@ -111,7 +133,11 @@ export function buildDanfe(root: XmlElement, invoice: Invoice): Danfe {
 
 const field = (label: string, value: string): DanfeField => ({ label, value })
 const wide = (label: string, value: string): DanfeField => ({ label, value, size: 'wide' })
+const stateField = (value: string): DanfeField => ({ label: 'UF', value, size: 'small' })
 const money = (label: string, value: string): DanfeField => ({ label, value: formatMoney(value), isNumber: true })
+
+const heading = (item: DanfeField): DanfeField => ({ ...item, isHeading: true })
+const sum = (item: DanfeField): DanfeField => ({ ...item, isSum: true })
 
 /** Só entra na tela quando o XML traz o valor, e ele não é zero. */
 const optionalMoney = (label: string, value: string) => (Number(value) === 0 ? [] : [money(label, value)])
@@ -150,7 +176,7 @@ function formatDate(text: string): string {
 const addressFields = (address: XmlElement | undefined) => [
   wide('Endereço', streetOf(address)),
   field('Município', textOf(address, 'xMun')),
-  field('UF', textOf(address, 'UF')),
+  stateField(textOf(address, 'UF')),
   field('CEP', formatZip(textOf(address, 'CEP'))),
 ]
 
@@ -170,11 +196,13 @@ function readSituation(infNFe: XmlElement, protocol: XmlElement | undefined): Da
   return { level: Number(code) > 200 ? 'error' : 'warning', text }
 }
 
+const readKey = (infNFe: XmlElement, protocol: XmlElement | undefined) =>
+  attributeOf(infNFe, 'Id').replace(/^NFe/, '') || textOf(protocol, 'chNFe')
+
 const OPERATIONS: Record<string, string> = { 0: '0 - Entrada', 1: '1 - Saída' }
 
 function readIdentification(infNFe: XmlElement, protocol: XmlElement | undefined): DanfeSection {
   const ide = find(infNFe, 'ide')
-  const key = attributeOf(infNFe, 'Id').replace(/^NFe/, '') || textOf(protocol, 'chNFe')
   const type = textOf(ide, 'tpNF')
   // Até o leiaute 2.00, data e hora vinham separadas.
   const issued = textOf(ide, 'dhEmi') || textOf(ide, 'dEmi')
@@ -184,15 +212,15 @@ function readIdentification(infNFe: XmlElement, protocol: XmlElement | undefined
     id: 'identification',
     title: 'Identificação da nota',
     fields: [
-      field('Número', formatDecimal(textOf(ide, 'nNF'), 0)),
-      field('Série', textOf(ide, 'serie')),
+      heading(field('Número', formatDecimal(textOf(ide, 'nNF'), 0))),
+      heading(field('Série', textOf(ide, 'serie'))),
       field('Modelo', textOf(ide, 'mod')),
       field('Operação', OPERATIONS[type] ?? type),
       field('Emissão', formatDate(issued)),
       field('Saída ou entrada', formatDate(textOf(ide, 'dhSaiEnt')) || oldMovement),
       wide('Natureza da operação', textOf(ide, 'natOp')),
-      { label: 'Chave de acesso', value: groupKey(key), size: 'full' },
-      { label: 'Protocolo de autorização', value: protocolText, size: 'full' },
+      wide('Protocolo de autorização', protocolText),
+      heading(wide('Chave de acesso', groupKey(readKey(infNFe, protocol)))),
     ],
   }
 }
@@ -203,7 +231,7 @@ function readIssuer(infNFe: XmlElement): DanfeSection {
     id: 'issuer',
     title: 'Emitente',
     fields: [
-      wide('Razão social', textOf(issuer, 'xNome')),
+      heading(wide('Razão social', textOf(issuer, 'xNome'))),
       wide('Nome fantasia', textOf(issuer, 'xFant')),
       documentOf(issuer),
       field('Inscrição estadual', textOf(issuer, 'IE')),
@@ -290,14 +318,14 @@ function readTotals(infNFe: XmlElement): DanfeSection {
             ...optionalMoney('CBS monofásica', textOf(reform, 'gMono', 'vCBSMono')),
           ]
         : []),
-      money('Produtos', icms('vProd')),
-      money('Frete', icms('vFrete')),
-      money('Seguro', icms('vSeg')),
-      money('Outras despesas', icms('vOutro')),
-      money('Desconto', icms('vDesc')),
       ...optionalMoney('Tributos aproximados', icms('vTotTrib')),
-      { ...money('Valor total da nota', icms('vNF')), isTotal: true },
-      ...optionalMoney('Total com IBS, CBS e IS', textOf(total, 'vNFTot')),
+      sum(money('Produtos', icms('vProd'))),
+      sum(money('Frete', icms('vFrete'))),
+      sum(money('Seguro', icms('vSeg'))),
+      sum(money('Outras despesas', icms('vOutro'))),
+      sum(money('Desconto', icms('vDesc'))),
+      { ...sum(money('Valor total da nota', icms('vNF'))), isTotal: true },
+      ...optionalMoney('Total com IBS, CBS e IS', textOf(total, 'vNFTot')).map(sum),
     ],
   }
 }
@@ -331,7 +359,7 @@ function readTransport(infNFe: XmlElement): DanfeSection | null {
             field('Inscrição estadual', textOf(carrier, 'IE')),
             wide('Endereço', textOf(carrier, 'xEnder')),
             field('Município', textOf(carrier, 'xMun')),
-            field('UF', textOf(carrier, 'UF')),
+            stateField(textOf(carrier, 'UF')),
           ]
         : []),
       ...(vehicle
@@ -380,7 +408,7 @@ function readPlace(infNFe: XmlElement, tag: string, title: string): DanfeSection
       documentOf(place),
       wide('Endereço', streetOf(place)),
       field('Município', textOf(place, 'xMun')),
-      field('UF', textOf(place, 'UF')),
+      stateField(textOf(place, 'UF')),
     ],
   }
 }

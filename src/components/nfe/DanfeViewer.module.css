@@ -5,7 +5,7 @@
 .viewer {
   --panel: #0b1730;
   --side: #081126;
-  --field: #11234a;
+  --field: #122450;
   --hover: #1c3466;
   --line: #24407a;
   --line-strong: #5f80bf;
@@ -14,6 +14,13 @@
   --accent: #8abaff;
   --accent-ink: #06122b;
   --accent-soft: #1b3770;
+  --strip: #0e1d3e;
+  --success: #7bd58f;
+  --success-soft: #12382f;
+  --warning: #f2bd6b;
+  --warning-soft: #3a3123;
+  --danger: #ff9a92;
+  --danger-soft: #472533;
 
   composes: card from '../ui/Card.module.css';
   display: flex;

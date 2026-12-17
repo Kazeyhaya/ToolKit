@@ -40,6 +40,13 @@ describe('visualização do DANFE', () => {
   it('lê a nota de exemplo', () => {
     const danfe = read(EXAMPLE_XML)
     expect(danfe).toMatchObject({ label: 'NF-e 1234', isTest: true, situation: { level: 'warning' }, notes: [] })
+    expect(danfe.heading).toEqual({
+      issuer: 'EMPRESA DE EXEMPLO LTDA',
+      number: '1.234',
+      series: '1',
+      key: KEY,
+      total: 'R$ 245,00',
+    })
     expect(fields(danfe, 'identification')).toMatchObject({
       Número: '1.234',
       Série: '1',
