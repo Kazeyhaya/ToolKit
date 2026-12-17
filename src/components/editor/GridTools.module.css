@@ -1,0 +1,19 @@
+.search {
+  flex: 1;
+  min-width: 90px;
+  max-width: 220px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+  font-size: 0.9rem;
+}
+
+.switch {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}

@@ -9,6 +9,8 @@ export interface ColumnType {
   /** Formato do Excel, ex.: "#,##0.00". Só em números e datas. */
   format?: string
   read: (text: string) => string | number
+  /** Como o Excel mostra o valor. Só em números e datas. */
+  show?: (text: string) => string
   /** "1.234" pode ser mil ou um e pouco, e o resto do arquivo não esclarece. */
   isAmbiguous?: boolean
 }
@@ -96,7 +98,22 @@ function numberColumn(cells: string[], decimal: Decimal): ColumnType {
     hasThousands ||= decimal === 'comma' && cell.includes('.')
   }
   const format = hasDecimals ? `#,##0.${'0'.repeat(Math.max(2, places))}` : hasThousands ? '#,##0' : '0'
-  return { kind: 'number', format, read: (text) => (text ? Number(normalize(text, decimal)) : '') }
+  const digits = hasDecimals ? Math.max(2, places) : 0
+  const writer = new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+    useGrouping: format !== '0',
+  })
+  const read = (text: string) => (text ? Number(normalize(text, decimal)) : '')
+  return {
+    kind: 'number',
+    format,
+    read,
+    show: (text) => {
+      const value = read(text)
+      return value === '' ? '' : writer.format(value)
+    },
+  }
 }
 
 /* ---------- Datas ---------- */
@@ -128,6 +145,13 @@ function readDate(text: string, pattern: RegExp): number | null {
   return (date.getTime() - EXCEL_START + time) / DAY
 }
 
+function writeDate(day: number, hasTime: boolean, hasFraction: boolean): string {
+  const [date, time] = new Date(EXCEL_START + Math.round(day * DAY)).toISOString().split('T')
+  const written = date.split('-').toReversed().join('/')
+  if (!hasTime) return written
+  return `${written} ${time.slice(0, 8)}${hasFraction ? `,${time.slice(9, 12)}` : ''}`
+}
+
 /** 2026-12-17, 17/12/2026, com ou sem hora. Todas as células preenchidas precisam ser data. */
 function detectDates(cells: string[]): ColumnType | null {
   const filled = cells.filter(Boolean)
@@ -139,12 +163,17 @@ function detectDates(cells: string[]): ColumnType | null {
     const hasTime = days.some((day) => !Number.isInteger(day))
     // Sem mostrar os milésimos, o Excel arredonda: 23:59:59.999 apareceria como o dia seguinte.
     const hasFraction = filled.some((cell) => /[.,]\d*[1-9]\d*$/.test(cell))
+    const read = (text: string) => {
+      const day = text ? readDate(text, pattern) : null
+      return day !== null && day >= FIRST_SAFE_DAY ? day : text
+    }
     return {
       kind: 'date',
       format: `dd/mm/yyyy${hasTime ? ' hh:mm:ss' : ''}${hasFraction ? '.000' : ''}`,
-      read: (text) => {
-        const day = text ? readDate(text, pattern) : null
-        return day !== null && day >= FIRST_SAFE_DAY ? day : text
+      read,
+      show: (text) => {
+        const day = read(text)
+        return typeof day === 'number' ? writeDate(day, hasTime, hasFraction) : day
       },
     }
   }

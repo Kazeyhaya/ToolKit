@@ -7,6 +7,20 @@
   container-type: inline-size;
 }
 
+.panel:popover-open {
+  position: fixed;
+  inset: var(--gap);
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.panel::backdrop {
+  background: rgb(10 15 22 / 55%);
+}
+
 .header {
   display: flex;
   flex-wrap: wrap;

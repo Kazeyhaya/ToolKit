@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { csvToSheet, DEFAULT_CSV_OPTIONS, processCsv, type CsvOptions } from '../csv/processCsv'
-import { buildWorkbook, cleanSheetName, columnLetter, MAX_CELL_LENGTH, type Sheet } from './workbook'
+import { buildWorkbook, cleanSheetName, MAX_CELL_LENGTH, type Sheet } from './workbook'
 
 const sheetOf = (text: string, options: Partial<CsvOptions> = {}) =>
   csvToSheet(text, { ...DEFAULT_CSV_OPTIONS, ...options }, 'clientes')!
@@ -131,6 +131,5 @@ describe('arquivo .xlsx', () => {
     expect(/z{9,}/.exec(xml)![0]).toHaveLength(MAX_CELL_LENGTH)
     expect(cleanSheetName("'vendas/2026: [a]*?'")).toBe('vendas 2026 a')
     expect(cleanSheetName('')).toBe('Dados')
-    expect([0, 25, 26, 701, 702].map(columnLetter)).toEqual(['A', 'Z', 'AA', 'ZZ', 'AAA'])
   })
 })

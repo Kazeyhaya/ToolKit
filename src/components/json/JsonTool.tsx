@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useRef } from 'react'
 import appStyles from '../../App.module.css'
+import { readTabs } from '../../core/grid'
 import { processJson, type JsonIndent, type JsonOptions, type JsonOutput } from '../../core/json/processJson'
 import type { InputGuide } from '../../core/modes'
 import { plural } from '../../core/text'
@@ -69,6 +70,7 @@ export function JsonTool({
   const deferred = useDeferredValue(state)
   const result = useMemo(() => processJson(deferred.text, deferred), [deferred])
   const { lists, selectedList } = result
+  const grid = useMemo(() => (deferred.output === 'table' ? readTabs(result.text, true) : undefined), [deferred, result])
   const hasError = Boolean(result.summary?.invalid)
   const isCsv = state.output === 'csv'
   const isTable = isCsv || state.output === 'table'
@@ -140,6 +142,7 @@ export function JsonTool({
           description={DESCRIPTIONS[state.output]}
           editorLabel={isTable ? 'Tabela gerada' : 'JSON gerado'}
           text={result.text}
+          grid={grid}
           language={isTable ? 'data' : 'json'}
           empty={
             hasError

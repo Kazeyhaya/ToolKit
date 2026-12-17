@@ -16,6 +16,8 @@ const PATHS = {
   minimap: 'M4 4h16v16H4zM15 4v16M17.5 8v.01M17.5 11v.01M7 8h5M7 12h4M7 16h5',
   expand: 'M4 4h16v16H4zM9 4v16M16.5 9.5L14 12l2.5 2.5',
   shrink: 'M4 4h16v16H4zM9 4v16M14 9.5l2.5 2.5-2.5 2.5',
+  maximize: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  minimize: 'M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5',
   hide: 'M6 6l6 6-6 6M13 6l6 6-6 6',
   show: 'M18 6l-6 6 6 6M11 6l-6 6 6 6',
   trash: 'M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5',

@@ -50,7 +50,7 @@ const OUTPUTS: Record<CsvOutput, { title: string; description: string; extension
   },
   excel: {
     title: 'Planilha',
-    description: 'O .xlsx já vem formatado, com filtro e cabeçalho fixo. Copiar leva só o texto.',
+    description: 'É assim que o .xlsx vai abrir, com filtro e cabeçalho fixo. Copiar leva só o texto.',
     extension: 'xlsx',
     noun: 'tabela',
   },
@@ -154,6 +154,8 @@ export function CsvTool({
           description={description}
           editorLabel={title}
           text={result.text}
+          grid={result.grid}
+          isSheet
           language={state.output === 'json' ? 'json' : 'data'}
           empty={
             result.summary

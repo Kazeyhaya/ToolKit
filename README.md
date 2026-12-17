@@ -85,6 +85,8 @@ Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esq
 
 **Formatar CSV** descobre o separador (`;`, `,`, Tab ou `|`) e entende células entre aspas, inclusive com quebra de linha. Linha com colunas faltando ou sobrando é apontada, mas continua no resultado: nada é apagado em silêncio. Os valores ficam como texto; **Números sem aspas**, no JSON, só converte uma coluna quando todos os valores dela são números sem zeros à esquerda. O `.csv` baixado leva a marca de UTF-8, para o Excel mostrar os acentos. Em **Formatar JSON**, **Dados de teste** e **Validar documentos**, as tabelas são copiadas com Tab, para colar no Excel, e baixadas como `.csv` com ponto e vírgula. Para ir de JSON a CSV, use **Formatar JSON**.
 
+**Tabelas em grade:** o que vai para o Excel aparece como na planilha, com letras nas colunas, números nas linhas e cabeçalho fixo, em **Formatar CSV**, **Formatar JSON**, **Dados de teste**, **Validar documentos** e **Comparar listas**. **Procurar** mostra só as linhas com o texto, sem mudar o que é copiado ou baixado. **Ampliar** usa a janela inteira, e o botão ao lado troca a grade pelo texto. Em **Formatar CSV**, números e datas aparecem no formato do `.xlsx`.
+
 **Baixar .xlsx**, em **Formatar CSV**, transforma o arquivo em planilha: abra o `.csv` exportado pelo DBeaver e clique no botão. A planilha vem como tabela do Excel, com filtro, cabeçalho fixo e larguras ajustadas, e leva o nome do arquivo aberto. Uma coluna só vira número ou data quando todas as células dela são; colunas com zero à esquerda, mais de 15 dígitos ou nome de código (`c_codigo`, NCM, CNPJ, CFOP) ficam como texto. Quando `1.234` pode ser mil ou um e pouco, e as outras colunas não esclarecem, a coluna fica como texto e a **Conferência** avisa: escolha o decimal em **Números e datas**. Datas são lidas em `AAAA-MM-DD` e `DD/MM/AAAA`, com ou sem hora. O arquivo é montado no navegador, sem biblioteca externa.
 
 **Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar.
@@ -138,6 +140,7 @@ src/
     xlsx/               Escrita da planilha do Excel
     columns/            Conferência entre duas colunas e a fórmula dela
     table.ts            Escrita de tabelas para o Excel e em CSV
+    grid.ts             Dados, busca e larguras da visualização em grade
     texts/              Limpeza de texto, Base64, URL e hashes
     dates/              Contas com datas
     generators/         Leitura dos dados e montagem de cada script

@@ -1,0 +1,109 @@
+/* Grade como a do Excel. As linhas têm altura fixa: ROW_HEIGHT, em DataGrid.tsx. */
+
+.scroller {
+  --grid-head: var(--side);
+  --grid-head-ink: var(--ink);
+  --grid-stripe: var(--panel);
+
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.93rem;
+}
+
+/* As cores do arquivo .xlsx, de core/xlsx/workbook.ts. */
+.scroller[data-sheet] {
+  --grid-head: #1f3864;
+  --grid-head-ink: #ffffff;
+  --grid-stripe: color-mix(in srgb, #4472c4 18%, var(--panel));
+}
+
+.scroller:focus-visible {
+  outline-offset: -2px;
+}
+
+.table {
+  /* Com a largura definida, as colunas não mudam de tamanho ao rolar. */
+  width: calc(var(--chars) * 1ch + var(--columns) * 22px);
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table col {
+  width: calc(var(--chars) * 1ch + 22px);
+}
+
+.table th,
+.table td {
+  height: 27px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  line-height: 26px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.table td {
+  background: var(--panel);
+}
+
+.table tr[data-odd] td {
+  background: var(--grid-stripe);
+}
+
+.table tr[data-invalid] td {
+  background: var(--danger-soft);
+}
+
+.table tbody tr:hover td {
+  background: var(--accent-soft);
+}
+
+.table td[data-kind='number'],
+.table td[data-kind='date'] {
+  text-align: right;
+}
+
+.table thead {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+}
+
+.table .names th {
+  background: var(--grid-head);
+  color: var(--grid-head-ink);
+  font-weight: 700;
+}
+
+/* Letras e números: a moldura da planilha, que não vai junto ao copiar. */
+.table .letters th,
+.table th:first-child {
+  background: var(--side);
+  color: var(--muted);
+  font-size: 0.86rem;
+  font-weight: 400;
+  text-align: center;
+  user-select: none;
+}
+
+.table th:first-child {
+  position: sticky;
+  z-index: 1;
+  left: 0;
+  padding: 0 6px;
+}
+
+.nothing {
+  position: sticky;
+  left: 0;
+  padding: 24px 16px;
+  color: var(--muted);
+}

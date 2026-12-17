@@ -4,6 +4,7 @@ import { compareColumns, type ColumnsOutput } from '../../core/columns/compareCo
 import { columnNumber } from '../../core/excel/references'
 import type { InputGuide } from '../../core/modes'
 import type { ExcelSettings } from '../../core/settings'
+import { readTabs } from '../../core/grid'
 import { tabsToCsv } from '../../core/table'
 import type { ColumnsState } from '../../hooks/useUtilityTools'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
@@ -84,6 +85,10 @@ export function ColumnComparison({
   const result = useMemo(() => compareColumns(deferred.text, deferred, excel), [deferred, excel])
   const { title, description, fileName, noun } = OUTPUTS[state.output]
   const isFormula = state.output === 'formula'
+  const grid = useMemo(
+    () => (deferred.output === 'formula' ? undefined : readTabs(result.text, true)),
+    [deferred, result],
+  )
 
   const columnOptions = result.columns.map((label, index) => ({ value: String(index), label }))
   const waiting = [{ value: '', label: 'Cole a tabela' }]
@@ -179,6 +184,7 @@ export function ColumnComparison({
           description={description}
           editorLabel={title}
           text={result.text}
+          grid={grid}
           language={isFormula ? 'formula' : 'data'}
           empty={
             result.divergent === 0

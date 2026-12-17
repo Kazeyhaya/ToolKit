@@ -83,6 +83,8 @@ Uma família para a interface e uma monoespaçada só para código e dados. A hi
 
 **Cartões.** Cada área é um cartão (`components/ui/Card.module.css`), com `--gap` (14px) entre eles. Cartão não fica dentro de cartão: lá dentro, quem separa é a linha de 1px. Os parâmetros ficam à direita (330px ou 680px expandido) e, escondidos, voltam pelo botão "Mostrar parâmetros" do cabeçalho. Com pouca área útil os editores se empilham; abaixo de 1024px de janela, os parâmetros descem para o fim da página. Só as ferramentas de SQL, "Comparar listas" e "Validar XML" têm esse painel; as demais usam a largura toda. Quando precisam de poucas opções, elas vão em uma faixa acima dos editores (`components/ui/OptionsBar.tsx`).
 
+**Tabelas.** O que vai para uma planilha aparece em grade (`components/editor/DataGrid.tsx`), com letras nas colunas, números nas linhas, cabeçalho fixo, busca e **Ampliar**; o texto continua a um clique. Números e datas ficam à direita, como no Excel. Quando o arquivo baixado é um `.xlsx`, a grade usa as cores dele: cabeçalho azul-marinho e faixas azuis. Nas demais, só os dados, porque é só isso que a cópia leva.
+
 **Telas vazias.** Onde o resultado vai aparecer há um `EmptyState`: ícone, uma frase do que falta e, quando ajuda, um botão para começar.
 
 **Ajuda.** Toda ferramenta tem o ícone de interrogação ao lado do nome, que abre um quadro com o que ela faz, quando usar, até três passos e o que é bom saber. A página "Ajuda" usa os mesmos textos, de `components/help/helpContent.ts`. O quadro deve caber em 768px de altura sem rolar: frases curtas, com os nomes dos campos como aparecem na tela.

@@ -1,4 +1,6 @@
-import { useEffect, useEffectEvent, useImperativeHandle, useRef, type ReactNode, type Ref } from 'react'
+import { useDeferredValue, useEffect, useEffectEvent, useImperativeHandle, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import { indexRows, searchRows, type Grid } from '../../core/grid'
+import { plural } from '../../core/text'
 import { useCopy } from '../../hooks/useCopy'
 import type { EditorView } from '../../hooks/useLayout'
 import { downloadText } from '../../utils/files'
@@ -10,7 +12,9 @@ import { CodeEditor, type CodeEditorHandle } from './CodeEditor'
 import type { EditorLanguage } from './codemirror/language'
 import type { LineMarks } from './codemirror/lineMarks'
 import { CopyButton } from './CopyButton'
+import { DataGrid } from './DataGrid'
 import { EditorTools } from './EditorTools'
+import { GridSearch, GridSwitch } from './GridTools'
 import styles from './OutputPanel.module.css'
 
 interface OutputPanelProps {
@@ -20,6 +24,10 @@ interface OutputPanelProps {
   editorLabel: string
   text: string
   language: EditorLanguage
+  /** Quando o texto é uma tabela: mostra em grade, com a opção de ver o texto. */
+  grid?: Grid
+  /** A grade tem as cores do arquivo .xlsx, e não só os dados. */
+  isSheet?: boolean
   /** Mostrado enquanto não há resultado. */
   empty: { icon: IconName; title: string; tone?: 'error'; text?: string }
   fileName: string
@@ -47,6 +55,8 @@ export function OutputPanel({
   editorLabel,
   text,
   language,
+  grid,
+  isSheet,
   empty,
   fileName,
   getFileText,
@@ -65,11 +75,23 @@ export function OutputPanel({
   const { status, copy } = useCopy()
   const canExport = Boolean(text) && !blocked
 
+  const hasGrid = Boolean(grid && text)
+  const showsGrid = hasGrid && view.grid
+  const [isExpanded, setExpanded] = useState(false)
+  const [search, setSearch] = useState('')
+  const searched = useDeferredValue(search)
+  const isSearching = showsGrid && Boolean(searched.trim())
+  // Preparar a busca é o que demora em tabelas grandes: uma vez só, e não a cada letra.
+  const index = useMemo(() => (grid && isSearching ? indexRows(grid) : null), [grid, isSearching])
+  const found = useMemo(() => index && searchRows(index, searched), [index, searched])
+  const searchRef = useRef<HTMLInputElement>(null)
+
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault()
       if (canExport) void copy(text)
     }
+    if (event.key === 'Escape' && !event.defaultPrevented) setExpanded(false)
   })
 
   useEffect(() => {
@@ -82,6 +104,7 @@ export function OutputPanel({
     <Panel
       title={title}
       description={description}
+      isExpanded={isExpanded && hasGrid}
       actions={
         <>
           {actions}
@@ -103,13 +126,38 @@ export function OutputPanel({
               {blocked}
             </p>
           ) : (
-            <p className={styles.stats}>{stats.join(' · ')}</p>
+            <p className={styles.stats} role={found ? 'status' : undefined}>
+              {found && grid
+                ? `${found.length.toLocaleString('pt-BR')} de ${plural(grid.rows.length, 'linha', 'linhas')}`
+                : stats.join(' · ')}
+            </p>
           )}
-          <EditorTools view={view} onViewChange={onViewChange} onSearch={() => editorRef.current?.openSearch()} />
+          {showsGrid ? (
+            <GridSearch ref={searchRef} value={search} onChange={setSearch} />
+          ) : (
+            <EditorTools view={view} onViewChange={onViewChange} onSearch={() => editorRef.current?.openSearch()} />
+          )}
+          {hasGrid && (
+            <GridSwitch
+              isGrid={view.grid}
+              onChange={(isGrid) => onViewChange({ grid: isGrid })}
+              isExpanded={isExpanded}
+              onExpand={setExpanded}
+            />
+          )}
         </>
       }
     >
-      {text ? (
+      {showsGrid ? (
+        <DataGrid
+          label={editorLabel}
+          grid={grid!}
+          found={found}
+          invalid={marks?.invalid}
+          isSheet={isSheet}
+          onSearch={() => searchRef.current?.focus()}
+        />
+      ) : text ? (
         <CodeEditor
           ref={editorRef}
           label={editorLabel}

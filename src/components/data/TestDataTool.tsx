@@ -7,6 +7,7 @@ import {
   type TestDataKind,
   type TestDataOptions,
 } from '../../core/documents/testData'
+import { readTabs } from '../../core/grid'
 import { tabsToCsv } from '../../core/table'
 import { plural } from '../../core/text'
 import { UF_CODES } from '../../core/xml/documents'
@@ -53,6 +54,10 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
   const hasCnpj = state.kind === 'cnpj' || state.kind === 'company'
   const hasNcm = state.kind === 'product' || state.kind === 'ncm'
   const isInsert = state.format === 'insert'
+  const grid = useMemo(
+    () => (!isInsert && columns.length > 1 ? readTabs(text, true) : undefined),
+    [isInsert, columns, text],
+  )
   const target = targetOf(state.targets, state.kind)
   const changeTarget = (changes: Partial<InsertTarget>) =>
     onChange({ targets: { ...state.targets, [state.kind]: { ...target, ...changes } } })
@@ -122,6 +127,7 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
           }
           editorLabel="Dados de teste"
           text={text}
+          grid={grid}
           language={isInsert ? 'sql' : 'data'}
           empty={{
             icon: 'dice',

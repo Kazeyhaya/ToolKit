@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef } from 'react'
 import appStyles from '../../App.module.css'
 import { checkDocuments, type DocumentOptions } from '../../core/documents/checkDocuments'
+import { readTabs } from '../../core/grid'
 import { tabsToCsv } from '../../core/table'
 import type { InputGuide } from '../../core/modes'
 import type { DocumentsState } from '../../hooks/useUtilityTools'
@@ -51,6 +52,8 @@ export function DocumentsTool({
   const deferred = useDeferredValue(state)
   const result = useMemo(() => checkDocuments(deferred.text, deferred), [deferred])
   const marks = useMemo(() => ({ invalid: result.invalidLines, warning: [] }), [result])
+  // Só os códigos, sem a situação, é uma lista: em grade não ganharia nada.
+  const grid = useMemo(() => (result.text.includes('\t') ? readTabs(result.text, false) : undefined), [result])
   const hasFilteredAll = Boolean(result.summary) && !result.text
 
   return (
@@ -86,6 +89,7 @@ export function DocumentsTool({
           description="Em colunas, para colar de volta no Excel."
           editorLabel="Documentos conferidos"
           text={result.text}
+          grid={grid}
           language="data"
           empty={
             hasFilteredAll

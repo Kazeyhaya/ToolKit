@@ -6,6 +6,8 @@ export type EditorArea = 'input' | 'output'
 export interface EditorView {
   wrap: boolean
   minimap: boolean
+  /** Tabelas em grade, e não em texto. */
+  grid: boolean
 }
 
 export interface Layout {
@@ -21,7 +23,10 @@ const DEFAULT_LAYOUT: Layout = {
   isMenuCollapsed: false,
   panel: 'normal',
   groups: {},
-  editors: { input: { wrap: false, minimap: false }, output: { wrap: false, minimap: false } },
+  editors: {
+    input: { wrap: false, minimap: false, grid: true },
+    output: { wrap: false, minimap: false, grid: true },
+  },
 }
 
 function parseLayout(saved: unknown): Layout {
@@ -29,6 +34,7 @@ function parseLayout(saved: unknown): Layout {
   const readEditor = (area: EditorArea): EditorView => ({
     wrap: source.editors?.[area]?.wrap === true,
     minimap: source.editors?.[area]?.minimap === true,
+    grid: source.editors?.[area]?.grid !== false,
   })
   return {
     isMenuCollapsed: source.isMenuCollapsed === true,

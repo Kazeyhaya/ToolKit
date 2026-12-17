@@ -1,10 +1,11 @@
+import type { Grid } from '../grid'
 import { formatJson } from '../json/formatJson'
 import type { JsonEntry, JsonNode } from '../json/parseJson'
 import { SEPARATORS, writeCsv, writeForExcel, type Separator } from '../table'
 import { cleanInvisible, extractScientific, plural, sample } from '../text'
 import type { InputSummary, Issue } from '../types'
 import { MAX_CELL_LENGTH, type Sheet } from '../xlsx/workbook'
-import { detectColumns, numberReader, type NumberStyle } from './columnTypes'
+import { detectColumns, numberReader, type ColumnType, type NumberStyle } from './columnTypes'
 import { detectSeparator, parseCsv, type CsvRow } from './parseCsv'
 
 /** Ponto de entrada de "Formatar CSV": confere as colunas e troca o formato. */
@@ -40,6 +41,8 @@ export interface CsvResult {
   stats: string[]
   issues: Issue[]
   summary: InputSummary | undefined
+  /** Como a planilha vai ficar. Só quando a saída é para o Excel. */
+  grid?: Grid
 }
 
 /** O CSV já separado em colunas, todas as linhas com a mesma quantidade. */
@@ -65,6 +68,7 @@ export function processCsv(input: string, options: CsvOptions): CsvResult {
     stats: [plural(data.length, 'linha', 'linhas'), plural(names.length, 'coluna', 'colunas')],
     issues: [...issues, ...output.issues],
     summary,
+    grid: output.grid,
   }
 }
 
@@ -265,7 +269,7 @@ function write(
   names: string[],
   data: string[][],
   { output, to, quoteAll, numbers, hasHeader, numberStyle }: CsvOptions,
-): { text: string; issues: Issue[] } {
+): { text: string; issues: Issue[]; grid?: Grid } {
   if (output === 'json') {
     return { text: toJson(names, data, numbers), issues: [] }
   }
@@ -273,24 +277,25 @@ function write(
     return { text: writeCsv(hasHeader ? [head, ...data] : data, SEPARATORS[to].char, quoteAll), issues: [] }
   }
   const { text, issues } = writeForExcel({ header: names, rows: data })
+  const types = detectColumns(names, data, numberStyle)
   return {
     // Sem cabeçalho, os nomes servem só para os avisos.
     text: hasHeader ? text : text.slice(text.indexOf('\n') + 1),
     issues: [
-      ...describeSheet(names, data, numberStyle),
+      ...describeSheet(names, types),
       // Estes avisos são para quem copia e cola.
       ...issues.map((issue) => ({
         ...issue,
         message: `${issue.message} ${issue.level === 'warning' ? 'No .xlsx, isso já vem certo.' : 'No .xlsx, ficou como estava.'}`,
       })),
     ],
+    grid: { columns: names.map((name, index) => ({ name, kind: types[index].kind, show: types[index].show })), hasHeader, rows: data },
   }
 }
 
 /** O que vai mudar de tipo no .xlsx, para conferir antes de baixar. */
-function describeSheet(names: string[], data: string[][], style: NumberStyle): Issue[] {
-  const types = detectColumns(names, data, style)
-  const namesOf = (test: (type: (typeof types)[number]) => boolean) => names.filter((_, index) => test(types[index]))
+function describeSheet(names: string[], types: ColumnType[]): Issue[] {
+  const namesOf = (test: (type: ColumnType) => boolean) => names.filter((_, index) => test(types[index]))
   const numbers = namesOf(({ kind }) => kind === 'number')
   const dates = namesOf(({ kind }) => kind === 'date')
   const ambiguous = namesOf(({ isAmbiguous }) => Boolean(isAmbiguous))

@@ -1,3 +1,4 @@
+import { columnName } from '../excel/references'
 import { chunk } from '../text'
 import { writeZip } from './zip'
 
@@ -137,7 +138,7 @@ function writeStyles(formats: string[]): string {
 const ROWS_PER_PART = 1000
 
 function* writeSheet({ columns, rows, hasHeader }: Sheet, formats: string[], widths: number[], hasTable: boolean) {
-  const letters = columns.map((_, index) => columnLetter(index))
+  const letters = columns.map((_, index) => columnName(index))
   const styles = columns.map(({ format }) => (format ? STYLE.firstFormat + formats.indexOf(format) : STYLE.text))
   const first = hasHeader ? 2 : 1
   const last = Math.max(1, first + rows.length - 1)
@@ -184,7 +185,7 @@ function* writeSheet({ columns, rows, hasHeader }: Sheet, formats: string[], wid
 
 /** Como "Formatar como Tabela" do Excel: o filtro e as faixas acompanham a ordenação. */
 function writeTable(id: number, columns: SheetColumn[], rows: number): string {
-  const ref = `A1:${columnLetter(columns.length - 1)}${rows + 1}`
+  const ref = `A1:${columnName(columns.length - 1)}${rows + 1}`
   const items = columns.map(({ name }, index) => `<tableColumn id="${index + 1}" name="${escapeXml(name)}"/>`)
   return [
     `${XML}<table xmlns="${MAIN}" id="${id}" name="Dados${id}" displayName="Dados${id}" ref="${ref}" totalsRowShown="0">`,
@@ -207,15 +208,6 @@ const escapeXml = (text: string) =>
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
     .replace(/[&<>"]/g, (char) => ENTITIES[char])
-
-/** 0 = A, 25 = Z, 26 = AA. */
-export function columnLetter(index: number): string {
-  let letters = ''
-  for (let rest = index + 1; rest > 0; rest = Math.floor((rest - 1) / 26)) {
-    letters = String.fromCharCode(65 + ((rest - 1) % 26)) + letters
-  }
-  return letters
-}
 
 const MIN_WIDTH = 8
 const MAX_WIDTH = 60

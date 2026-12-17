@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import styles from './Panel.module.css'
 
 interface PanelProps {
@@ -10,13 +10,29 @@ interface PanelProps {
   actions?: ReactNode
   /** Faixa de status embaixo do conteúdo. */
   footer?: ReactNode
+  /** Ocupa a janela inteira, por cima da página. */
+  isExpanded?: boolean
   children: ReactNode
 }
 
 /** Área de trabalho com título, ações e faixa de status. */
-export function Panel({ title, count, description, actions, footer, children }: PanelProps) {
+export function Panel({ title, count, description, actions, footer, isExpanded = false, children }: PanelProps) {
+  const ref = useRef<HTMLElement>(null)
+
+  // Como popover, o painel fica acima de tudo sem sair do lugar no React: nada é remontado.
+  useLayoutEffect(() => {
+    const panel = ref.current
+    if (!isExpanded || !panel) return
+    panel.popover = 'manual'
+    panel.showPopover()
+    return () => {
+      panel.hidePopover()
+      panel.popover = null
+    }
+  }, [isExpanded])
+
   return (
-    <section className={styles.panel} aria-label={title}>
+    <section ref={ref} className={styles.panel} aria-label={title}>
       <header className={styles.header}>
         <h2 className={styles.title}>
           {title}

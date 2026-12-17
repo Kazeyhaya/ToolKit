@@ -164,7 +164,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     steps: [
       'Abra o arquivo ou cole o conteúdo. O separador é descoberto sozinho.',
       'Veja na Conferência as linhas com colunas faltando ou sobrando.',
-      'Clique em Baixar .xlsx para ter a planilha, ou mude em O que gerar para outro formato.',
+      'Confira a planilha na tela e clique em Baixar .xlsx. Para outro formato, mude em O que gerar.',
     ],
     tips: [
       'A planilha vem com filtro, cabeçalho fixo, larguras ajustadas, e números e datas de verdade.',
@@ -221,6 +221,10 @@ export const GENERAL_HELP: { title: string; text: string }[] = [
   {
     title: 'Colar e copiar',
     text: 'Cole os dados à esquerda e copie o resultado à direita. Usar exemplo mostra a ferramenta funcionando. Também dá para abrir e baixar arquivos.',
+  },
+  {
+    title: 'Tabelas',
+    text: 'O que vai para o Excel aparece em grade, como na planilha. Use Procurar para achar uma linha e Ampliar para usar a janela inteira. O botão ao lado mostra o texto.',
   },
   {
     title: 'Conferência',
