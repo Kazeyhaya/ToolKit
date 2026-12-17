@@ -141,6 +141,15 @@ export function evaluate(node: FormulaNode, formula: Formula, cells: CellValues)
         const items = args.slice(2).flatMap(visitAll).map(toText)
         return items.filter((text) => text || !skipsEmpty).join(text(0))
       }
+      case 'SUMPRODUCT':
+        if (args.length !== 1) throw new UnsupportedError('SUMPRODUCT com mais de um argumento')
+        return visitAll(args[0]).reduce<number>((total, part) => total + toNumber(part), 0)
+      case 'ROW': {
+        const [cell] = args
+        const first = cell && 'name' in cell ? /\d+/.exec(cell.name.replace(/^.*!/, '')) : null
+        if (!first) throw new UnsupportedError('ROW sem uma célula')
+        return Number(first[0]) + (cell.type === 'range' ? (item ?? 0) : 0)
+      }
       case 'INDEX':
         // INDEX(...;0;0) devolve o intervalo inteiro. Escolher uma célula não é calculado.
         if (number(1, 0) || number(2, 0)) throw new UnsupportedError('INDEX com linha ou coluna')

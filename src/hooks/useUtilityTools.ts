@@ -1,3 +1,4 @@
+import { DEFAULT_COLUMNS_OPTIONS, type ColumnsOptions } from '../core/columns/compareColumns'
 import { DEFAULT_CSV_OPTIONS, type CsvOptions } from '../core/csv/processCsv'
 import { addToDate, parseDate, toIso, today, type DateUnit } from '../core/dates/dates'
 import { DEFAULT_DOCUMENT_OPTIONS, type DocumentOptions } from '../core/documents/checkDocuments'
@@ -18,6 +19,14 @@ export interface JsonState extends JsonOptions {
 }
 
 export interface CsvState extends CsvOptions {
+  text: string
+}
+
+export type CompareTab = 'lists' | 'columns'
+
+/** Aba aberta em "Comparar listas" e dados da conferência de colunas. */
+export interface ColumnsState extends ColumnsOptions {
+  tab: CompareTab
   text: string
 }
 
@@ -47,6 +56,7 @@ const INITIAL_DOCUMENTS: DocumentsState = { ...DEFAULT_DOCUMENT_OPTIONS, text: '
 const createTestData = (): TestDataOptions => ({ ...DEFAULT_TEST_DATA_OPTIONS, seed: newSeed() })
 const INITIAL_JSON: JsonState = { ...DEFAULT_JSON_OPTIONS, text: '' }
 const INITIAL_CSV: CsvState = { ...DEFAULT_CSV_OPTIONS, text: '' }
+const INITIAL_COLUMNS: ColumnsState = { ...DEFAULT_COLUMNS_OPTIONS, tab: 'lists', text: '' }
 const INITIAL_TEXT: TextState = {
   tab: 'clean',
   text: '',
@@ -63,7 +73,7 @@ const createDates = (): DatesState => ({
   unit: 'days',
 })
 
-/** Estado de "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
+/** Estado de "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
 export function useUtilityTools() {
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)
   const [testData, updateTestData] = useToolState(createTestData)
@@ -71,6 +81,7 @@ export function useUtilityTools() {
   const [targets, setTargets] = useStored('sqlformater:test-data:v1', parseInsertTargets)
   const [json, updateJson] = useToolState(INITIAL_JSON)
   const [csv, updateCsv] = useToolState(INITIAL_CSV)
+  const [columns, updateColumns] = useToolState(INITIAL_COLUMNS)
   const [text, updateText] = useToolState(INITIAL_TEXT)
   const [dates, updateDates] = useToolState(createDates)
   return {
@@ -84,6 +95,7 @@ export function useUtilityTools() {
     },
     json: { state: json, onChange: updateJson },
     csv: { state: csv, onChange: updateCsv },
+    columns: { state: columns, onChange: updateColumns },
     text: { state: text, onChange: updateText },
     dates: { state: dates, onChange: updateDates },
   }

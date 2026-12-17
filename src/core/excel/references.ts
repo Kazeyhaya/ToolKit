@@ -12,6 +12,12 @@ export function columnName(index: number): string {
 
 const columnIndex = (name: string) => [...name].reduce((total, letter) => total * 26 + letter.charCodeAt(0) - 64, 0)
 
+/** A = 1, XFD = 16384. 0 quando a coluna não existe. */
+export function columnNumber(text: string): number {
+  const name = text.trim().toUpperCase()
+  return isColumn(name) ? columnIndex(name) : 0
+}
+
 export interface CellReference {
   cell: string
   /** Linha da célula. undefined quando ela não acompanha o arrasto, como em C$4. */

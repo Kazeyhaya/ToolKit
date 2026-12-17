@@ -10,7 +10,7 @@ Gera scripts SQL a partir de dados colados do Excel ou de arquivos `.txt` e `.cs
 | **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` ou `JOIN` + `VALUES` |
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
 | **SQL e Excel** | O comando SQL de uma linha, ou uma fórmula do Excel | A fórmula que gera um comando por linha da planilha, ou o SQL que a fórmula gera |
-| **Comparar listas** | Duas listas de códigos | O que está só em A, só em B e em ambas |
+| **Comparar listas** | Duas listas de códigos, ou uma tabela da planilha | O que está só em A, só em B e em ambas, ou as linhas em que duas colunas divergem |
 | **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
 | **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML de **Validar XML** | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
 | **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
@@ -60,6 +60,8 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 - **Visualizador DANFe:** mostra o XML de **Validar XML** em um formato parecido com o do DANFE. **Não é um DANFE:** não tem validade fiscal, não imprime nem exporta. Campo que não está no XML aparece como "Não informado".
 
 Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Em **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
+
+**Comparar listas** tem duas abas. **Duas listas** mostra o que falta em cada uma. **Colunas da planilha** confere se uma coluna se repete sempre com outra, como o NCM com o cClassTrib: quando o mesmo NCM aparece com dois valores, mostra cada valor, quantas vezes ele aparece e em que linhas. As duas colunas são escolhidas na tela. Também gera a fórmula que faz essa conferência na planilha, sem `LET` nem `FILTER`, para funcionar no Excel 2019. **Ignorar zeros à esquerda** trata `389` e `00389`, e `0201.30.00` e `02013000`, como o mesmo código.
 
 **Consultar CNPJ** usa a [API pública da CNPJá](https://cnpja.com/docs/api/public-access), sem chave nem cadastro, com limite de 5 consultas por segundo em cada IP. Aceita o CNPJ com ou sem pontuação, no meio de um texto, alfanumérico ou sem os zeros que o Excel apaga, e confere os dígitos antes de enviar. Empresa baixada, inapta ou em recuperação judicial aparece com um aviso no alto. Inscrição estadual, Simples Nacional e Suframa exigem uma chave paga e não são mostrados. As últimas consultas somem ao fechar a página.
 
@@ -118,6 +120,7 @@ src/
     documents/          Conferência de CPF e CNPJ em lista e dados de teste
     json/               Leitura, formatação e tabela de JSON
     csv/                Leitura e conversão de CSV
+    columns/            Conferência entre duas colunas e a fórmula dela
     table.ts            Escrita de tabelas para o Excel e em CSV
     texts/              Limpeza de texto, Base64, URL e hashes
     dates/              Contas com datas
@@ -128,7 +131,7 @@ src/
       tools.ts            Ferramentas do menu: uma nova entra aqui
     editor/             Entrada dos dados e SQL gerado
       codemirror/         Configuração do editor: atalhos, tema e destaques
-    compare/            "Comparar listas"
+    compare/            "Comparar listas", com as abas de listas e de colunas
     excel/              "SQL e Excel"
     xml/                "Validar XML"
     nfe/                "NF-e Toolkit" e área "Chave de acesso"

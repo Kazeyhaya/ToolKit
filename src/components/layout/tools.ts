@@ -42,7 +42,7 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'compare',
         label: 'Comparar listas',
         icon: 'compare',
-        description: 'Mostra o que está só em uma das listas e o que está nas duas.',
+        description: 'Mostra o que falta entre duas listas, ou onde duas colunas da planilha divergem.',
       },
     ],
   },

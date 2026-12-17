@@ -61,9 +61,16 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
   },
   compare: {
-    when: 'Você quer saber o que falta ou sobra entre duas listas, como sistema e planilha.',
-    steps: ['Cole uma lista em cada lado.', 'Veja o que está só em A, só em B e nas duas.', 'Copie a parte que precisar.'],
-    tips: ['00378 e 378 são o mesmo código quando os zeros à esquerda são completados.'],
+    when: 'Você quer saber o que falta entre duas listas, ou se duas colunas andam sempre juntas, como NCM e cClassTrib.',
+    steps: [
+      'Duas listas: cole uma em cada lado e veja o que está só em A, só em B e nas duas.',
+      'Colunas da planilha: cole a tabela com o cabeçalho e escolha a coluna base e a coluna a conferir.',
+      'Em O que gerar, veja as divergências, a situação de cada linha ou a fórmula para o Excel.',
+    ],
+    tips: [
+      '00378 e 378 são o mesmo código quando os zeros à esquerda são completados.',
+      'Nas colunas, informe onde a tabela começa na planilha para os números das linhas baterem.',
+    ],
   },
   xml: {
     when: 'Uma nota foi rejeitada, ou você quer conferir o XML antes de enviar.',
@@ -183,6 +190,7 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Gerar comandos SQL dentro do Excel', mode: 'excel' },
   { need: 'Entender por que a nota foi rejeitada', mode: 'xml' },
   { need: 'Saber o que falta entre duas listas', mode: 'compare' },
+  { need: 'Achar NCM com mais de um cClassTrib', mode: 'compare' },
   { need: 'Preencher o cadastro de uma empresa', mode: 'cnpj' },
   { need: 'Achar CPF ou CNPJ errado', mode: 'documents' },
   { need: 'Criar clientes para testar', mode: 'testdata' },

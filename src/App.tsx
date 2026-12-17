@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useRef, useState } from 'react'
 import styles from './App.module.css'
-import { ComparePanels, type ListPair } from './components/compare/ComparePanels'
+import type { ListPair } from './components/compare/ComparePanels'
+import { CompareTool } from './components/compare/CompareTool'
 import { CnpjTool } from './components/cnpj/CnpjTool'
 import { CsvTool } from './components/csv/CsvTool'
 import { DocumentsTool } from './components/data/DocumentsTool'
@@ -20,7 +21,6 @@ import { ResultSummary, type SummaryState } from './components/summary/ResultSum
 import { NfeTool } from './components/nfe/NfeTool'
 import { TextTool } from './components/texts/TextTool'
 import { XmlTool } from './components/xml/XmlTool'
-import { compareLists, formatComparison } from './core/compare'
 import { generateSql } from './core/generate'
 import { getInputGuide } from './core/modes'
 import type { Settings } from './core/settings'
@@ -55,7 +55,8 @@ export default function App() {
     nfe.update({ invoice: 0, ...(text.trim() && { key: null }) })
   }
 
-  const hasSettings = MODES_WITH_SETTINGS.includes(mode)
+  const isComparingColumns = mode === 'compare' && utilities.columns.state.tab === 'columns'
+  const hasSettings = MODES_WITH_SETTINGS.includes(mode) && !isComparingColumns
   const isPanelHidden = layout.panel === 'hidden'
   const showsPanel = hasSettings && !isPanelHidden
 
@@ -97,8 +98,12 @@ export default function App() {
               <CompareTool
                 settings={settings}
                 lists={lists}
-                onChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
+                onListsChange={(changes) => setLists((current) => ({ ...current, ...changes }))}
+                columns={utilities.columns.state}
+                onColumnsChange={utilities.columns.onChange}
+                onExcelChange={(changes) => updateSection('excel', changes)}
                 {...toolProps}
+                {...outputProps}
               />
             ) : mode === 'excel' ? (
               <ExcelTool {...excel} settings={settings} {...toolProps} {...outputProps} />
@@ -246,41 +251,6 @@ function SqlTool({
       <ResultSummary
         {...summary}
         sources={[{ issues: result.issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]}
-      />
-    </>
-  )
-}
-
-interface CompareToolProps extends ToolProps {
-  lists: ListPair
-  onChange: (changes: Partial<ListPair>) => void
-}
-
-function CompareTool({ settings, summary, lists, onChange, view, onViewChange }: CompareToolProps) {
-  const aRef = useRef<CodeEditorHandle>(null)
-  const bRef = useRef<CodeEditorHandle>(null)
-  const deferred = useDeferredValue(lists)
-  const comparison = useMemo(() => compareLists(deferred.a, deferred.b, settings), [deferred, settings])
-  const format = useMemo(() => (codes: string[]) => formatComparison(codes, settings), [settings])
-
-  return (
-    <>
-      <ComparePanels
-        lists={lists}
-        onChange={onChange}
-        comparison={comparison}
-        format={format}
-        view={view}
-        onViewChange={onViewChange}
-        aRef={aRef}
-        bRef={bRef}
-      />
-      <ResultSummary
-        {...summary}
-        sources={[
-          { label: 'Lista A', issues: comparison.a.issues, onSelectLine: (line) => aRef.current?.goToLine(line) },
-          { label: 'Lista B', issues: comparison.b.issues, onSelectLine: (line) => bRef.current?.goToLine(line) },
-        ]}
       />
     </>
   )

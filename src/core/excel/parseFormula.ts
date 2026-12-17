@@ -17,7 +17,7 @@ export type FormulaNode = Span &
     | { type: 'boolean'; value: boolean }
     /** Célula, coluna de tabela ou nome definido. `name` vem sem os cifrões. */
     | { type: 'cell'; name: string }
-    /** Várias células, ex.: A1:A100. Só é calculado dentro de TEXTJOIN. */
+    /** Várias células, ex.: A1:A100. Só é calculado dentro de TEXTJOIN e SUMPRODUCT. */
     | { type: 'range'; name: string }
     /** `fn` é undefined quando o conversor não conhece a função. */
     | { type: 'call'; name: string; fn: ExcelFunction | undefined; args: FormulaNode[] }
@@ -182,7 +182,7 @@ export function cellsOf(node: FormulaNode): string[] {
   const found = new Set<string>()
   const visit = (current: FormulaNode, isJoined: boolean): void => {
     if (current.type === 'cell' || (current.type === 'range' && isJoined)) found.add(current.name)
-    else if (current.type === 'call') current.args.forEach((arg) => visit(arg, isJoined || current.fn === 'TEXTJOIN'))
+    else if (current.type === 'call') current.args.forEach((arg) => visit(arg, isJoined || current.fn === 'TEXTJOIN' || current.fn === 'SUMPRODUCT'))
     else if (current.type === 'binary') [current.left, current.right].forEach((side) => visit(side, isJoined))
     else if (current.type === 'negative' || current.type === 'percent') visit(current.value, isJoined)
   }
