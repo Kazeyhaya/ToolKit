@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { targetOf, type InsertTarget } from '../../core/documents/insertTargets'
-import { NCM_TABLE_DATE, PRODUCTS } from '../../core/documents/products'
+import { NCM_TABLE_DATE, PRODUCT_GROUPS } from '../../core/documents/products'
 import {
+  catalogOf,
+  columnText,
   generateTestData,
   MAX_AMOUNT,
   type TestDataKind,
@@ -20,6 +22,7 @@ import { NumberField } from '../ui/NumberField'
 import { OptionsBar } from '../ui/OptionsBar'
 import { SelectField, type SelectOption } from '../ui/SelectField'
 import { TextField } from '../ui/TextField'
+import { ColumnCopy } from './ColumnCopy'
 import { InsertColumns } from './InsertColumns'
 import styles from './TestDataTool.module.css'
 
@@ -42,6 +45,11 @@ const UF_OPTIONS: SelectOption<string>[] = [
     .map((uf) => ({ value: uf, label: uf })),
 ]
 
+const GROUP_OPTIONS: SelectOption<TestDataOptions['group']>[] = [
+  { value: '', label: 'Todos' },
+  ...PRODUCT_GROUPS.map((group) => ({ value: group, label: group })),
+]
+
 interface TestDataToolProps extends Pick<EditorToolProps, 'outputView' | 'onOutputViewChange'> {
   state: TestDataOptions
   onChange: (changes: Partial<TestDataOptions>) => void
@@ -49,7 +57,7 @@ interface TestDataToolProps extends Pick<EditorToolProps, 'outputView' | 'onOutp
 
 /** Ferramenta "Dados de teste": documentos, pessoas e empresas fictícios, produtos e NCM. */
 export function TestDataTool({ state, onChange, outputView, onOutputViewChange }: TestDataToolProps) {
-  const { text, rows, columns } = useMemo(() => generateTestData(state), [state])
+  const { text, rows, columns, data } = useMemo(() => generateTestData(state), [state])
   const hasAddress = state.kind === 'person' || state.kind === 'company'
   const hasCnpj = state.kind === 'cnpj' || state.kind === 'company'
   const hasNcm = state.kind === 'product' || state.kind === 'ncm'
@@ -99,10 +107,13 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
         <NumberField
           label="Quantidade"
           min={1}
-          max={state.kind === 'ncm' ? PRODUCTS.length : MAX_AMOUNT}
+          max={state.kind === 'ncm' ? catalogOf('ncm', state.group).length : MAX_AMOUNT}
           value={state.amount}
           onChange={(amount) => onChange({ amount })}
         />
+        {hasNcm && (
+          <SelectField label="Grupo" options={GROUP_OPTIONS} value={state.group} onChange={(group) => onChange({ group })} />
+        )}
         {hasAddress && (
           <SelectField label="Estado" options={UF_OPTIONS} value={state.uf} onChange={(uf) => onChange({ uf })} />
         )}
@@ -116,6 +127,9 @@ export function TestDataTool({ state, onChange, outputView, onOutputViewChange }
       </OptionsBar>
       {isInsert && (
         <InsertColumns columns={columns} names={target.columns} onChange={(names) => changeTarget({ columns: names })} />
+      )}
+      {!isInsert && columns.length > 1 && rows > 0 && (
+        <ColumnCopy columns={columns} getText={(column) => columnText(data, column)} />
       )}
       <div className={styles.result}>
         <OutputPanel

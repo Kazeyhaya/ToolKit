@@ -1,4 +1,4 @@
-import type { InsertTarget } from '../../core/documents/insertTargets'
+import { columnName, type InsertTarget } from '../../core/documents/insertTargets'
 import { Button } from '../ui/Button'
 import { TextField } from '../ui/TextField'
 import styles from './InsertColumns.module.css'
@@ -12,10 +12,10 @@ interface InsertColumnsProps {
 
 /** Troca os nomes das colunas do INSERT pelos da tabela de quem usa. */
 export function InsertColumns({ columns, names, onChange }: InsertColumnsProps) {
-  const written = columns.map((column) => (names[column] ?? column).trim().toLowerCase())
+  const written = columns.map((column) => columnName(names, column).trim().toLowerCase())
   const isRepeated = (index: number) => written[index] !== '' && written.indexOf(written[index]) !== written.lastIndexOf(written[index])
   const hasRepeated = columns.some((_, index) => isRepeated(index))
-  const isChanged = columns.some((column) => (names[column] ?? column) !== column)
+  const isChanged = columns.some((column) => columnName(names, column) !== columnName({}, column))
 
   return (
     <section className={styles.card} aria-label="Colunas do INSERT">
@@ -37,7 +37,7 @@ export function InsertColumns({ columns, names, onChange }: InsertColumnsProps) 
           <TextField
             key={column}
             label={column}
-            value={names[column] ?? column}
+            value={columnName(names, column)}
             placeholder="fora do comando"
             invalid={isRepeated(index)}
             onChange={(name) => onChange({ ...names, [column]: name })}

@@ -4,9 +4,9 @@ import { gzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { addToDate, dateDifference, parseDate, toIso, today } from './dates/dates'
 import { checkDocuments, DEFAULT_DOCUMENT_OPTIONS, readDocument, type DocumentOptions } from './documents/checkDocuments'
-import { PRODUCTS } from './documents/products'
+import { NCMS, PRODUCT_GROUPS, PRODUCTS } from './documents/products'
 import { parseInsertTargets } from './documents/insertTargets'
-import { CAPITALS, DEFAULT_TEST_DATA_OPTIONS, generateTestData, type TestDataOptions } from './documents/testData'
+import { CAPITALS, columnText, DEFAULT_TEST_DATA_OPTIONS, generateTestData, type TestDataOptions } from './documents/testData'
 import { cleanText, DEFAULT_CLEAN_OPTIONS, type CleanOptions } from './texts/cleanText'
 import { convertText } from './texts/convertText'
 import { md5, sha1, sha256 } from './texts/hashes'
@@ -133,16 +133,31 @@ describe('Produtos e NCM de teste', () => {
   it('usa NCMs de 8 dígitos, sem repetir produto na lista', () => {
     expect(PRODUCTS.every(({ ncm, price: [from, to] }) => /^\d{8}$/.test(ncm) && from < to)).toBe(true)
     expect(new Set(PRODUCTS.map(({ name }) => name)).size).toBe(PRODUCTS.length)
-    expect(new Set(PRODUCTS.map(({ ncm }) => ncm)).size).toBe(PRODUCTS.length)
+    expect(PRODUCTS.length).toBeGreaterThan(500)
+    expect(new Set(NCMS.map(({ ncm }) => ncm)).size).toBe(NCMS.length)
+    expect(new Set(NCMS.map(({ ncm }) => ncm))).toEqual(new Set(PRODUCTS.map(({ ncm }) => ncm)))
+    // Todo grupo tem produtos.
+    expect(PRODUCT_GROUPS.every((group) => PRODUCTS.some((product) => product.group === group))).toBe(true)
+  })
+
+  it('não repete produto até a lista acabar', () => {
+    const descriptions = (options: Partial<TestDataOptions>) =>
+      columnText(generate({ kind: 'product', ...options }).data, 'descricao').split('\n')
+    expect(new Set(descriptions({ amount: PRODUCTS.length })).size).toBe(PRODUCTS.length)
+    const drinks = PRODUCTS.filter(({ group }) => group === 'Bebidas')
+    const { data } = generate({ kind: 'product', amount: drinks.length, group: 'Bebidas' })
+    expect(data.every((row) => row.grupo === 'Bebidas')).toBe(true)
+    expect(new Set(data.map((row) => row.descricao)).size).toBe(drinks.length)
   })
 
   it('gera produtos com código, NCM e preço', () => {
     const { text, rows } = generate({ kind: 'product', amount: 200 })
     const [header, ...lines] = text.split('\n').map((line) => line.split('\t'))
-    expect(header).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco'])
+    expect(header).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco', 'grupo'])
     expect(rows).toBe(200)
     expect(new Set(lines.map(([code]) => code)).size).toBe(200)
     expect(lines.every(([code, , ncm, , price]) => /^\d{5}$/.test(code) && /^\d{8}$/.test(ncm) && /^\d+,\d{2}$/.test(price))).toBe(true)
+    expect(lines.every((line) => (PRODUCT_GROUPS as readonly string[]).includes(line[5]))).toBe(true)
     expect(generate({ kind: 'product', amount: 1, format: 'insert' }).text).toMatch(/'\d+\.\d{2}'\);$/)
   })
 
@@ -156,12 +171,22 @@ describe('Produtos e NCM de teste', () => {
     }
     const { text, columns: names } = generate(options)
     expect(text).toMatch(/^INSERT INTO a_produt \(c_codigo, descricao, c_codncm\) VALUES \('\d{5}', '[^']+', '\d{8}'\);$/)
-    expect(names).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco'])
+    expect(names).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco', 'grupo'])
     // A lista para o Excel e os outros tipos continuam com os nomes padrão.
-    expect(generate({ ...options, format: 'table' }).text).toMatch(/^codigo\tdescricao\tncm\tunidade\tpreco\n/)
+    expect(generate({ ...options, format: 'table' }).text).toMatch(/^codigo\tdescricao\tncm\tunidade\tpreco\tgrupo\n/)
+    // O grupo só entra no INSERT quando ganha um nome.
+    const withGroup = { product: { table: 'a_produt', columns: { ...columns, grupo: 'c_grupo' } } }
+    expect(generate({ ...options, targets: withGroup }).text).toMatch(/^INSERT INTO a_produt \(c_codigo, descricao, c_codncm, c_grupo\)/)
     expect(generate({ ...options, kind: 'ncm' }).text).toMatch(/^INSERT INTO tabela_teste \(ncm, descricao\)/)
     const empty = { ncm: '', descricao: '' }
     expect(generate({ ...options, kind: 'ncm', targets: { ncm: { table: 't', columns: empty } } }).text).toBe('')
+  })
+
+  it('copia uma coluna só, sem o cabeçalho', () => {
+    const { data } = generate({ kind: 'product', amount: 3 })
+    const codes = columnText(data, 'codigo').split('\n')
+    expect(codes).toHaveLength(3)
+    expect(codes.every((code) => /^\d{5}$/.test(code))).toBe(true)
   })
 
   it('recupera as colunas salvas e ignora o que não serve', () => {
@@ -172,8 +197,11 @@ describe('Produtos e NCM de teste', () => {
 
   it('gera NCMs diferentes, com ou sem pontos', () => {
     const { text, rows } = generate({ kind: 'ncm', amount: 1000 })
-    expect(rows).toBe(PRODUCTS.length)
-    expect(new Set(text.split('\n')).size).toBe(PRODUCTS.length + 1)
+    expect(rows).toBe(NCMS.length)
+    expect(new Set(text.split('\n')).size).toBe(NCMS.length + 1)
+    const tools = generate({ kind: 'ncm', amount: 1000, group: 'Ferramentas e ferragens' })
+    expect(tools.rows).toBe(NCMS.filter(({ group }) => group === 'Ferramentas e ferragens').length)
+    expect(tools.text.split('\n')[0]).toBe('ncm\tdescricao\tgrupo')
     expect(generate({ kind: 'ncm', amount: 1, ncmDots: true }).text).toMatch(/\n\d{4}\.\d{2}\.\d{2}\t/)
   })
 })

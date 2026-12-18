@@ -11,6 +11,13 @@ export type InsertTargets = Partial<Record<TestDataKind, InsertTarget>>
 
 export const DEFAULT_TABLE = 'tabela_teste'
 
+/** Colunas que começam fora do INSERT: o grupo costuma ser um código no sistema, e não o nome. */
+const OFF_BY_DEFAULT = new Set(['grupo'])
+
+/** Nome da coluna no comando. Vazio: fica fora. */
+export const columnName = (names: InsertTarget['columns'], column: string) =>
+  names[column] ?? (OFF_BY_DEFAULT.has(column) ? '' : column)
+
 export const targetOf = (targets: InsertTargets, kind: TestDataKind): InsertTarget =>
   targets[kind] ?? { table: DEFAULT_TABLE, columns: {} }
 

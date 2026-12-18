@@ -137,14 +137,14 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
   testdata: {
     when: 'Você precisa de clientes, empresas ou produtos para testar uma tela, uma importação ou uma nota.',
     steps: [
-      'Escolha o que gerar, a quantidade e o estado.',
+      'Escolha o que gerar, a quantidade e o estado. Em produtos, escolha também o grupo.',
       'Em Formato, escolha a lista para o Excel ou os comandos INSERT.',
-      'Copie. Gerar outros sorteia dados novos.',
+      'Copie tudo, ou use Copiar só para levar uma coluna. Gerar outros sorteia dados novos.',
     ],
     tips: [
       'Use só em base de teste. Um número sorteado pode coincidir com um documento real.',
       'A cidade é sempre a capital do estado, com o código do IBGE. O CEP pode não existir nos Correios.',
-      'Os produtos são inventados, mas os NCMs existem na tabela oficial.',
+      'Os produtos são inventados, mas os NCMs existem na tabela oficial. Nenhum se repete até a lista acabar.',
       'No INSERT, escreva a tabela e as colunas do seu sistema. Os nomes ficam salvos neste navegador.',
     ],
   },
