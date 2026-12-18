@@ -46,6 +46,10 @@
   }
 }
 
+.link {
+  text-decoration: none;
+}
+
 /* Ação principal: uma só por painel. */
 .primary {
   background: var(--brand);
@@ -53,11 +57,11 @@
   color: var(--accent-ink);
 }
 
-.primary:hover:enabled {
+.primary:hover:not(:disabled) {
   filter: brightness(1.1);
 }
 
-.primary:active:enabled {
+.primary:active:not(:disabled) {
   filter: brightness(0.92);
 }
 
@@ -72,14 +76,14 @@
   color: var(--ink);
 }
 
-.quiet:hover:enabled,
-.outline:hover:enabled {
+.quiet:hover:not(:disabled),
+.outline:hover:not(:disabled) {
   background: var(--hover);
   color: var(--ink);
 }
 
-.quiet:active:enabled,
-.outline:active:enabled {
+.quiet:active:not(:disabled),
+.outline:active:not(:disabled) {
   background: var(--line);
 }
 

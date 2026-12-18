@@ -18,6 +18,7 @@ import { PageHeader } from './components/layout/PageHeader'
 import { SideMenu } from './components/layout/SideMenu'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
+import { ReleasesTool } from './components/releases/ReleasesTool'
 import { SelectTool } from './components/select/SelectTool'
 import { NfeTool } from './components/nfe/NfeTool'
 import { TextTool } from './components/texts/TextTool'
@@ -151,6 +152,8 @@ export default function App() {
               <TextTool {...utilities.text} {...toolProps} {...outputProps} />
             ) : mode === 'dates' ? (
               <DatesTool {...utilities.dates} />
+            ) : mode === 'releases' ? (
+              <ReleasesTool />
             ) : mode === 'help' ? (
               <HelpPage onOpenTool={setMode} />
             ) : (

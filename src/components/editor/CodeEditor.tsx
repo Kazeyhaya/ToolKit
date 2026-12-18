@@ -1,5 +1,5 @@
 import { indentUnit } from '@codemirror/language'
-import { Compartment, EditorState, type Extension } from '@codemirror/state'
+import { Annotation, Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, placeholder as placeholderExtension } from '@codemirror/view'
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react'
 import styles from './CodeEditor.module.css'
@@ -28,6 +28,8 @@ interface CodeEditorProps {
   wrap?: boolean
   minimap?: boolean
   marks?: LineMarks
+  /** Linha do cursor, a partir de 1, sempre que ele muda de lugar. */
+  onCursorLine?: (line: number) => void
   ref?: Ref<CodeEditorHandle>
 }
 
@@ -42,6 +44,9 @@ const createSlots = () => ({
   minimap: new Compartment(),
 })
 
+/** Marca a troca de texto que veio da propriedade `value`: ela não é uma edição de quem usa. */
+const fromProp = Annotation.define<boolean>()
+
 /** Editor de código: numeração, busca, vários cursores, recuo e minimapa. */
 export function CodeEditor({
   label,
@@ -54,6 +59,7 @@ export function CodeEditor({
   wrap = false,
   minimap = false,
   marks,
+  onCursorLine,
   ref,
 }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -62,6 +68,7 @@ export function CodeEditor({
   const readOnly = !onChange
 
   const emitChange = useEffectEvent((text: string) => onChange?.(text))
+  const emitCursor = useEffectEvent((line: number) => onCursorLine?.(line))
 
   // O editor nasce vazio; os efeitos seguintes aplicam cada propriedade, agora e quando mudarem.
   useEffect(() => {
@@ -72,7 +79,9 @@ export function CodeEditor({
           ...Object.values(slots).map((slot) => slot.of([])),
           baseExtensions,
           EditorView.updateListener.of((update) => {
-            if (update.docChanged) emitChange(update.state.doc.toString())
+            const isTyped = update.transactions.some((transaction) => !transaction.annotation(fromProp))
+            if (update.docChanged && isTyped) emitChange(update.state.doc.toString())
+            if (update.selectionSet) emitCursor(update.state.doc.lineAt(update.state.selection.main.head).number)
           }),
         ],
       }),
@@ -96,7 +105,7 @@ export function CodeEditor({
   useEffect(() => {
     const view = viewRef.current
     if (!view || view.state.doc.toString() === value) return
-    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+    view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value }, annotations: fromProp.of(true) })
   }, [value])
 
   useEffect(() => {

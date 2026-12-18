@@ -33,6 +33,8 @@ export interface Invoice {
 
 /** XML lido e formatado, pronto para ser conferido. */
 export interface XmlReading {
+  /** O texto lido, sem a marca de UTF-8 do começo. As posições dos campos são nele. */
+  source: string
   formatted: FormattedXml
   compact: string
   root: XmlElement
@@ -83,6 +85,7 @@ export function readXml(pasted: string, indent: string): XmlResult {
     return {
       ok: true,
       reading: {
+        source,
         formatted: indentXml(source, tree, indent),
         compact: compactXml(source, tree),
         root,

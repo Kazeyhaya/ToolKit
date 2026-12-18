@@ -23,6 +23,8 @@ interface OutputPanelProps {
   /** Nome do editor para leitores de tela. */
   editorLabel: string
   text: string
+  /** Com ele, o resultado pode ser editado. */
+  onTextChange?: (text: string) => void
   language: EditorLanguage
   /** Quando o texto é uma tabela: mostra em grade, com a opção de ver o texto. */
   grid?: Grid
@@ -37,6 +39,10 @@ interface OutputPanelProps {
   onDownload?: () => void
   /** Nome do que é copiado, ex.: "SQL". */
   noun: string
+  /** Copiar é a ação principal. Falso quando o painel tem outra, como Executar. */
+  isCopyPrimary?: boolean
+  /** Ctrl+Enter copia este painel. Só um por tela pode ter o atalho. */
+  hasShortcut?: boolean
   /** Botões antes de "Baixar" e "Copiar". */
   actions?: ReactNode
   stats: string[]
@@ -54,6 +60,7 @@ export function OutputPanel({
   description,
   editorLabel,
   text,
+  onTextChange,
   language,
   grid,
   isSheet,
@@ -62,6 +69,8 @@ export function OutputPanel({
   getFileText,
   onDownload,
   noun,
+  isCopyPrimary = true,
+  hasShortcut = true,
   actions,
   stats,
   blocked,
@@ -87,7 +96,7 @@ export function OutputPanel({
   const searchRef = useRef<HTMLInputElement>(null)
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    if (hasShortcut && (event.ctrlKey || event.metaKey) && event.key === 'Enter') {
       event.preventDefault()
       if (canExport) void copy(text)
     }
@@ -116,7 +125,13 @@ export function OutputPanel({
           >
             {`Baixar ${fileName.slice(fileName.lastIndexOf('.'))}`}
           </Button>
-          <CopyButton label={`Copiar ${noun}`} status={status} disabled={!canExport} onCopy={() => void copy(text)} />
+          <CopyButton
+            label={`Copiar ${noun}`}
+            status={status}
+            disabled={!canExport}
+            variant={isCopyPrimary ? 'primary' : 'outline'}
+            onCopy={() => void copy(text)}
+          />
         </>
       }
       footer={
@@ -162,6 +177,7 @@ export function OutputPanel({
           ref={editorRef}
           label={editorLabel}
           value={text}
+          onChange={onTextChange}
           language={language}
           wrap={view.wrap}
           minimap={view.minimap}

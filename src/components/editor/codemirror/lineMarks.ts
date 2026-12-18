@@ -1,11 +1,47 @@
 import { RangeSet, StateEffect, StateField, type EditorState, type Range } from '@codemirror/state'
-import { Decoration, EditorView, GutterMarker, gutterLineClass } from '@codemirror/view'
+import { Decoration, EditorView, GutterMarker, gutterLineClass, WidgetType } from '@codemirror/view'
 
 /** Linhas destacadas no editor, a partir de 1. */
 export interface LineMarks {
   invalid: number[]
   warning: number[]
+  /** Mensagens escritas logo abaixo da linha, como no modo de análise do XML. */
+  notes?: LineNote[]
+  /** Trechos achados pela busca, como posições no texto. */
+  found?: [from: number, to: number][]
+  /** O trecho achado em que a busca está agora. */
+  current?: [from: number, to: number]
 }
+
+export interface LineNote {
+  line: number
+  level: 'error' | 'warning' | 'info'
+  text: string
+}
+
+/** A mensagem embaixo da linha. Não é texto do editor: não é copiada nem editada. */
+class NoteWidget extends WidgetType {
+  readonly note: LineNote
+
+  constructor(note: LineNote) {
+    super()
+    this.note = note
+  }
+
+  eq(other: NoteWidget) {
+    return other.note.level === this.note.level && other.note.text === this.note.text
+  }
+
+  toDOM() {
+    const element = document.createElement('div')
+    element.className = `cm-lineNote cm-lineNote-${this.note.level}`
+    element.textContent = this.note.text
+    return element
+  }
+}
+
+const FOUND = Decoration.mark({ class: 'cm-foundText' })
+const CURRENT = Decoration.mark({ class: 'cm-foundText cm-foundCurrent' })
 
 export const setLineMarks = StateEffect.define<LineMarks>()
 
@@ -23,7 +59,7 @@ const STYLES = {
   warning: { line: Decoration.line({ class: 'cm-warningLine' }), gutter: new LineClass('cm-warningLine') },
 }
 
-function buildMarks(state: EditorState, { invalid, warning }: LineMarks) {
+function buildMarks(state: EditorState, { invalid, warning, notes = [], found = [], current }: LineMarks) {
   const kinds = new Map<number, keyof typeof STYLES>()
   for (const line of warning) kinds.set(line, 'warning')
   for (const line of invalid) kinds.set(line, 'invalid')
@@ -35,6 +71,16 @@ function buildMarks(state: EditorState, { invalid, warning }: LineMarks) {
     const { from } = state.doc.line(line)
     lines.push(STYLES[kind].line.range(from))
     gutter.push(STYLES[kind].gutter.range(from))
+  }
+  for (const note of notes) {
+    if (note.line > state.doc.lines) continue
+    const widget = Decoration.widget({ widget: new NoteWidget(note), block: true, side: 1 })
+    lines.push(widget.range(state.doc.line(note.line).to))
+  }
+  const length = state.doc.length
+  for (const [from, to] of found) {
+    const isCurrent = current?.[0] === from && current[1] === to
+    if (to <= length && from < to) lines.push((isCurrent ? CURRENT : FOUND).range(from, to))
   }
   return { lines: RangeSet.of(lines, true), gutter: RangeSet.of(gutter, true) }
 }

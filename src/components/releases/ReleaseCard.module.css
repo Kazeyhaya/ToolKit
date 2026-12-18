@@ -1,0 +1,86 @@
+.card {
+  composes: card from '../ui/Card.module.css';
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  transition: border-color 0.15s var(--ease);
+}
+
+.card:hover {
+  border-color: var(--line-strong);
+}
+
+.icon,
+.initials {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-card);
+}
+
+.icon {
+  object-fit: contain;
+}
+
+/* Sistema sem ícone: as iniciais, nas cores do ToolKit. */
+.initials {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.details h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  color: var(--muted);
+  font-size: 0.93rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.new {
+  padding: 0 7px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+}
+
+.version {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.version > span:first-child {
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.missing,
+.date,
+.badLink {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.address {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.badLink {
+  max-width: 110px;
+  color: var(--warning);
+}

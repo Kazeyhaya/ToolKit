@@ -1,3 +1,4 @@
+import { SHEET_URL } from '../../core/releases/source'
 import type { Mode, ToolMode } from '../../core/types'
 import type { IconName } from '../ui/Icon'
 
@@ -7,6 +8,13 @@ export interface ToolOption<M extends Mode = ToolMode> {
   icon: IconName
   /** Aparece embaixo do título da página. */
   description: string
+}
+
+const RELEASES_OPTION: ToolOption = {
+  value: 'releases',
+  label: 'Versões',
+  icon: 'package',
+  description: 'Mostra a última versão de cada sistema, com o link para baixar ou abrir.',
 }
 
 /** Ferramentas na ordem do menu lateral. Uma ferramenta nova entra aqui. */
@@ -119,6 +127,8 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         icon: 'calendar',
         description: 'Conta os dias entre duas datas e soma ou subtrai prazos.',
       },
+      // Só no servidor da empresa, onde o build recebe o link da planilha.
+      ...(SHEET_URL ? [RELEASES_OPTION] : []),
     ],
   },
 ]
@@ -132,4 +142,4 @@ export const HELP_OPTION: ToolOption<'help'> = {
 }
 
 export const findTool = (mode: Mode): ToolOption<Mode> =>
-  [...TOOL_GROUPS.flatMap(({ tools }) => tools), HELP_OPTION].find(({ value }) => value === mode)!
+  [...TOOL_GROUPS.flatMap(({ tools }) => tools), RELEASES_OPTION, HELP_OPTION].find(({ value }) => value === mode)!

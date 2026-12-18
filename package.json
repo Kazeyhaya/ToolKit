@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:api": "vite build --config vite.server.config.ts",
     "lint": "eslint .",
     "preview": "vite preview",
     "rejeicoes": "node scripts/update-rejections.mjs",

@@ -25,6 +25,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'TRIM tira os espaços das pontas. Use só em colunas de texto.',
       'Ao somar ou contar, as outras colunas entram sozinhas no GROUP BY.',
       'Para juntar tabelas, escreva o JOIN no campo Tabela.',
+      'No servidor da empresa, Executar mostra as linhas do banco de teste, só para leitura.',
     ],
   },
   in: {
@@ -91,11 +92,13 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     steps: [
       'Cole o XML ou abra o arquivo.',
       'Veja os erros na Conferência. O número da linha leva até o ponto do XML.',
-      'Use Como resolver para abrir o artigo da rejeição na base de conhecimento.',
+      'Use Analisar para ver o XML inteiro em tela cheia, com cada erro embaixo da linha.',
     ],
     tips: [
+      'Na análise, procure por texto, nome do campo ou valor, ou vá direto a uma linha.',
+      'Dá para corrigir no formatado ou na análise: o original recebe a mesma alteração.',
       'Passar aqui não garante a autorização: cadastro, NCM vigente e assinatura não são conferidos.',
-      'Envie sempre o arquivo original. Organizar um XML assinado invalida a assinatura.',
+      'Envie sempre o arquivo original. Organizar ou alterar um XML assinado invalida a assinatura.',
     ],
   },
   nfe: {
@@ -114,7 +117,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     when: 'Você precisa dos dados de uma empresa para fazer ou conferir um cadastro.',
     steps: ['Cole o CNPJ. A consulta começa sozinha.', 'Copie cada dado pelo botão ao lado dele.'],
     tips: [
-      'Esta é a única ferramenta que usa a internet: o CNPJ digitado é enviado à CNPJá.',
+      'O CNPJ digitado vai para a CNPJá, um serviço de fora da empresa.',
       'Inscrição estadual e Simples Nacional não aparecem.',
     ],
   },
@@ -184,6 +187,15 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Em Tamanho do campo, informe o limite da coluna no banco para destacar o que não cabe.',
       'Abrir Base64 também descompacta o docZip da SEFAZ e reconhece PDF e imagens.',
       'MD5 e SHA só vão em um sentido: não dá para voltar ao texto original.',
+    ],
+  },
+  releases: {
+    when: 'Você precisa saber qual é a última versão de um sistema, ou baixar o instalador dela.',
+    steps: ['Procure o sistema.', 'Copie a versão, ou use Baixar ou Abrir.', 'Copiar lista leva todas para uma mensagem.'],
+    tips: [
+      'A lista vem de uma planilha do Google. Uma mudança lá pode levar alguns minutos para aparecer aqui.',
+      'Sem internet, aparece a última lista lida, com a data.',
+      'Com a coluna Atualizado em na planilha, versões de até 15 dias têm a marca Nova.',
     ],
   },
   dates: {

@@ -1,0 +1,64 @@
+/* Rola até a borda da página, para a sombra dos cartões não ser cortada. */
+.tool {
+  position: relative; /* segura os textos .sr-only, que esticariam a página */
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  margin: calc(var(--gap) * -0.5) calc(var(--gap) * -1) calc(var(--gap) * -1);
+  padding: calc(var(--gap) * 0.5) var(--gap) var(--gap);
+  overflow-y: auto;
+}
+
+.tool > * {
+  flex: none;
+}
+
+.bar {
+  composes: card from '../ui/Card.module.css';
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 14px;
+  padding: 12px 16px;
+}
+
+.search {
+  flex: 0 1 260px;
+}
+
+.read {
+  flex: 1 1 200px;
+  padding-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+.failed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--warning);
+}
+
+.failed svg {
+  flex: none;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--gap);
+  list-style: none;
+}
+
+.empty {
+  composes: card from '../ui/Card.module.css';
+  display: flex;
+  flex: 1;
+}
+
+.tool > .empty {
+  flex: 1 0 auto;
+}

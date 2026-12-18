@@ -7,6 +7,7 @@ import { findXmlKeys } from '../../core/nfe/xmlKey'
 import { splitLines } from '../../core/text'
 import type { InputSummary, Issue } from '../../core/types'
 import { childElements, type XmlElement } from '../../core/xml/parseXml'
+import { elementAt, sourceLines, xmlPath } from '../../core/xml/searchXml'
 import type { EditorView } from '../../hooks/useLayout'
 import { useXmlCheck, type XmlCheck } from '../../hooks/useXmlCheck'
 import type { CodeEditorHandle } from '../editor/CodeEditor'
@@ -15,6 +16,7 @@ import { OutputPanel } from '../editor/OutputPanel'
 import { XmlKeyArea } from '../nfe/XmlKeyArea'
 import { ResultSummary, type IssueSource, type SummaryState } from '../summary/ResultSummary'
 import { Button } from '../ui/Button'
+import { XmlAnalysis } from './XmlAnalysis'
 
 interface XmlToolProps {
   settings: Settings
@@ -50,31 +52,101 @@ export function XmlTool({
   const inputRef = useRef<CodeEditorHandle>(null)
   const outputRef = useRef<CodeEditorHandle>(null)
   const [isCompact, setIsCompact] = useState(false)
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  // O texto que veio de uma edição no formatado. Enquanto o original for ele, é ele que aparece,
+  // como foi digitado: reformatar a cada tecla tiraria o cursor do lugar.
+  const [edited, setEdited] = useState<string | null>(null)
+  const isEditing = edited !== null && edited === input
 
   const { indent, useTabs, checkRules } = settings.xml
   const indentText = useTabs ? '\t' : ' '.repeat(indent)
   const check = useXmlCheck(useDeferredValue(input), indentText, checkRules)
 
+  // Durante a edição, a conferência anterior continua na tela até a nova terminar: as marcas
+  // acompanham o texto em vez de piscar a cada tecla.
+  const [settled, setSettled] = useState(check)
+  if (check !== settled && check.status !== 'checking') setSettled(check)
+  const shown = isEditing && check.status === 'checking' ? settled : check
+
   const reading = 'reading' in check ? check.reading : null
   const malformed = check.status === 'malformed' ? check.result.issue : null
-  const text = reading ? (isCompact ? reading.compact : reading.formatted.text) : ''
+  const formattedText = reading ? (isCompact ? reading.compact : reading.formatted.text) : ''
+  const text = isEditing ? input : formattedText
 
   const keys = useMemo(() => (reading ? findXmlKeys(reading.root, reading.invoices) : []), [reading])
 
+  /** Linhas da conferência (no XML formatado) levadas ao texto que está na tela. */
+  const layout = useMemo(() => {
+    const shownReading = 'reading' in shown ? shown.reading : null
+    if (!shownReading) return { toShown: (line: number) => line as number | undefined, byLine: new Map<number, XmlElement>() }
+    const { formatted, source, root } = shownReading
+    if (!isEditing) return { toShown: (line: number) => line as number | undefined, byLine: formatted.elements }
+    const { byLine, lineOf } = sourceLines(source, root)
+    return {
+      toShown: (line: number) => {
+        const element = formatted.elements.get(line)
+        return element && lineOf.get(element)
+      },
+      byLine,
+    }
+  }, [shown, isEditing])
+
+  const groups = useMemo(
+    () =>
+      groupIssues(shown).map(({ label, issues }) => ({
+        label,
+        issues: issues.map((issue) => ({
+          ...issue,
+          // O erro de escrita já aponta para o texto colado, que é o mostrado durante a edição.
+          lines:
+            shown.status === 'malformed'
+              ? issue.lines
+              : issue.lines?.flatMap((line) => layout.toShown(line) ?? []),
+        })),
+      })),
+    [shown, layout],
+  )
+
   const marks = useMemo(() => {
-    const issues = check.status === 'done' ? allIssues(check) : []
+    if (isCompact && !isEditing) return { invalid: [], warning: [] }
+    const issues = groups.flatMap(({ issues }) => issues)
     const linesOf = (level: Issue['level']) =>
       issues.filter((issue) => issue.level === level).flatMap((issue) => issue.lines ?? [])
-    return isCompact ? { invalid: [], warning: [] } : { invalid: linesOf('error'), warning: linesOf('warning') }
-  }, [check, isCompact])
+    return { invalid: linesOf('error'), warning: linesOf('warning') }
+  }, [groups, isCompact, isEditing])
+
+  const textLines = useMemo(() => text.split('\n'), [text])
+  const pathAt = (line: number) => {
+    const element = elementAt(layout.byLine, line, textLines[line - 1] ?? '')
+    return element ? xmlPath(element) : ''
+  }
+
+  const edit = (next: string) => {
+    setEdited(next)
+    onChange(next)
+  }
+
+  /** Organiza de novo o texto editado. O original fica como foi editado. */
+  const reformat = () => {
+    setEdited(null)
+    setIsCompact(false)
+  }
+
+  const openAnalysis = () => {
+    setIsCompact(false)
+    setIsAnalyzing(true)
+  }
 
   /** Vai à linha do formatado e seleciona o mesmo trecho no original, onde se corrige. */
   const goToLine = (line: number) => {
     flushSync(() => setIsCompact(false)) // as linhas são as do texto indentado
-    outputRef.current?.goToLine(line)
+    const target = shown.status === 'malformed' ? line : layout.toShown(line)
+    if (target) outputRef.current?.goToLine(target)
     const element = reading?.formatted.elements.get(line)
-    if (element) inputRef.current?.select(...selectionOf(element))
+    if (element && !isEditing) inputRef.current?.select(...selectionOf(element))
   }
+
+  const canReformat = isEditing && Boolean(reading) && input !== reading?.formatted.text
 
   return (
     <>
@@ -96,9 +168,14 @@ export function XmlTool({
         <OutputPanel
           ref={outputRef}
           title="XML formatado"
-          description="Ctrl+Enter também copia."
+          description={
+            isEditing
+              ? 'Editando: o XML original recebe as mesmas alterações.'
+              : 'Dá para alterar aqui mesmo. Ctrl+Enter também copia.'
+          }
           editorLabel="XML formatado"
           text={text}
+          onTextChange={edit}
           language="xml"
           empty={
             malformed
@@ -113,9 +190,20 @@ export function XmlTool({
           fileName="formatado.xml"
           noun="XML"
           actions={
-            <Button variant="outline" disabled={!reading} onClick={() => setIsCompact(!isCompact)}>
-              {isCompact ? 'Ver indentado' : 'Ver em uma linha'}
-            </Button>
+            <>
+              <Button variant="outline" icon="search" disabled={!text} onClick={openAnalysis}>
+                Analisar
+              </Button>
+              {isEditing ? (
+                <Button variant="outline" disabled={!canReformat} onClick={reformat}>
+                  Formatar
+                </Button>
+              ) : (
+                <Button variant="outline" disabled={!reading} onClick={() => setIsCompact(!isCompact)}>
+                  {isCompact ? 'Ver indentado' : 'Ver em uma linha'}
+                </Button>
+              )}
+            </>
           }
           stats={reading?.stats ?? []}
           marks={marks}
@@ -123,6 +211,19 @@ export function XmlTool({
           onViewChange={onOutputViewChange}
         />
       </div>
+      {isAnalyzing && text && (
+        <XmlAnalysis
+          text={text}
+          onEdit={edit}
+          marks={marks}
+          groups={groups}
+          pathAt={pathAt}
+          stats={reading?.stats ?? []}
+          isEditing={isEditing}
+          onReformat={canReformat ? reformat : undefined}
+          onClose={() => setIsAnalyzing(false)}
+        />
+      )}
       {keys.length > 0 && (
         <XmlKeyArea keys={keys} {...keyArea} onAnalyze={onAnalyzeKey} onOpenDanfe={onOpenDanfe} />
       )}

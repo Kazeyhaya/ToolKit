@@ -16,6 +16,7 @@ export type ToolMode =
   | 'csv'
   | 'text'
   | 'dates'
+  | 'releases'
 
 /** O que pode estar aberto: uma ferramenta ou a página de ajuda. */
 export type Mode = ToolMode | 'help'

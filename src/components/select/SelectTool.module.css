@@ -20,3 +20,28 @@
     grid-template: auto 420px / minmax(0, 1fr);
   }
 }
+
+/* Com o banco ligado, o SQL fica em cima e as linhas que ele devolve, embaixo. */
+.output {
+  display: grid;
+  grid-template: minmax(0, 1fr) minmax(0, 2fr) / minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .output {
+    grid-template-rows: 320px 460px;
+  }
+
+  .panels:has(.output) {
+    grid-template-rows: auto auto;
+  }
+}
+
+/* O resultado precisa de largura para as colunas: o formulário cede um pouco. */
+@container workspace (min-width: 701px) {
+  .panels:has(.output) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}

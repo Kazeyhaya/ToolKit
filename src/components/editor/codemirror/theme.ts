@@ -28,6 +28,21 @@ export const editorTheme = EditorView.theme({
   '.cm-gutterElement.cm-invalidLine': { color: 'var(--danger)', fontWeight: '700' },
   '.cm-line.cm-warningLine, .cm-gutterElement.cm-warningLine': { backgroundColor: 'var(--warning-soft)' },
   '.cm-gutterElement.cm-warningLine': { color: 'var(--warning)' },
+  '.cm-lineNote': {
+    margin: '1px 0 4px',
+    padding: '3px 10px',
+    borderLeft: '3px solid var(--muted)',
+    borderRadius: '0 4px 4px 0',
+    background: 'var(--hover)',
+    color: 'var(--ink)',
+    fontFamily: 'var(--sans)',
+    fontSize: '0.86em',
+    whiteSpace: 'pre-wrap',
+  },
+  '.cm-lineNote-error': { borderLeftColor: 'var(--danger)', background: 'var(--danger-soft)' },
+  '.cm-lineNote-warning': { borderLeftColor: 'var(--warning)', background: 'var(--warning-soft)' },
+  '.cm-foundText': { background: 'var(--accent-soft)', borderRadius: '2px' },
+  '.cm-foundCurrent': { outline: '2px solid var(--accent)' },
 
   '.cm-selectionLayer .cm-selectionBackground, &.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground':
     { background: 'color-mix(in srgb, var(--accent) 28%, transparent)' },

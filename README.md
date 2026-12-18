@@ -12,13 +12,14 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
 | **SQL e Excel** | O comando SQL de uma linha, ou uma fórmula do Excel | A fórmula que gera um comando por linha da planilha, ou o SQL que a fórmula gera |
 | **Comparar listas** | Duas listas de códigos, ou uma tabela da planilha | O que está só em A, só em B e em ambas, ou as linhas em que duas colunas divergem |
-| **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e a lista de erros, com a linha de cada um |
+| **Validar XML** | XML de NF-e, NFC-e ou lote | O XML indentado e editável, a lista de erros com a linha de cada um e a análise em tela cheia, com busca |
 | **NF-e Toolkit** | Uma chave de acesso, várias chaves ou o XML de **Validar XML** | A chave explicada, a lista de chaves normalizadas ou a visualização da nota |
 | **Consultar CNPJ** | O CNPJ da empresa | Situação, endereço, contatos, sócios e CNAEs, com botão de copiar |
 | **Validar documentos** | Uma lista de CPF e CNPJ | A situação de cada um, com o motivo do erro |
 | **Dados de teste** | O tipo, a quantidade e o estado | Pessoas, empresas, produtos, NCM, CPF ou CNPJ, em lista para o Excel ou `INSERT` |
 | **Formatar JSON** | Um JSON | O JSON organizado ou em uma linha, o erro com a linha, uma tabela para o Excel ou um CSV |
 | **Formatar CSV** | Um CSV com qualquer separador | Uma planilha `.xlsx` formatada, o CSV com outro separador ou um JSON, e as linhas com colunas erradas |
+| **Versões** | Nada | A última versão de cada sistema e o link para baixar ou abrir (só no servidor da empresa) |
 | **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, ou o hash |
 | **Calcular datas** | Duas datas, ou uma data e um prazo | Dias corridos e úteis, ou a data final |
 
@@ -35,7 +36,9 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 - **LIKE:** `%` e `_` digitados no valor são procurados como texto, com `ESCAPE`.
 - **Limite:** `LIMIT`, `TOP` ou `FETCH`, conforme o banco.
 
-Prefixos, sufixos e delimitadores valem só para nomes; uma expressão, como `n_preco * 2`, sai como foi escrita. Não há campo próprio para `JOIN`: escreva-o no campo **Tabela**. O comando não é executado em nenhum banco.
+Prefixos, sufixos e delimitadores valem só para nomes; uma expressão, como `n_preco * 2`, sai como foi escrita. Não há campo próprio para `JOIN`: escreva-o no campo **Tabela**.
+
+**Executar**, no **Gerar SELECT**, só aparece no servidor da empresa, onde o serviço do banco está instalado (`server/`, instruções em `server/README.md`). O resultado vem em grade, com **Baixar .xlsx** e **Copiar tabela**. O serviço roda cada comando em uma transação somente leitura, um comando por vez, com limite de linhas e de tempo, e usa um usuário do banco que só tem permissão de leitura. A senha fica no servidor: nem o site nem o GitHub a conhecem. Na Vercel e no `npm run dev`, o botão não aparece.
 
 **UPDATE com segurança:** copiar e baixar ficam bloqueados enquanto falta o "Campo do valor". O botão **Gerar SELECT de conferência** mostra as linhas que seriam alteradas, e **Envolver em transação** abre um `BEGIN TRAN` e deixa `ROLLBACK` e `COMMIT` comentados para você escolher.
 
@@ -63,6 +66,10 @@ Prefixos, sufixos e delimitadores valem só para nomes; uma expressão, como `n_
 
 Cadastro, NCM vigente, regras de IBS e CBS, regras próprias de cada UF e a validade da assinatura **não** são conferidos: passar aqui não garante a autorização. Eventos (cancelamento, carta de correção) e outros documentos, como CT-e, só têm a escrita conferida. Indentar um XML assinado invalida a assinatura, então envie sempre o arquivo original.
 
+**Analisar** abre o XML inteiro em tela cheia, com a mensagem de cada erro e ponto de atenção logo abaixo da linha. Ao lado ficam a lista da Conferência e os resultados da busca, que procura em tudo, só nos nomes dos campos ou só nos valores, sem diferenciar maiúsculas. Cada resultado mostra a linha e onde o campo fica na nota (`infNFe › det 3 › prod › vOutro`). **Ir para a linha** leva direto ao número digitado. Enter vai ao próximo resultado, Shift+Enter ao anterior, e Ctrl+F volta à busca.
+
+O XML formatado pode ser alterado, nele ou na análise. O XML original recebe a mesma alteração e a conferência roda de novo enquanto você digita. O texto fica como foi digitado até você clicar em **Formatar**. Alterar uma nota assinada invalida a assinatura.
+
 Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompany.com.br/base-wcompany/categoria/rejeicoes-nf-e/): **Como resolver** abre o artigo daquele número e **Procurar na base** abre a busca, quando ainda não há artigo. Isso vale também para a rejeição gravada no retorno da SEFAZ (`cStat`). Só o número vai no endereço, nada da nota. Quando publicar artigos novos, rode `npm run rejeicoes` para atualizar a lista.
 
 **NF-e Toolkit** reúne três ferramentas, todas no navegador:
@@ -74,6 +81,8 @@ Cada rejeição tem um link para a [base de conhecimento](https://www.nextcompan
 Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esquema oficial. Em **Validar XML**, a área **Chave de acesso** compara a chave com os dados da nota e abre as duas telas.
 
 **Comparar listas** tem duas abas. **Duas listas** mostra o que falta em cada uma. **Colunas da planilha** confere se uma coluna se repete sempre com outra, como o NCM com o cClassTrib: quando o mesmo NCM aparece com dois valores, mostra cada valor, quantas vezes ele aparece e em que linhas. As duas colunas são escolhidas na tela. Também gera a fórmula que faz essa conferência na planilha, sem `LET` nem `FILTER`, para funcionar no Excel 2019. **Ignorar zeros à esquerda** trata `389` e `00389`, e `0201.30.00` e `02013000`, como o mesmo código.
+
+**Versões** lê uma planilha do Google aberta a "Qualquer pessoa com o link". O link entra só no build do servidor da empresa, pela variável `VITE_RELEASES_URL` (ou o arquivo `.env.production.local`, que não vai para o GitHub); sem ele, a ferramenta não aparece no menu. A primeira linha tem os nomes das colunas, em qualquer ordem, e colunas vazias no meio são ignoradas: **Sistema** e **Versão** são obrigatórias; **Atualizado em** e **Link** (ou **Download**), opcionais. Deixe a coluna da versão como texto simples, para `2.7.2` não virar data. Quem tem o link lê a planilha: não coloque senhas nela. Só links `http` e `https`, sem senha, viram botão: **Baixar** para instaladores e arquivos (Mega, Google Drive, `.exe`, `.zip`), **Abrir** para sistemas web. Um endereço com `*`, que muda por cliente, aparece como texto. Os ícones ficam em `components/releases/icons`, ligados ao nome do sistema em `systemIcons.ts`; sistema sem ícone mostra as iniciais.
 
 **Consultar CNPJ** usa a [API pública da CNPJá](https://cnpja.com/docs/api/public-access), sem chave nem cadastro, com limite de 5 consultas por segundo em cada IP. Aceita o CNPJ com ou sem pontuação, no meio de um texto, alfanumérico ou sem os zeros que o Excel apaga, e confere os dígitos antes de enviar. Empresa baixada, inapta ou em recuperação judicial aparece com um aviso no alto. Inscrição estadual, Simples Nacional e Suframa exigem uma chave paga e não são mostrados. As últimas consultas somem ao fechar a página.
 
@@ -107,10 +116,11 @@ npm run dev      # desenvolvimento
 npm test         # testes da geração de SQL
 npm run lint     # análise do código
 npm run build    # versão final em dist/
+npm run build:api # serviço do banco em dist-server/toolkit-api.mjs
 npm run rejeicoes # atualiza os links dos artigos de rejeição
 ```
 
-Para publicar, copie `dist/` para qualquer servidor de arquivos estáticos.
+Para publicar, copie `dist/` para qualquer servidor de arquivos estáticos. No servidor da empresa, com o serviço do banco e a ferramenta Versões, siga `server/README.md`.
 
 ## Estrutura
 
@@ -143,6 +153,8 @@ src/
     grid.ts             Dados, busca e larguras da visualização em grade
     texts/              Limpeza de texto, Base64, URL e hashes
     dates/              Contas com datas
+    releases/           Leitura da planilha de versões
+    database/           Resultado do banco em grade, planilha e mensagem de erro
     generators/         Leitura dos dados e montagem de cada script
   components/
     ui/                 Campos, botões e painéis reutilizáveis
@@ -161,6 +173,7 @@ src/
     csv/                "Formatar CSV"
     texts/              "Textos e códigos"
     dates/              "Calcular datas"
+    releases/           "Versões" e os ícones dos sistemas
     help/               Ícone de ajuda e página "Ajuda"
       helpContent.ts      Textos da ajuda de todas as ferramentas
     settings/           Grupos de parâmetros
@@ -168,6 +181,12 @@ src/
   hooks/              Parâmetros e arrumação da tela salvos, tema e cópia
   styles/             Cores, fontes e medidas
   utils/              Arquivos, área de transferência e armazenamento
+server/               Serviço do banco, que roda no servidor da empresa (sem dependências)
+  protocol.ts           Mensagens do protocolo do PostgreSQL
+  scram.ts              Senha SCRAM-SHA-256
+  postgres.ts           Conexão e consulta somente leitura
+  api.ts                Rotas /api/status e /api/query
+  main.ts               Configuração pelas variáveis de ambiente
 ```
 
 Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta os outros.
@@ -189,6 +208,8 @@ Cada componente tem o próprio arquivo `.module.css`, então mudar um não afeta
 | As funções do Excel que a ferramenta entende | `core/excel/functions.ts` e `core/excel/evaluate.ts` |
 | As tabelas da chave de acesso | `core/nfe/accessKey.ts` |
 | Os dados mostrados de uma empresa | `core/cnpj/company.ts` |
+| As mensagens de erro do banco em português | `server/postgres.ts` (`ERRORS`) |
+| O limite de linhas e de tempo do Executar | `TOOLKIT_MAX_ROWS` e `TOOLKIT_TIMEOUT` no servidor (`server/README.md`) |
 | O esquema da NF-e, quando sair um pacote novo | Os arquivos de `core/xml/schemas/` (link em `core/xml/nfeSchema.ts`) |
 
 **Novo parâmetro:** declare o tipo e o padrão em `core/settings.ts`, use-o no gerador em `core/generators/` e acrescente o campo em `components/settings/`, incluindo-o em `fields` do grupo para o **Restaurar** da seção alcançá-lo.
