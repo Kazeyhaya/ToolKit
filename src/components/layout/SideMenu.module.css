@@ -61,11 +61,47 @@
   border-top: 1px solid var(--line);
 }
 
+.heading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
 .group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
   padding: 14px 10px 6px;
+  border: 0;
+  background: transparent;
   color: var(--muted);
+  font: inherit;
   font-size: 0.86rem;
   font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group:hover {
+  color: var(--ink);
+}
+
+.group:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--radius);
+}
+
+/* Fechada, a seta aponta para o lado; aberta, para baixo. */
+.chevron {
+  display: flex;
+  flex: none;
+  color: var(--muted);
+  transition: rotate 0.15s var(--ease);
+}
+
+.group[aria-expanded='false'] .chevron {
+  rotate: -90deg;
 }
 
 .item,
@@ -140,13 +176,16 @@
     clip-path: inset(50%);
   }
 
-  .group {
+  .heading {
     margin: 10px 4px;
-    padding: 0;
     border-top: 1px solid var(--line);
   }
 
-  section:first-child > .group {
+  .group {
+    padding: 0;
+  }
+
+  section:first-child > .heading {
     border: 0;
     margin: 0;
   }

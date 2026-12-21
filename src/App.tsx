@@ -86,7 +86,14 @@ export default function App() {
 
   return (
     <div className={styles.app} data-menu={layout.isMenuCollapsed ? 'collapsed' : 'full'}>
-      <SideMenu mode={mode} isCollapsed={layout.isMenuCollapsed} onModeChange={setMode} onCollapse={setMenuCollapsed} />
+      <SideMenu
+        mode={mode}
+        isCollapsed={layout.isMenuCollapsed}
+        openGroups={layout.groups}
+        onModeChange={setMode}
+        onCollapse={setMenuCollapsed}
+        onToggleGroup={setGroupOpen}
+      />
       <div className={styles.page}>
         <PageHeader
           mode={mode}

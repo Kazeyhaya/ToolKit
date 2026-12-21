@@ -28,12 +28,7 @@ export function TextTool({ state, onChange, ...panels }: TextToolProps) {
         panelId={PANEL_ID}
         onChange={(tab) => onChange({ tab })}
       />
-      <div
-        id={PANEL_ID}
-        className={styles.content}
-        role="tabpanel"
-        aria-label={TABS.find(({ value }) => value === state.tab)?.label}
-      >
+      <div id={PANEL_ID} className={styles.content} role="tabpanel" aria-label={TABS.find(({ value }) => value === state.tab)?.label}>
         {state.tab === 'clean' ? (
           <TextCleaner
             text={state.text}
@@ -46,8 +41,10 @@ export function TextTool({ state, onChange, ...panels }: TextToolProps) {
           <TextConverter
             text={state.code}
             conversion={state.conversion}
+            hash={state.hash}
             onTextChange={(code) => onChange({ code })}
             onConversionChange={(conversion) => onChange({ conversion })}
+            onHashChange={(hash) => onChange({ hash })}
             {...panels}
           />
         )}

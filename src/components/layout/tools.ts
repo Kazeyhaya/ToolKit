@@ -58,6 +58,11 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         icon: 'diff',
         description: 'Mostra o que mudou de um SQL para o outro, sem contar espaços e maiúsculas.',
       },
+    ],
+  },
+  {
+    title: 'Planilhas e listas',
+    tools: [
       {
         value: 'excel',
         label: 'SQL e Excel',
@@ -69,6 +74,18 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         label: 'Comparar listas',
         icon: 'compare',
         description: 'Mostra o que falta entre duas listas, ou onde duas colunas da planilha divergem.',
+      },
+      {
+        value: 'csv',
+        label: 'Formatar CSV',
+        icon: 'table',
+        description: 'Confere o CSV, troca o separador e converte em planilha do Excel (.xlsx) ou JSON.',
+      },
+      {
+        value: 'json',
+        label: 'Formatar JSON',
+        icon: 'braces',
+        description: 'Organiza o JSON, aponta o erro e transforma listas em tabela ou CSV.',
       },
     ],
   },
@@ -127,18 +144,6 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
   {
     title: 'Utilidades',
     tools: [
-      {
-        value: 'json',
-        label: 'Formatar JSON',
-        icon: 'braces',
-        description: 'Organiza o JSON, aponta o erro e transforma listas em tabela ou CSV.',
-      },
-      {
-        value: 'csv',
-        label: 'Formatar CSV',
-        icon: 'table',
-        description: 'Confere o CSV, troca o separador e converte em planilha do Excel (.xlsx) ou JSON.',
-      },
       {
         value: 'text',
         label: 'Textos e códigos',

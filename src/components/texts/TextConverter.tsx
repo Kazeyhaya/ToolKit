@@ -13,6 +13,7 @@ import { ResultSummary } from '../summary/ResultSummary'
 import { Button } from '../ui/Button'
 import { OptionsBar } from '../ui/OptionsBar'
 import { SelectField, type SelectOption } from '../ui/SelectField'
+import { TextField } from '../ui/TextField'
 
 const CONVERSION_OPTIONS: SelectOption<Conversion>[] = [
   { value: 'base64-decode', label: 'Abrir Base64' },
@@ -22,6 +23,7 @@ const CONVERSION_OPTIONS: SelectOption<Conversion>[] = [
   { value: 'md5', label: 'Hash MD5' },
   { value: 'sha1', label: 'Hash SHA-1' },
   { value: 'sha256', label: 'Hash SHA-256' },
+  { value: 'hash-check', label: 'Conferir hash' },
 ]
 
 const GUIDES: Record<Conversion, Pick<InputGuide, 'description' | 'example'>> = {
@@ -41,21 +43,29 @@ const GUIDES: Record<Conversion, Pick<InputGuide, 'description' | 'example'>> = 
   md5: { description: 'Cole o texto. Tudo conta, inclusive espaços e linhas vazias.', example: 'ToolKit' },
   sha1: { description: 'Cole o texto. Tudo conta, inclusive espaços e linhas vazias.', example: 'ToolKit' },
   sha256: { description: 'Cole o texto. Tudo conta, inclusive espaços e linhas vazias.', example: 'ToolKit' },
+  'hash-check': {
+    description: 'Cole o texto e, ao lado, o hash a conferir. Digo se o texto gera esse hash. Hash não dá para reverter.',
+    example: 'ToolKit',
+  },
 }
 
 interface TextConverterProps extends EditorToolProps {
   text: string
   conversion: Conversion
+  hash: string
   onTextChange: (text: string) => void
   onConversionChange: (conversion: Conversion) => void
+  onHashChange: (hash: string) => void
 }
 
 /** Base64, URL e hashes. */
 export function TextConverter({
   text,
   conversion,
+  hash,
   onTextChange,
   onConversionChange,
+  onHashChange,
   summary,
   view,
   onViewChange,
@@ -63,7 +73,7 @@ export function TextConverter({
   onOutputViewChange,
 }: TextConverterProps) {
   const inputRef = useRef<CodeEditorHandle>(null)
-  const { text: output, issues, file } = useConvertedText(text, conversion)
+  const { text: output, issues, file } = useConvertedText(text, conversion, hash)
   const invalidLines = issues.filter(({ level }) => level === 'error').flatMap(({ lines }) => lines ?? [])
   const isXml = /^\s*<[?a-z]/i.test(output)
   const hasError = issues.some(({ level }) => level === 'error')
@@ -71,12 +81,10 @@ export function TextConverter({
   return (
     <>
       <OptionsBar>
-        <SelectField
-          label="O que fazer"
-          options={CONVERSION_OPTIONS}
-          value={conversion}
-          onChange={onConversionChange}
-        />
+        <SelectField label="O que fazer" options={CONVERSION_OPTIONS} value={conversion} onChange={onConversionChange} />
+        {conversion === 'hash-check' && (
+          <TextField label="Hash a conferir" value={hash} placeholder="MD5, SHA-1 ou SHA-256" onChange={onHashChange} />
+        )}
       </OptionsBar>
       <div className={appStyles.editors} data-mode="equal">
         <InputPanel
@@ -117,11 +125,7 @@ export function TextConverter({
           noun="resultado"
           actions={
             file && (
-              <Button
-                variant="outline"
-                icon="download"
-                onClick={() => downloadBytes(file.bytes, `arquivo.${file.extension}`)}
-              >
+              <Button variant="outline" icon="download" onClick={() => downloadBytes(file.bytes, `arquivo.${file.extension}`)}>
                 Baixar arquivo
               </Button>
             )
@@ -131,10 +135,7 @@ export function TextConverter({
           onViewChange={onOutputViewChange}
         />
       </div>
-      <ResultSummary
-        {...summary}
-        sources={[{ issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]}
-      />
+      <ResultSummary {...summary} sources={[{ issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]} />
     </>
   )
 }

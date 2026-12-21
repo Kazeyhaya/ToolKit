@@ -4,7 +4,7 @@ import { md5, sha1, sha256 } from './hashes'
 
 /** Codifica e decodifica textos usados em integrações. */
 
-export type Conversion = 'base64-decode' | 'base64-encode' | 'url-decode' | 'url-encode' | 'md5' | 'sha1' | 'sha256'
+export type Conversion = 'base64-decode' | 'base64-encode' | 'url-decode' | 'url-encode' | 'md5' | 'sha1' | 'sha256' | 'hash-check'
 
 /** Arquivo que estava dentro do Base64 e não dá para mostrar como texto. */
 export interface FoundFile {
@@ -22,7 +22,8 @@ const HASHES = { md5, sha1, sha256 }
 const toBytes = (text: string) => new TextEncoder().encode(text)
 const failure = (message: string): ConvertedText => ({ text: '', issues: [{ level: 'error', message }] })
 
-export async function convertText(input: string, conversion: Conversion): Promise<ConvertedText> {
+export async function convertText(input: string, conversion: Conversion, hash = ''): Promise<ConvertedText> {
+  if (conversion === 'hash-check') return checkHash(input, hash)
   if (!input) return { text: '', issues: [] }
   switch (conversion) {
     case 'base64-decode':
@@ -41,8 +42,61 @@ export async function convertText(input: string, conversion: Conversion): Promis
 /** A quebra no fim costuma vir junto ao copiar, e muda o resultado inteiro. */
 const checkLastLine = (input: string): Issue[] =>
   /[\r\n]$/.test(input)
-    ? [{ level: 'warning', message: 'O texto termina com uma linha vazia, e ela entra no cálculo. Apague-a se não fizer parte do valor.' }]
+    ? [
+        {
+          level: 'warning',
+          message: 'O texto termina com uma linha vazia, e ela entra no cálculo. Apague-a se não fizer parte do valor.',
+        },
+      ]
     : []
+
+/* ---------- Conferir hash ---------- */
+
+/** Nome e comprimento em caracteres de cada hash, para reconhecê-lo e compará-lo. */
+const HASH_KINDS = [
+  { key: 'md5', label: 'MD5', length: 32 },
+  { key: 'sha1', label: 'SHA-1', length: 40 },
+  { key: 'sha256', label: 'SHA-256', length: 64 },
+] as const
+
+/**
+ * Hash é via de mão única, então não há como "abrir" um. O que dá para fazer é conferir:
+ * calcular o hash do texto colado e ver se bate com o hash informado.
+ */
+function checkHash(input: string, hash: string): ConvertedText {
+  if (!input) return { text: '', issues: [] }
+  const bytes = toBytes(input)
+  const computed = HASH_KINDS.map((kind) => ({ ...kind, value: HASHES[kind.key](bytes) }))
+  const width = Math.max(...computed.map(({ label }) => label.length))
+  const text = computed.map(({ label, value }) => `${label.padEnd(width)}  ${value}`).join('\n')
+
+  const issues: Issue[] = []
+  const target = hash.trim().replace(/\s+/g, '').toLowerCase()
+  if (!target) {
+    issues.push({
+      level: 'info',
+      message: 'Cole ao lado o hash que quer conferir. Acima estão o MD5, o SHA-1 e o SHA-256 deste texto.',
+    })
+    return { text, issues: [...issues, ...checkLastLine(input)] }
+  }
+  const kind = HASH_KINDS.find(({ length }) => length === target.length)
+  if (!kind) {
+    issues.push({ level: 'error', message: 'Isto não parece um hash: MD5 tem 32 caracteres, SHA-1 tem 40 e SHA-256 tem 64.' })
+  } else if (!/^[0-9a-f]+$/.test(target)) {
+    issues.push({ level: 'error', message: 'O hash tem caracteres que não são hexadecimais (só 0-9 e a-f).' })
+  } else {
+    const matches = computed.find(({ key }) => key === kind.key)!.value === target
+    issues.push(
+      matches
+        ? { level: 'success', message: `Bate: este texto gera esse hash ${kind.label}.` }
+        : {
+            level: 'warning',
+            message: `Não bate: este texto não gera esse hash ${kind.label}. Confira o texto, inclusive espaços e a linha do fim.`,
+          },
+    )
+  }
+  return { text, issues: [...issues, ...checkLastLine(input)] }
+}
 
 /* ---------- Base64 ---------- */
 
@@ -103,8 +157,7 @@ async function decodeBase64(input: string): Promise<ConvertedText> {
 }
 
 /** Códigos que não aparecem em textos, fora tabulação e quebras de linha. */
-const hasControlCharacter = (text: string) =>
-  [...text].some((char) => char.charCodeAt(0) < 32 && !'\t\n\r'.includes(char))
+const hasControlCharacter = (text: string) => [...text].some((char) => char.charCodeAt(0) < 32 && !'\t\n\r'.includes(char))
 
 function readBytes(bytes: Uint8Array): { text: string; isUtf8: boolean } {
   try {

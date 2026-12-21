@@ -24,7 +24,7 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 | **Formatar JSON** | Um JSON | O JSON organizado ou em uma linha, o erro com a linha, uma tabela para o Excel ou um CSV |
 | **Formatar CSV** | Um CSV com qualquer separador | Uma planilha `.xlsx` formatada, o CSV com outro separador ou um JSON, e as linhas com colunas erradas |
 | **Versões** | Nada | A última versão de cada sistema e o link para baixar ou abrir (só no servidor da empresa) |
-| **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, ou o hash |
+| **Textos e códigos** | Um texto, uma coluna da planilha ou um código | O texto limpo, o conteúdo do Base64 ou da URL, o hash, ou se um texto gera um hash |
 | **Calcular datas** | Duas datas, ou uma data e um prazo | Dias corridos e úteis, ou a data final |
 
 **Ajuda:** o ícone de interrogação ao lado do nome explica a ferramenta aberta. A página **Ajuda**, no fim do menu, mostra o que o site todo faz.
@@ -114,7 +114,7 @@ Os 12 primeiros caracteres do CNPJ dentro da chave podem ser letras, como no esq
 
 **Baixar .xlsx**, em **Formatar CSV**, transforma o arquivo em planilha: abra o `.csv` exportado pelo DBeaver e clique no botão. A planilha vem como tabela do Excel, com filtro, cabeçalho fixo e larguras ajustadas, e leva o nome do arquivo aberto. Uma coluna só vira número ou data quando todas as células dela são; colunas com zero à esquerda, mais de 15 dígitos ou nome de código (`c_codigo`, NCM, CNPJ, CFOP) ficam como texto. Quando `1.234` pode ser mil ou um e pouco, e as outras colunas não esclarecem, a coluna fica como texto e a **Conferência** avisa: escolha o decimal em **Números e datas**. Datas são lidas em `AAAA-MM-DD` e `DD/MM/AAAA`, com ou sem hora. O arquivo é montado no navegador, sem biblioteca externa.
 
-**Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar.
+**Textos e códigos** tem duas telas. **Limpar texto** tira espaços, acentos, repetidos e quebras de linha e aponta as linhas que passam do tamanho do campo. **Codificar e decodificar** faz Base64, URL e hashes MD5, SHA-1 e SHA-256. O Base64 do `docZip` da SEFAZ já sai descompactado, e quando o conteúdo é um arquivo, como PDF ou imagem, aparece o botão para baixar. Hash não dá para reverter — é via de mão única —, então **Conferir hash** calcula o hash do texto colado e diz se ele bate com o hash informado.
 
 **Consultar NCM** procura na tabela vigente do Siscomex (`public/ncm.json`), pelo começo do código ou por palavras em qualquer ordem, e confere uma coluna de NCMs colada: aponta o código que não existe, o que é só um grupo (`0201`) e o que perdeu o zero no Excel. Para baixar a tabela nova, rode `npm run ncm`.
 

@@ -57,6 +57,7 @@ export interface TextState {
   clean: CleanOptions
   code: string
   conversion: Conversion
+  hash: string
 }
 
 export interface DatesState {
@@ -85,6 +86,7 @@ const INITIAL_TEXT: TextState = {
   clean: DEFAULT_CLEAN_OPTIONS,
   code: '',
   conversion: 'base64-decode',
+  hash: '',
 }
 const createDates = (): DatesState => ({
   from: today(),

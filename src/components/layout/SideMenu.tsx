@@ -9,15 +9,20 @@ export const MENU_ID = 'menu'
 interface SideMenuProps {
   mode: Mode
   isCollapsed: boolean
+  openGroups: Record<string, boolean>
   onModeChange: (mode: Mode) => void
   onCollapse: (isCollapsed: boolean) => void
+  onToggleGroup: (group: string, open: boolean) => void
 }
+
+/** Guarda quais grupos o usuário fechou, com uma chave que não bate com as seções das ferramentas. */
+const groupKey = (title: string) => `menu:${title}`
 
 /**
  * Ferramentas agrupadas por assunto. No celular o mesmo menu vira uma gaveta,
  * aberta pelo botão do cabeçalho; por isso ele é um popover.
  */
-export function SideMenu({ mode, isCollapsed, onModeChange, onCollapse }: SideMenuProps) {
+export function SideMenu({ mode, isCollapsed, openGroups, onModeChange, onCollapse, onToggleGroup }: SideMenuProps) {
   const choose = (next: Mode) => {
     const menu = document.getElementById(MENU_ID)
     if (menu?.matches(':popover-open')) menu.hidePopover()
@@ -31,20 +36,39 @@ export function SideMenu({ mode, isCollapsed, onModeChange, onCollapse }: SideMe
         <span>ToolKit</span>
       </p>
       <div className={styles.groups}>
-        {TOOL_GROUPS.map(({ title, tools }) => (
-          <section key={title} aria-label={title}>
-            <h2 className={styles.group}>
-              <span>{title}</span>
-            </h2>
-            <ul>
-              {tools.map((tool) => (
-                <li key={tool.value}>
-                  <MenuItem option={tool} isCurrent={tool.value === mode} onChoose={choose} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {TOOL_GROUPS.map(({ title, tools }, index) => {
+          // Recolhido só com ícones, não há cabeçalho para fechar: a lista fica sempre à vista.
+          const isOpen = openGroups[groupKey(title)] !== false
+          const showTools = isCollapsed || isOpen
+          const listId = `menu-group-${index}`
+          return (
+            <section key={title} aria-label={title}>
+              <h2 className={styles.heading}>
+                <button
+                  type="button"
+                  className={styles.group}
+                  aria-expanded={isOpen}
+                  aria-controls={listId}
+                  onClick={() => onToggleGroup(groupKey(title), !isOpen)}
+                >
+                  <span className={styles.chevron}>
+                    <Icon name="chevron" size={16} />
+                  </span>
+                  <span>{title}</span>
+                </button>
+              </h2>
+              {showTools && (
+                <ul id={listId}>
+                  {tools.map((tool) => (
+                    <li key={tool.value}>
+                      <MenuItem option={tool} isCurrent={tool.value === mode} onChoose={choose} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )
+        })}
       </div>
       <div className={styles.help}>
         <MenuItem option={HELP_OPTION} isCurrent={mode === 'help'} onChoose={choose} />

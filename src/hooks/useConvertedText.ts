@@ -4,19 +4,19 @@ import { convertText, type Conversion, type ConvertedText } from '../core/texts/
 const EMPTY: ConvertedText = { text: '', issues: [] }
 
 /** Converte o texto colado. A descompactação do navegador é assíncrona, então só vale a última resposta. */
-export function useConvertedText(text: string, conversion: Conversion): ConvertedText {
-  const [done, setDone] = useState({ text, conversion, result: EMPTY })
+export function useConvertedText(text: string, conversion: Conversion, hash = ''): ConvertedText {
+  const [done, setDone] = useState({ text, conversion, hash, result: EMPTY })
 
   useEffect(() => {
     let isCurrent = true
-    void convertText(text, conversion).then((result) => {
-      if (isCurrent) setDone({ text, conversion, result })
+    void convertText(text, conversion, hash).then((result) => {
+      if (isCurrent) setDone({ text, conversion, hash, result })
     })
     return () => {
       isCurrent = false
     }
-  }, [text, conversion])
+  }, [text, conversion, hash])
 
   // Nunca mostra o resultado de outra operação, nem de um texto que já foi apagado.
-  return text && done.conversion === conversion ? done.result : EMPTY
+  return text && done.conversion === conversion && done.hash === hash ? done.result : EMPTY
 }

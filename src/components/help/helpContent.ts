@@ -22,7 +22,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Confira os avisos embaixo e clique em Copiar SQL.',
     ],
     tips: [
-      'Texto sai entre aspas e Número sem. Código completa os zeros: 7349 vira \'07349\'.',
+      "Texto sai entre aspas e Número sem. Código completa os zeros: 7349 vira '07349'.",
       'UPDATE e DELETE sem WHERE só saem marcando a opção em Segurança.',
       'A tabela e as condições continuam ao trocar de comando: confira com SELECT e depois troque.',
       'Ao somar ou contar, as outras colunas entram sozinhas no GROUP BY.',
@@ -71,7 +71,10 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
   },
   sqldiff: {
     when: 'Você tem duas versões de um SQL e quer saber o que mudou, como antes e depois de uma alteração.',
-    steps: ['Cole a primeira versão em SQL A e a segunda em SQL B.', 'Veja as diferenças embaixo: em vermelho o que só está no A, em verde o que só está no B.'],
+    steps: [
+      'Cole a primeira versão em SQL A e a segunda em SQL B.',
+      'Veja as diferenças embaixo: em vermelho o que só está no A, em verde o que só está no B.',
+    ],
     tips: [
       'Organizar antes de comparar deixa os dois do mesmo jeito: espaços e quebras de linha não contam.',
       'Só as mudanças esconde os trechos iguais e deixa duas linhas em volta de cada mudança.',
@@ -165,10 +168,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
   cnpj: {
     when: 'Você precisa dos dados de uma empresa para fazer ou conferir um cadastro.',
     steps: ['Cole o CNPJ. A consulta começa sozinha.', 'Copie cada dado pelo botão ao lado dele.'],
-    tips: [
-      'O CNPJ digitado vai para a CNPJá, um serviço de fora da empresa.',
-      'Inscrição estadual e Simples Nacional não aparecem.',
-    ],
+    tips: ['O CNPJ digitado vai para a CNPJá, um serviço de fora da empresa.', 'Inscrição estadual e Simples Nacional não aparecem.'],
   },
   documents: {
     when: 'Você vai importar um cadastro, ou quer achar CPF, CNPJ, Inscrição Estadual ou código de barras errado.',
@@ -239,6 +239,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Em Tamanho do campo, informe o limite da coluna no banco para destacar o que não cabe.',
       'Abrir Base64 também descompacta o docZip da SEFAZ e reconhece PDF e imagens.',
       'MD5 e SHA só vão em um sentido: não dá para voltar ao texto original.',
+      'Conferir hash calcula o hash do texto e diz se bate com o que você colar.',
     ],
   },
   releases: {

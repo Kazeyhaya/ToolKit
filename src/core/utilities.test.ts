@@ -296,6 +296,26 @@ describe('Codificar e decodificar', () => {
     expect((await convertText('a\n', 'md5')).issues[0].level).toBe('warning')
     expect(await convertText('a', 'md5')).toEqual({ text: '0cc175b9c0f1b6a831c399e269772661', issues: [] })
   })
+
+  it('confere se um texto gera o hash informado', async () => {
+    // Hash do próprio 'a', em MD5, SHA-1 e SHA-256.
+    const md5 = '0cc175b9c0f1b6a831c399e269772661'
+    const sha1 = '86f7e437faa5a7fce15d1ddcb9eaeaea377667b8'
+    const sha256 = 'ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb'
+    // Mostra os três hashes do texto, mesmo sem nada a conferir.
+    const todos = await convertText('a', 'hash-check')
+    expect(todos.text).toContain(md5)
+    expect(todos.text).toContain(sha256)
+    expect(todos.issues[0].level).toBe('info')
+    // Reconhece cada hash pelo tamanho e confirma quando bate, ignorando espaços e maiúsculas.
+    expect((await convertText('a', 'hash-check', md5)).issues[0]).toMatchObject({ level: 'success' })
+    expect((await convertText('a', 'hash-check', ` ${sha1.toUpperCase()} `)).issues[0]).toMatchObject({ level: 'success' })
+    expect((await convertText('a', 'hash-check', sha256)).issues[0].message).toContain('SHA-256')
+    // Avisa quando não bate e quando o hash está malformado.
+    expect((await convertText('b', 'hash-check', md5)).issues[0]).toMatchObject({ level: 'warning' })
+    expect((await convertText('a', 'hash-check', 'xyz')).issues[0]).toMatchObject({ level: 'error' })
+    expect((await convertText('a', 'hash-check', md5.replace('0', 'z'))).issues[0].message).toContain('hexadecimais')
+  })
 })
 
 describe('Calcular datas', () => {
