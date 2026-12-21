@@ -24,9 +24,9 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
     tools: [
       {
         value: 'select',
-        label: 'Gerar SELECT',
+        label: 'Gerar SQL',
         icon: 'filter',
-        description: 'Monta uma consulta com colunas, condições, agrupamento, ordem e limite.',
+        description: 'Monta SELECT, UPDATE, INSERT ou DELETE em um formulário, com as condições do WHERE.',
       },
       {
         value: 'in',

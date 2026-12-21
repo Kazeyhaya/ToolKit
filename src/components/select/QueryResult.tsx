@@ -12,8 +12,11 @@ import { Button } from '../ui/Button'
 
 interface QueryResultProps {
   database: DatabaseStatus
-  /** O SQL que está na tela agora. */
+  /** O SELECT que Executar roda: o da tela ou o de conferência de um UPDATE ou DELETE. */
   sql: string
+  title?: string
+  /** O que Executar mostra, antes da primeira vez. */
+  purpose?: string
   /** Motivo que impede executar, o mesmo que impede copiar. */
   blocked?: string
   state: QueryState
@@ -26,7 +29,18 @@ interface QueryResultProps {
 const count = (value: number) => value.toLocaleString('pt-BR')
 
 /** As linhas que o SELECT devolve no banco de teste, em grade, como no Excel. */
-export function QueryResult({ database, sql, blocked, state, onRun, onCancel, view, onViewChange }: QueryResultProps) {
+export function QueryResult({
+  database,
+  sql,
+  title = 'Resultado',
+  purpose,
+  blocked,
+  state,
+  onRun,
+  onCancel,
+  view,
+  onViewChange,
+}: QueryResultProps) {
   const result = state.name === 'done' ? state.result : null
   const grid = useMemo(() => (result?.columns.length ? resultToGrid(result) : undefined), [result])
   const text = useMemo(
@@ -48,12 +62,21 @@ export function QueryResult({ database, sql, blocked, state, onRun, onCancel, vi
 
   const empty =
     state.name === 'failed'
-      ? { icon: 'error' as const, tone: 'error' as const, title: 'O banco não executou', text: describeFailure(state.failure, state.sql) }
+      ? {
+          icon: 'error' as const,
+          tone: 'error' as const,
+          title: 'O banco não executou',
+          text: describeFailure(state.failure, state.sql),
+        }
       : isRunning
         ? { icon: 'database' as const, title: 'Executando…', text: `O banco cancela depois de ${database.timeoutSeconds} segundos.` }
         : result
           ? { icon: 'check' as const, title: 'O comando rodou e não devolve linhas', text: result.command }
-          : { icon: 'database' as const, title: 'Clique em Executar para ver as linhas', text: limit }
+          : {
+              icon: 'database' as const,
+              title: 'Clique em Executar para ver as linhas',
+              text: purpose ? `${purpose} ${limit}` : limit,
+            }
 
   const stats = result?.columns.length
     ? [
@@ -69,7 +92,7 @@ export function QueryResult({ database, sql, blocked, state, onRun, onCancel, vi
 
   return (
     <OutputPanel
-      title="Resultado"
+      title={title}
       description={description}
       editorLabel="Linhas devolvidas pelo banco"
       text={text}

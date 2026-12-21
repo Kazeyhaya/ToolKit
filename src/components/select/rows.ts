@@ -1,4 +1,4 @@
-/** Alterações nas listas de "Gerar SELECT". */
+/** Alterações nas listas de "Gerar SQL". */
 
 export const changeRow = <T extends { id: number }>(rows: T[], id: number, changes: Partial<T>): T[] =>
   rows.map((row) => (row.id === id ? { ...row, ...changes } : row))

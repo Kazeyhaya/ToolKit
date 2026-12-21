@@ -77,7 +77,7 @@ const createDates = (): DatesState => ({
   unit: 'days',
 })
 
-/** Estado de "Gerar SELECT", "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
+/** Estado de "Gerar SQL", "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
 export function useUtilityTools() {
   const [select, updateSelect] = useToolState(createSelect)
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)

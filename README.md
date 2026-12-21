@@ -6,7 +6,7 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 
 | Ferramenta | Entrada | Saída |
 | --- | --- | --- |
-| **Gerar SELECT** | Um formulário com tabela, colunas e condições | O `SELECT` pronto, com `TRIM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` e limite |
+| **Gerar SQL** | O comando, a tabela, as colunas e as condições | `SELECT` com `TRIM`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY` e limite, ou `UPDATE`, `INSERT` e `DELETE` |
 | **Lista para IN** | Códigos, um por linha ou separados por vírgula | `IN (...)`, `WHERE`, `AND` ou `SELECT` completo, em blocos de até 1000 códigos |
 | **UPDATE por código** | Código e valor, ou código e NCM em qualquer ordem | Um `UPDATE` por linha, ou um só com `CASE` ou `JOIN` + `VALUES` |
 | **Formatar SQL** | Um SQL bagunçado | O mesmo SQL organizado |
@@ -27,7 +27,7 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 
 **Validação:** códigos com letra, espaço no meio ou mais de 5 dígitos ficam fora do script, com a linha destacada. A faixa abaixo do editor mostra itens, duplicados removidos e inválidos. A área **Conferência** explica cada caso; clique no número de uma linha para ir até ela, ou no título para recolher a área, que continua mostrando o total de erros.
 
-**Gerar SELECT** monta a consulta enquanto o formulário é preenchido. O que ele decide sozinho:
+**Gerar SQL** monta o comando enquanto o formulário é preenchido. No alto, escolha `SELECT`, `UPDATE`, `INSERT` ou `DELETE`; a tabela e as condições continuam ao trocar, para conferir com `SELECT` e depois alterar. O que ele decide sozinho:
 
 - **Tipo do valor:** **Texto** sai entre aspas, **Número** sem aspas (`10,5` vira `10.5`), **Código** completa os zeros à esquerda conforme os parâmetros, **Data** usa o formato do banco e **Coluna** sai como foi digitada, para comparar com outra coluna ou função. Letra em um campo de número bloqueia a cópia.
 - **TRIM:** vale por coluna, nas condições também. A coluna mantém o nome (`TRIM(c_descri) AS c_descri`). No SQL Server sai `LTRIM(RTRIM())`, porque `TRIM` só existe a partir de 2017.
@@ -35,10 +35,12 @@ Monta consultas SQL em um formulário, gera scripts a partir de dados colados do
 - **E com OU:** os parênteses ficam escritos, e a tela pergunta qual ligação é avaliada primeiro.
 - **LIKE:** `%` e `_` digitados no valor são procurados como texto, com `ESCAPE`.
 - **Limite:** `LIMIT`, `TOP` ou `FETCH`, conforme o banco.
+- **UPDATE e INSERT:** cada coluna recebe um valor com o mesmo tipo das condições, mais **Expressão** (`n_estoque + 1`) e **Nulo**. Texto em branco grava `''`. Coluna repetida bloqueia a cópia.
+- **Segurança:** `UPDATE` e `DELETE` sem `WHERE` ficam bloqueados até marcar **Alterar todas as linhas** ou **Apagar todas as linhas**. **SELECT de conferência** põe antes um `SELECT` com o mesmo `WHERE`, e **Dentro de uma transação** abre a transação e deixa `ROLLBACK` e `COMMIT` comentados no fim.
 
 Prefixos, sufixos e delimitadores valem só para nomes; uma expressão, como `n_preco * 2`, sai como foi escrita. Não há campo próprio para `JOIN`: escreva-o no campo **Tabela**.
 
-**Executar**, no **Gerar SELECT**, só aparece no servidor da empresa, onde o serviço do banco está instalado (`server/`, instruções em `server/README.md`). O resultado vem em grade, com **Baixar .xlsx** e **Copiar tabela**. O serviço roda cada comando em uma transação somente leitura, um comando por vez, com limite de linhas e de tempo, e usa um usuário do banco que só tem permissão de leitura. A senha fica no servidor: nem o site nem o GitHub a conhecem. Na Vercel e no `npm run dev`, o botão não aparece.
+**Executar**, no **Gerar SQL**, só aparece no servidor da empresa, onde o serviço do banco está instalado (`server/`, instruções em `server/README.md`). O resultado vem em grade, com **Baixar .xlsx** e **Copiar tabela**. O serviço roda cada comando em uma transação somente leitura, um comando por vez, com limite de linhas e de tempo, e usa um usuário do banco que só tem permissão de leitura. A senha fica no servidor: nem o site nem o GitHub a conhecem. No `UPDATE` e no `DELETE`, ele roda só o `SELECT` de conferência e mostra as linhas que seriam alteradas ou apagadas; o `INSERT` não tem **Executar**. Na Vercel e no `npm run dev`, o botão não aparece.
 
 **UPDATE com segurança:** copiar e baixar ficam bloqueados enquanto falta o "Campo do valor". O botão **Gerar SELECT de conferência** mostra as linhas que seriam alteradas, e **Envolver em transação** abre um `BEGIN TRAN` e deixa `ROLLBACK` e `COMMIT` comentados para você escolher.
 
@@ -163,7 +165,7 @@ src/
     editor/             Entrada dos dados e SQL gerado
       codemirror/         Configuração do editor: atalhos, tema e destaques
     compare/            "Comparar listas", com as abas de listas e de colunas
-    select/             "Gerar SELECT"
+    select/             "Gerar SQL"
     excel/              "SQL e Excel"
     xml/                "Validar XML"
     nfe/                "NF-e Toolkit" e área "Chave de acesso"

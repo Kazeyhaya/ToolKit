@@ -17,7 +17,7 @@ import {
 } from './options'
 import { splitList } from './splitList'
 
-/** Junta o que foi preenchido em "Gerar SELECT" em um comando, já organizado. */
+/** Junta o que foi preenchido em "Gerar SQL" em um SELECT, já organizado. */
 export function buildSelect(options: SelectOptions, settings: Settings): GenerationResult {
   if (!options.table.trim()) return { sql: '', stats: [], issues: [] }
 
@@ -39,7 +39,7 @@ export function buildSelect(options: SelectOptions, settings: Settings): Generat
     tail,
   ]
   const issues = [
-    ...checkNames(options, settings),
+    ...checkNames(options.table, options.columns.map(({ name }) => name), settings),
     ...where.issues,
     ...grouping.issues,
     ...order.issues,
@@ -59,7 +59,7 @@ export function buildSelect(options: SelectOptions, settings: Settings): Generat
   }
 }
 
-const unique = (issues: Issue[]) =>
+export const unique = (issues: Issue[]) =>
   issues.filter(({ message }, index) => issues.findIndex((other) => other.message === message) === index)
 
 /* ---------- Nomes ---------- */
@@ -72,7 +72,7 @@ const isName = (text: string) => PATH.test(text)
 
 export type Writer = ReturnType<typeof createWriter>
 
-function createWriter({ database, naming }: Settings) {
+export function createWriter({ database, naming }: Settings) {
   const { dialect, quoteIdentifiers } = database
   const write = (kind: 'table' | 'column', text: string) => {
     const name = text.trim()
@@ -93,13 +93,14 @@ function createWriter({ database, naming }: Settings) {
   }
 }
 
-function checkNames({ table, columns }: SelectOptions, { database }: Settings): Issue[] {
+/** Confere a tabela e as colunas. Cada coluna pode ter vários nomes separados por vírgula. */
+export function checkNames(table: string, columns: string[], { database }: Settings): Issue[] {
   const check = (label: string, name: string) =>
     // Espaço ou parêntese indicam uma expressão, um JOIN ou uma subconsulta.
     !name || name === '*' || /[\s()*+/|']/.test(name) ? [] : checkIdentifier(label, name, database.quoteIdentifiers)
   return [
     ...check('Tabela', table.trim()),
-    ...columns.flatMap(({ name }) => splitList(name).flatMap((item) => check('Coluna', item))),
+    ...columns.flatMap((name) => splitList(name).flatMap((item) => check('Coluna', item))),
   ]
 }
 
@@ -172,7 +173,7 @@ const isSame = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toL
 
 /* ---------- WHERE ---------- */
 
-function buildWhere(options: SelectOptions, writer: Writer, settings: Settings): Built & { count: number } {
+export function buildWhere(options: SelectOptions, writer: Writer, settings: Settings): Built & { count: number } {
   const { conditions, binding, ignoreCase } = options
   const used = conditions.filter((condition) => !isBlankCondition(condition))
   const built = used.map((condition) => ({

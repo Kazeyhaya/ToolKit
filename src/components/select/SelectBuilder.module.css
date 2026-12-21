@@ -208,3 +208,79 @@ span.joiner {
     overflow: visible;
   }
 }
+
+/* Coluna = valor, no SET e no INSERT. */
+.assignRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.assignRow .name {
+  flex: 1 1 90px;
+  width: 0;
+  min-width: 0;
+}
+
+.assignRow .kind {
+  flex: none;
+  width: 110px;
+}
+
+.assignRow .value {
+  flex: 1.4 1 90px;
+  width: 0;
+  min-width: 0;
+}
+
+.equals {
+  flex: none;
+  color: var(--muted);
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.command {
+  padding: 12px 16px;
+}
+
+/* Quatro comandos com o mesmo peso, ocupando a largura do formulário. */
+.command [role='radiogroup'] {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+}
+
+.command [role='radiogroup'] span {
+  min-height: 32px;
+  padding-inline: 8px;
+  font-size: 0.93rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@container (max-width: 430px) {
+  .assignRow {
+    flex-wrap: wrap;
+  }
+
+  .assignRow .name {
+    flex-basis: calc(100% - 60px);
+  }
+
+  .assignRow .kind {
+    order: 1;
+    margin-left: 18px;
+  }
+
+  .assignRow .value {
+    order: 2;
+    flex-basis: calc(100% - 140px);
+  }
+
+  .assignRow + .assignRow {
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+}

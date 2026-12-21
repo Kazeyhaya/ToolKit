@@ -14,18 +14,19 @@ export interface ToolHelp {
  */
 export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
   select: {
-    when: 'Você quer consultar uma tabela sem escrever o SQL à mão.',
+    when: 'Você quer consultar, alterar, incluir ou apagar linhas sem escrever o SQL à mão.',
     steps: [
+      'Escolha o comando: SELECT, UPDATE, INSERT ou DELETE.',
       'Escreva a tabela e as colunas. Dá para colar várias de uma vez.',
       'Em Condições, escolha a comparação e o tipo do valor.',
       'Confira os avisos embaixo e clique em Copiar SQL.',
     ],
     tips: [
       'Texto sai entre aspas e Número sem. Código completa os zeros: 7349 vira \'07349\'.',
-      'TRIM tira os espaços das pontas. Use só em colunas de texto.',
+      'UPDATE e DELETE sem WHERE só saem marcando a opção em Segurança.',
+      'A tabela e as condições continuam ao trocar de comando: confira com SELECT e depois troque.',
       'Ao somar ou contar, as outras colunas entram sozinhas no GROUP BY.',
-      'Para juntar tabelas, escreva o JOIN no campo Tabela.',
-      'No servidor da empresa, Executar mostra as linhas do banco de teste, só para leitura.',
+      'No servidor da empresa, Executar mostra as linhas no banco de teste, só para leitura.',
     ],
   },
   in: {
@@ -212,6 +213,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
 /** "Preciso de…", no alto da página de ajuda. */
 export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Montar uma consulta no banco', mode: 'select' },
+  { need: 'Montar um UPDATE, INSERT ou DELETE', mode: 'select' },
   { need: 'Consultar vários códigos no banco', mode: 'in' },
   { need: 'Gravar no banco o que está na planilha', mode: 'update' },
   { need: 'Entender um SQL bagunçado', mode: 'format' },

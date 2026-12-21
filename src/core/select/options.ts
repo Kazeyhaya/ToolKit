@@ -1,4 +1,6 @@
-/** O que é preenchido em "Gerar SELECT". */
+/** O que é preenchido em "Gerar SQL". */
+
+export type SqlCommand = 'select' | 'update' | 'insert' | 'delete'
 
 export type ColumnFunction = 'none' | 'upper' | 'count' | 'countDistinct' | 'sum' | 'avg' | 'min' | 'max'
 
@@ -36,6 +38,17 @@ export interface SelectCondition {
   valueTo: string
 }
 
+/** Coluna que recebe um valor: no SET do UPDATE ou na lista do INSERT. */
+export interface Assignment {
+  id: number
+  column: string
+  kind: AssignKind
+  value: string
+}
+
+/** "null" grava NULL, sem valor. */
+export type AssignKind = ValueKind | 'null'
+
 export interface SelectOrder {
   id: number
   column: string
@@ -43,6 +56,7 @@ export interface SelectOrder {
 }
 
 export interface SelectOptions {
+  command: SqlCommand
   table: string
   tableAlias: string
   distinct: boolean
@@ -58,6 +72,14 @@ export interface SelectOptions {
   /** 0 = todas as linhas. */
   limit: number
   offset: number
+  /** SET do UPDATE e colunas do INSERT. */
+  assignments: Assignment[]
+  /** Confirma um UPDATE ou DELETE sem WHERE. */
+  allRows: boolean
+  /** Abre uma transação antes e deixa ROLLBACK e COMMIT no fim. */
+  transaction: boolean
+  /** Um SELECT com o mesmo WHERE antes do UPDATE ou DELETE, para ver as linhas. */
+  preview: boolean
 }
 
 let lastId = 0
@@ -83,6 +105,14 @@ export const newCondition = (changes: Partial<SelectCondition> = {}): SelectCond
   id: ++lastId,
 })
 
+export const newAssignment = (changes: Partial<Assignment> = {}): Assignment => ({
+  column: '',
+  kind: 'text',
+  value: '',
+  ...changes,
+  id: ++lastId,
+})
+
 export const newOrder = (changes: Partial<SelectOrder> = {}): SelectOrder => ({
   column: '',
   descending: false,
@@ -90,7 +120,8 @@ export const newOrder = (changes: Partial<SelectOrder> = {}): SelectOrder => ({
   id: ++lastId,
 })
 
-export const createSelect = (): SelectOptions => ({
+export const createSelect = (command: SqlCommand = 'select'): SelectOptions => ({
+  command,
   table: '',
   tableAlias: '',
   distinct: false,
@@ -103,9 +134,41 @@ export const createSelect = (): SelectOptions => ({
   order: [newOrder()],
   limit: 0,
   offset: 0,
+  assignments: [newAssignment()],
+  allRows: false,
+  transaction: false,
+  preview: false,
 })
 
-export const createExample = (): SelectOptions => ({
+const EXAMPLES: Record<Exclude<SqlCommand, 'select'>, () => SelectOptions> = {
+  update: () => ({
+    ...createSelect('update'),
+    table: 'a_produt',
+    assignments: [newAssignment({ column: 'c_codncm', value: '02013000' })],
+    conditions: [newCondition({ column: 'c_codigo', operator: 'in', kind: 'code', value: '7349, 389, 15' })],
+    preview: true,
+  }),
+  insert: () => ({
+    ...createSelect('insert'),
+    table: 'a_produt',
+    assignments: [
+      newAssignment({ column: 'c_codigo', kind: 'code', value: '7349' }),
+      newAssignment({ column: 'c_descri', value: 'Arroz branco tipo 1 5kg' }),
+      newAssignment({ column: 'c_codncm', value: '10063021' }),
+    ],
+  }),
+  delete: () => ({
+    ...createSelect('delete'),
+    table: 'a_produt',
+    conditions: [newCondition({ column: 'c_codigo', kind: 'code', value: '7349' })],
+    preview: true,
+  }),
+}
+
+export const createExample = (command: SqlCommand = 'select'): SelectOptions =>
+  command === 'select' ? createSelectExample() : EXAMPLES[command]()
+
+const createSelectExample = (): SelectOptions => ({
   ...createSelect(),
   table: 'a_produt',
   columns: [
@@ -136,6 +199,9 @@ export const isList = (operator: Operator) => operator === 'in' || operator === 
 
 /** LIKE só compara textos, qualquer que seja o tipo escolhido antes. */
 export const kindOf = ({ operator, kind }: SelectCondition): ValueKind => (isLike(operator) ? 'text' : kind)
+
+/** A linha ainda não foi usada. */
+export const isBlankAssignment = ({ column, value }: Assignment) => !column.trim() && !value.trim()
 
 /** A linha ainda não foi usada. */
 export const isBlankCondition = ({ column, value, valueTo }: SelectCondition) =>

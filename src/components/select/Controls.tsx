@@ -4,7 +4,7 @@ import fields from '../ui/Fields.module.css'
 import type { SelectOption } from '../ui/SelectField'
 import styles from './SelectBuilder.module.css'
 
-/** Controles das linhas de "Gerar SELECT": sem rótulo à vista, com o nome para leitores de tela. */
+/** Controles das linhas de "Gerar SQL": sem rótulo à vista, com o nome para leitores de tela. */
 
 interface CellInputProps {
   label: string

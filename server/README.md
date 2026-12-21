@@ -3,7 +3,7 @@
 Passo a passo para instalar o ToolKit em um servidor Linux com nginx. São três partes:
 
 1. O site, que é só um conjunto de arquivos.
-2. O serviço do banco, que faz o botão **Executar** do **Gerar SELECT** funcionar.
+2. O serviço do banco, que faz o botão **Executar** do **Gerar SQL** funcionar.
 3. O link da planilha de **Versões**.
 
 O serviço é um arquivo só, `toolkit-api.mjs`, sem dependências. Ele precisa do Node.js 18 ou mais recente no servidor. Para conferir a versão, rode `node -v`.

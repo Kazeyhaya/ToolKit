@@ -102,15 +102,15 @@ const separatorsOf = ({ kind, value }: SelectCondition) =>
   kind === 'number' && /[;\t\r\n]/.test(value) ? ';\t\r\n' : ',;\t\r\n'
 
 /** Em texto, os espaços das pontas fazem parte do valor. Aspas em volta são sobra do SQL. */
-function cleanValue(value: string, kind: string): string {
+export function cleanValue(value: string, kind: string): string {
   const quoted = /^\s*'((?:[^']|'')*)'\s*$/.exec(value)
   if (quoted && kind !== 'expression') return quoted[1].replaceAll("''", "'")
   return value.trim() === '' || kind !== 'text' ? value.trim() : value
 }
 
-type Reading = { literals: string[]; issues: Issue[] } | { error: string }
+export type Reading = { literals: string[]; issues: Issue[] } | { error: string }
 
-function readValues(values: string[], kind: string, { settings, writer }: Context): Reading {
+export function readValues(values: string[], kind: string, { settings, writer }: Pick<Context, 'settings' | 'writer'>): Reading {
   const dialect = DIALECTS[settings.database.dialect]
   const { codes } = settings
   switch (kind) {
