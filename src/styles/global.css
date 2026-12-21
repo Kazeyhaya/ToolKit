@@ -75,9 +75,12 @@ dd {
   }
 }
 
-/* Lido por leitores de tela, invisível na página. A área que rola em volta precisa de position: relative. */
+/* Lido por leitores de tela, invisível na página. Fica no canto de cima: no lugar do texto, dentro de uma área que
+   rola sem position: relative, escaparia do corte e esticaria a página com um espaço vazio. */
 .sr-only {
   position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
