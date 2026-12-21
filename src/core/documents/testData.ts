@@ -3,6 +3,8 @@ import { DIALECTS } from '../dialects'
 import { formatCpf } from '../nfe/accessKey'
 import { toLiteral } from '../sql'
 import { columnName, DEFAULT_TABLE, targetOf, type InsertTargets } from './insertTargets'
+import { gtinDigit } from './gtin'
+import { generateIe } from './ie'
 import { NCMS, PRODUCTS, type Product, type ProductGroup } from './products'
 import { cnpjDigits, cpfDigits } from '../xml/documents'
 
@@ -193,18 +195,21 @@ function createRow(random: Random, kind: Exclude<TestDataKind, ProductKind>, opt
     case 'company': {
       const owner = random.pick(LAST_NAMES)
       const business = random.pick(BUSINESSES)
+      const cnpj = createCnpj(random, options)
+      const contact = createContact(random, options, `contato ${owner}`)
       return {
         razao_social: `${owner} ${business} Ltda`,
         nome_fantasia: `${business} ${owner}`,
-        cnpj: createCnpj(random, options),
-        ...createContact(random, options, `contato ${owner}`),
+        cnpj,
+        // Válida pela regra do estado do endereço, como a SEFAZ confere na nota.
+        inscricao_estadual: generateIe(contact.uf, (count) => random.chars(count)),
+        ...contact,
       }
     }
   }
 }
 
-const formatNcm = (ncm: string, { ncmDots }: TestDataOptions) =>
-  ncmDots ? ncm.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3') : ncm
+const formatNcm = (ncm: string, { ncmDots }: TestDataOptions) => (ncmDots ? ncm.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1.$2.$3') : ncm)
 
 /** Produtos ou NCMs do grupo escolhido, ou de todos. */
 export function catalogOf(kind: ProductKind, group: TestDataOptions['group']): Product[] {
@@ -220,9 +225,12 @@ function createProducts(random: Random, options: TestDataOptions, catalog: Produ
     const { name, ncm, unit, group, price } = products[index % products.length]
     if (options.kind === 'ncm') return { ncm: formatNcm(ncm, options), descricao: name, grupo: group }
     const value = `${random.between(price[0], price[1] - 1)}.${twoDigits(random.between(0, 99))}`
+    // 789 é o prefixo do Brasil. O dígito confere, mas o número pode ser de um produto real.
+    const barcode = `789${random.chars(9)}`
     return {
       codigo: String(firstCode + index).padStart(5, '0'),
       descricao: name,
+      ean: barcode + gtinDigit(barcode),
       ncm: formatNcm(ncm, options),
       unidade: unit,
       preco: options.format === 'table' ? value.replace('.', ',') : value,

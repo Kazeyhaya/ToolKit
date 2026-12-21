@@ -1,0 +1,74 @@
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+.search {
+  padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Código e botão na primeira coluna; a descrição completa ao lado. */
+.result {
+  display: grid;
+  grid-template-columns: 96px 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 8px;
+  padding: 8px 16px;
+}
+
+.result + .result {
+  border-top: 1px solid var(--line);
+}
+
+.code {
+  font-family: var(--mono);
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.path {
+  padding-top: 6px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.source {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.93rem;
+}
+
+@media (max-width: 1023px) {
+  .content {
+    flex: none;
+  }
+
+  .results {
+    max-height: 640px;
+  }
+}
+
+@media (max-width: 520px) {
+  .result {
+    grid-template-columns: 1fr 32px;
+  }
+
+  .path {
+    grid-column: 1 / -1;
+    padding-top: 0;
+  }
+}

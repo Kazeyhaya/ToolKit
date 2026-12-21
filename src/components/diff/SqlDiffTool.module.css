@@ -1,0 +1,55 @@
+/* Os dois SQLs lado a lado em cima; as diferenças embaixo, na largura toda. */
+.compare {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+.legend {
+  display: flex;
+  align-self: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 0.9rem;
+}
+
+.legend span {
+  padding: 3px 8px;
+  border-radius: var(--radius);
+}
+
+.removed {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.added {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+@media (max-width: 1023px) {
+  .compare {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 280px;
+  }
+
+  .compare > :last-child {
+    height: 460px;
+  }
+}

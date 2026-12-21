@@ -27,6 +27,7 @@ export function OrderRows({ order, focusedId, onChange, onAdd }: OrderRowsProps)
               label={`Ordenação ${index + 1}: coluna`}
               className={styles.name}
               placeholder="coluna ou apelido"
+              isColumn
               value={item.column}
               focused={item.id === focusedId}
               onChange={(column) => change({ column })}

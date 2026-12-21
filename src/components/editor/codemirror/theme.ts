@@ -28,6 +28,8 @@ export const editorTheme = EditorView.theme({
   '.cm-gutterElement.cm-invalidLine': { color: 'var(--danger)', fontWeight: '700' },
   '.cm-line.cm-warningLine, .cm-gutterElement.cm-warningLine': { backgroundColor: 'var(--warning-soft)' },
   '.cm-gutterElement.cm-warningLine': { color: 'var(--warning)' },
+  '.cm-line.cm-addedLine, .cm-gutterElement.cm-addedLine': { backgroundColor: 'var(--success-soft)' },
+  '.cm-gutterElement.cm-addedLine': { color: 'var(--success)', fontWeight: '700' },
   '.cm-lineNote': {
     margin: '1px 0 4px',
     padding: '3px 10px',

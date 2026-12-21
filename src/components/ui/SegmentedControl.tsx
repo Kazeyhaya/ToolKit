@@ -17,12 +17,7 @@ interface SegmentedControlProps<T extends string> {
 }
 
 /** Escolha única entre poucas opções, sempre visíveis. */
-export function SegmentedControl<T extends string>({
-  label,
-  options,
-  value,
-  onChange,
-}: SegmentedControlProps<T>) {
+export function SegmentedControl<T extends string>({ label, options, value, onChange }: SegmentedControlProps<T>) {
   const name = useId()
   return (
     <div className={styles.group} role="radiogroup" aria-label={label}>
@@ -35,7 +30,7 @@ export function SegmentedControl<T extends string>({
             checked={option.value === value}
             onChange={() => onChange(option.value)}
           />
-          <span>{option.icon ? <Icon name={option.icon} /> : option.label}</span>
+          <span data-text={!option.icon || undefined}>{option.icon ? <Icon name={option.icon} /> : option.label}</span>
         </label>
       ))}
     </div>

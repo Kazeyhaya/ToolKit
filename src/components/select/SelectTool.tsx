@@ -2,7 +2,8 @@ import { useMemo } from 'react'
 import { buildSql, COMMAND_NAMES } from '../../core/select/buildCommand'
 import type { SelectOptions, SqlCommand } from '../../core/select/options'
 import type { Settings } from '../../core/settings'
-import { useDatabaseStatus, useQuery } from '../../hooks/useDatabase'
+import { checkSchema, columnsOf } from '../../core/database/schemaCheck'
+import { useDatabaseSchema, useDatabaseStatus, useQuery } from '../../hooks/useDatabase'
 import type { EditorToolProps } from '../editor/editorTool'
 import { OutputPanel } from '../editor/OutputPanel'
 import { ResultSummary } from '../summary/ResultSummary'
@@ -34,6 +35,14 @@ export function SelectTool({ settings, state, onChange, summary, outputView, onO
   // Só no servidor da empresa: lá o serviço do banco responde em /api.
   const database = useDatabaseStatus()
   const query = useQuery()
+  const schema = useDatabaseSchema(database)
+  const schemaIssues = useMemo(() => (schema ? checkSchema(state, schema, settings) : []), [schema, state, settings])
+  // Colunas repetidas em um JOIN aparecem uma vez só na lista.
+  const suggestions = useMemo(() => {
+    if (!schema) return undefined
+    const columns = columnsOf(schema, state, settings)
+    return { tables: schema.tables, columns: [...new Map(columns.map((column) => [column.name, column])).values()] }
+  }, [schema, state, settings])
 
   const sqlPanel = (
     <OutputPanel
@@ -59,7 +68,7 @@ export function SelectTool({ settings, state, onChange, summary, outputView, onO
   return (
     <>
       <div className={styles.panels}>
-        <SelectBuilder options={state} onChange={onChange} />
+        <SelectBuilder options={state} onChange={onChange} suggestions={suggestions} />
         {database && command !== 'insert' ? (
           <div className={styles.output}>
             {sqlPanel}
@@ -84,7 +93,7 @@ export function SelectTool({ settings, state, onChange, summary, outputView, onO
           sqlPanel
         )}
       </div>
-      <ResultSummary {...summary} sources={[{ issues: result.issues, onSelectLine: () => {} }]} />
+      <ResultSummary {...summary} sources={[{ issues: [...result.issues, ...schemaIssues], onSelectLine: () => {} }]} />
     </>
   )
 }

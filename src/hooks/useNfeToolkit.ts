@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export type NfeTool = 'key' | 'list' | 'danfe'
+export type NfeTool = 'key' | 'list' | 'danfe' | 'rejection'
 
 export interface NfeState {
   tool: NfeTool
@@ -12,9 +12,11 @@ export interface NfeState {
   onlyValid: boolean
   /** Nota escolhida no analisador e na visualização, quando o XML é um lote. */
   invoice: number
+  /** Código ou texto procurado em Rejeições. */
+  rejection: string
 }
 
-const INITIAL: NfeState = { tool: 'key', key: null, list: '', dedupe: false, onlyValid: false, invoice: 0 }
+const INITIAL: NfeState = { tool: 'key', key: null, list: '', dedupe: false, onlyValid: false, invoice: 0, rejection: '' }
 
 /** Estado do "NF-e Toolkit". Fica só na memória: dados fiscais não são salvos no navegador. */
 export function useNfeToolkit() {

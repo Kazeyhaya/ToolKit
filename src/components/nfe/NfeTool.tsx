@@ -6,6 +6,7 @@ import { DanfeViewer } from './DanfeViewer'
 import { KeyAnalyzer } from './KeyAnalyzer'
 import { KeyFormatter } from './KeyFormatter'
 import styles from './NfeTool.module.css'
+import { RejectionLookup } from './RejectionLookup'
 
 const PANEL_ID = 'nfe-toolkit'
 
@@ -13,6 +14,7 @@ const TOOLS: { value: NfeToolName; label: string }[] = [
   { value: 'key', label: 'Analisador de chave' },
   { value: 'list', label: 'Formatador de chave' },
   { value: 'danfe', label: 'Visualizador DANFe' },
+  { value: 'rejection', label: 'Rejeições' },
 ]
 
 interface NfeToolProps {
@@ -75,6 +77,9 @@ export function NfeTool({ state, onChange, xml, onXmlChange, onOpenXmlTool, ...p
             onInvoiceChange={(invoice) => onChange({ invoice })}
             onOpenXmlTool={onOpenXmlTool}
           />
+        )}
+        {state.tool === 'rejection' && (
+          <RejectionLookup query={state.rejection} onQueryChange={(rejection) => onChange({ rejection })} />
         )}
       </div>
     </>

@@ -7,6 +7,7 @@ import styles from './ColumnCopy.module.css'
 const LABELS: Record<string, string> = {
   codigo: 'Código',
   descricao: 'Descrição',
+  ean: 'EAN',
   ncm: 'NCM',
   unidade: 'Unidade',
   preco: 'Preço',
@@ -14,6 +15,7 @@ const LABELS: Record<string, string> = {
   nome: 'Nome',
   cpf: 'CPF',
   cnpj: 'CNPJ',
+  inscricao_estadual: 'Inscrição estadual',
   nascimento: 'Nascimento',
   email: 'E-mail',
   telefone: 'Telefone',

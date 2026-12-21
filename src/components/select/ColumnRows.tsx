@@ -41,6 +41,7 @@ export function ColumnRows({ columns, focusedId, onChange, onAdd }: ColumnRowsPr
               label={`${name}: nome`}
               className={styles.name}
               placeholder={column.fn === 'count' ? 'todas as linhas' : 'coluna'}
+              isColumn
               value={column.name}
               focused={column.id === focusedId}
               onChange={(value) => change({ name: value })}

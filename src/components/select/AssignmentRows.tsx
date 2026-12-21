@@ -42,6 +42,7 @@ export function AssignmentRows({ assignments, focusedId, onChange, onAdd }: Assi
               label={`${name}: nome`}
               className={styles.name}
               placeholder="coluna"
+              isColumn
               value={assignment.column}
               focused={assignment.id === focusedId}
               onChange={(column) => change({ column })}

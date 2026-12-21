@@ -11,6 +11,8 @@ import { cleanText, DEFAULT_CLEAN_OPTIONS, type CleanOptions } from './texts/cle
 import { convertText } from './texts/convertText'
 import { md5, sha1, sha256 } from './texts/hashes'
 import { isCnpj, isCpf, UF_CODES } from './xml/documents'
+import { isGtin } from './documents/gtin'
+import { readIe } from './documents/ie'
 
 describe('Validar documentos', () => {
   const check = (text: string, options: Partial<DocumentOptions> = {}) =>
@@ -104,6 +106,13 @@ describe('Dados de teste', () => {
     expect(rows).toHaveLength(20)
     for (const row of rows) expect(row.split('\t')).toHaveLength(header.split('\t').length)
     expect(rows[0]).toContain('\tBelo Horizonte\tMG\t3106200')
+    const ie = header.split('\t').indexOf('inscricao_estadual')
+    expect(rows.every((row) => readIe(row.split('\t')[ie], 'MG').ok)).toBe(true)
+    const all = generate({ kind: 'company', amount: 300 })
+      .slice(1)
+      .map((row) => row.split('\t'))
+    const ufColumn = header.split('\t').indexOf('uf')
+    expect(all.filter((row) => !readIe(row[ie], row[ufColumn]).ok)).toEqual([])
 
     const inserts = generate({ format: 'insert', amount: 200, targets: { person: { table: 'a_client', columns: {} } } })
     expect(inserts[0]).toMatch(/^INSERT INTO a_client \(nome, cpf, nascimento, .*\) VALUES \('/)
@@ -127,8 +136,7 @@ describe('Dados de teste', () => {
 })
 
 describe('Produtos e NCM de teste', () => {
-  const generate = (options: Partial<TestDataOptions>) =>
-    generateTestData({ ...DEFAULT_TEST_DATA_OPTIONS, seed: 7, ...options })
+  const generate = (options: Partial<TestDataOptions>) => generateTestData({ ...DEFAULT_TEST_DATA_OPTIONS, seed: 7, ...options })
 
   it('usa NCMs de 8 dígitos, sem repetir produto na lista', () => {
     expect(PRODUCTS.every(({ ncm, price: [from, to] }) => /^\d{8}$/.test(ncm) && from < to)).toBe(true)
@@ -153,11 +161,14 @@ describe('Produtos e NCM de teste', () => {
   it('gera produtos com código, NCM e preço', () => {
     const { text, rows } = generate({ kind: 'product', amount: 200 })
     const [header, ...lines] = text.split('\n').map((line) => line.split('\t'))
-    expect(header).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco', 'grupo'])
+    expect(header).toEqual(['codigo', 'descricao', 'ean', 'ncm', 'unidade', 'preco', 'grupo'])
     expect(rows).toBe(200)
     expect(new Set(lines.map(([code]) => code)).size).toBe(200)
-    expect(lines.every(([code, , ncm, , price]) => /^\d{5}$/.test(code) && /^\d{8}$/.test(ncm) && /^\d+,\d{2}$/.test(price))).toBe(true)
-    expect(lines.every((line) => (PRODUCT_GROUPS as readonly string[]).includes(line[5]))).toBe(true)
+    expect(lines.every(([code, , , ncm, , price]) => /^\d{5}$/.test(code) && /^\d{8}$/.test(ncm) && /^\d+,\d{2}$/.test(price))).toBe(
+      true,
+    )
+    expect(lines.every((line) => (PRODUCT_GROUPS as readonly string[]).includes(line[6]))).toBe(true)
+    expect(lines.every((line) => isGtin(line[2]) && line[2].startsWith('789'))).toBe(true)
     expect(generate({ kind: 'product', amount: 1, format: 'insert' }).text).toMatch(/'\d+\.\d{2}'\);$/)
   })
 
@@ -171,12 +182,14 @@ describe('Produtos e NCM de teste', () => {
     }
     const { text, columns: names } = generate(options)
     expect(text).toMatch(/^INSERT INTO a_produt \(c_codigo, descricao, c_codncm\) VALUES \('\d{5}', '[^']+', '\d{8}'\);$/)
-    expect(names).toEqual(['codigo', 'descricao', 'ncm', 'unidade', 'preco', 'grupo'])
+    expect(names).toEqual(['codigo', 'descricao', 'ean', 'ncm', 'unidade', 'preco', 'grupo'])
     // A lista para o Excel e os outros tipos continuam com os nomes padrão.
-    expect(generate({ ...options, format: 'table' }).text).toMatch(/^codigo\tdescricao\tncm\tunidade\tpreco\tgrupo\n/)
+    expect(generate({ ...options, format: 'table' }).text).toMatch(/^codigo\tdescricao\tean\tncm\tunidade\tpreco\tgrupo\n/)
     // O grupo só entra no INSERT quando ganha um nome.
     const withGroup = { product: { table: 'a_produt', columns: { ...columns, grupo: 'c_grupo' } } }
-    expect(generate({ ...options, targets: withGroup }).text).toMatch(/^INSERT INTO a_produt \(c_codigo, descricao, c_codncm, c_grupo\)/)
+    expect(generate({ ...options, targets: withGroup }).text).toMatch(
+      /^INSERT INTO a_produt \(c_codigo, descricao, c_codncm, c_grupo\)/,
+    )
     expect(generate({ ...options, kind: 'ncm' }).text).toMatch(/^INSERT INTO tabela_teste \(ncm, descricao\)/)
     const empty = { ncm: '', descricao: '' }
     expect(generate({ ...options, kind: 'ncm', targets: { ncm: { table: 't', columns: empty } } }).text).toBe('')
@@ -207,8 +220,7 @@ describe('Produtos e NCM de teste', () => {
 })
 
 describe('Limpar texto', () => {
-  const clean = (text: string, options: Partial<CleanOptions> = {}) =>
-    cleanText(text, { ...DEFAULT_CLEAN_OPTIONS, ...options })
+  const clean = (text: string, options: Partial<CleanOptions> = {}) => cleanText(text, { ...DEFAULT_CLEAN_OPTIONS, ...options })
 
   it('arruma espaços, acentos e maiúsculas', () => {
     expect(clean('  João   da Silva \n\n AÇÚCAR').text).toBe('João da Silva\nAÇÚCAR')
@@ -273,7 +285,7 @@ describe('Codificar e decodificar', () => {
 
   it('codifica e decodifica URL', async () => {
     expect((await convertText('São Paulo & 10%', 'url-encode')).text).toBe('S%C3%A3o%20Paulo%20%26%2010%25')
-    expect((await convertText('S%C3%A3o+Paulo\n10%', 'url-decode'))).toMatchObject({
+    expect(await convertText('S%C3%A3o+Paulo\n10%', 'url-decode')).toMatchObject({
       text: 'São Paulo\n10%',
       issues: [{ level: 'error', lines: [2] }, { level: 'info' }],
     })
@@ -282,7 +294,7 @@ describe('Codificar e decodificar', () => {
 
   it('avisa da quebra de linha no fim do hash', async () => {
     expect((await convertText('a\n', 'md5')).issues[0].level).toBe('warning')
-    expect((await convertText('a', 'md5'))).toEqual({ text: '0cc175b9c0f1b6a831c399e269772661', issues: [] })
+    expect(await convertText('a', 'md5')).toEqual({ text: '0cc175b9c0f1b6a831c399e269772661', issues: [] })
   })
 })
 

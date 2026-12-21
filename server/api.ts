@@ -1,15 +1,17 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { isIP } from 'node:net'
-import type { DatabaseStatus, QueryResponse } from '../src/core/database/types'
+import type { DatabaseSchema, DatabaseStatus, QueryResponse } from '../src/core/database/types'
 import { ServiceError } from './postgres'
 
-/** As duas rotas do serviço: /api/status diz que ele existe, /api/query roda um comando. */
+/** As rotas do serviço: /api/status diz que ele existe, /api/schema lista tabelas e colunas, /api/query roda um comando. */
 
 export interface ApiOptions {
   status: DatabaseStatus
   /** Nomes pelos quais o servidor é acessado, além do IP. Ex.: toolkit.empresa.local */
   hosts: string[]
   run: (sql: string) => Promise<QueryResponse>
+  /** null quando o banco não respondeu. */
+  schema: () => Promise<DatabaseSchema | null>
   log: (line: string) => void
 }
 
@@ -62,7 +64,7 @@ async function readBody(request: IncomingMessage): Promise<string | null> {
 /** Uma linha só, para o registro: quem, quando, quanto tempo e o começo do SQL. */
 const summarize = (sql: string) => sql.replace(/\s+/g, ' ').trim().slice(0, 300)
 
-export function createApi({ status, hosts, run, log }: ApiOptions) {
+export function createApi({ status, hosts, run, schema, log }: ApiOptions) {
   let running = 0
 
   return async (request: IncomingMessage, response: ServerResponse) => {
@@ -72,6 +74,11 @@ export function createApi({ status, hosts, run, log }: ApiOptions) {
     if (path.endsWith('/api/status')) {
       if (request.method !== 'GET') return fail(response, 405, 'Use GET')
       return send(response, 200, status)
+    }
+    if (path.endsWith('/api/schema')) {
+      if (request.method !== 'GET') return fail(response, 405, 'Use GET')
+      const tables = await schema()
+      return tables ? send(response, 200, tables) : fail(response, 502, 'O banco não informou as tabelas')
     }
     if (!path.endsWith('/api/query')) return fail(response, 404, 'Rota desconhecida')
     // Exigir JSON obriga o navegador a pedir licença antes de um envio vindo de outro site, e o serviço não dá.

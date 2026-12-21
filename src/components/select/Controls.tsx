@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react'
+import { useContext, useEffect, useRef } from 'react'
 import { Button } from '../ui/Button'
 import fields from '../ui/Fields.module.css'
 import type { SelectOption } from '../ui/SelectField'
 import styles from './SelectBuilder.module.css'
+import { ColumnSuggestions } from './suggestions'
 
 /** Controles das linhas de "Gerar SQL": sem rótulo à vista, com o nome para leitores de tela. */
 
@@ -18,6 +19,8 @@ interface CellInputProps {
   /** Vários nomes colados de uma vez. Devolve true quando a linha cuidou deles. */
   onPasteText?: (text: string) => boolean
   onEnter?: () => void
+  /** Sugere as colunas do banco. */
+  isColumn?: boolean
 }
 
 export function CellInput({
@@ -30,8 +33,10 @@ export function CellInput({
   onChange,
   onPasteText,
   onEnter,
+  isColumn,
 }: CellInputProps) {
   const ref = useRef<HTMLInputElement>(null)
+  const columnList = useContext(ColumnSuggestions)
   useEffect(() => {
     if (focused) ref.current?.focus()
   }, [focused])
@@ -44,6 +49,7 @@ export function CellInput({
       aria-label={label}
       value={value}
       placeholder={placeholder}
+      list={isColumn ? columnList : undefined}
       disabled={disabled}
       spellCheck={false}
       autoComplete="off"

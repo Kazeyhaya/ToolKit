@@ -60,6 +60,24 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     steps: ['Cole o SQL.', 'Escolha o banco de dados e o estilo em Parâmetros.', 'Copie o resultado.'],
     tips: ['Só mudam espaços, quebras de linha e maiúsculas. Se algo mais fosse mudar, nada é gerado.'],
   },
+  templates: {
+    when: 'Você vai repetir um script conhecido, como trocar um NCM que deixou de existir ou copiar a tributação de um produto.',
+    steps: ['Escolha o script.', 'Preencha a tabela, as colunas e os valores.', 'Copie o script e execute no banco.'],
+    tips: [
+      'Os scripts que alteram dados já vêm com o SELECT de conferência e a transação.',
+      'Copiar a tabela antes guarda uma cópia com a data no nome, que fica mesmo com ROLLBACK.',
+      'O banco, os zeros dos códigos e os prefixos seguem os Parâmetros.',
+    ],
+  },
+  sqldiff: {
+    when: 'Você tem duas versões de um SQL e quer saber o que mudou, como antes e depois de uma alteração.',
+    steps: ['Cole a primeira versão em SQL A e a segunda em SQL B.', 'Veja as diferenças embaixo: em vermelho o que só está no A, em verde o que só está no B.'],
+    tips: [
+      'Organizar antes de comparar deixa os dois do mesmo jeito: espaços e quebras de linha não contam.',
+      'Só as mudanças esconde os trechos iguais e deixa duas linhas em volta de cada mudança.',
+      'Serve para qualquer texto: desmarque Organizar para comparar como foi colado.',
+    ],
+  },
   excel: {
     when: 'Você quer gerar um comando por linha da planilha, ou entender uma fórmula que monta SQL.',
     steps: [
@@ -103,15 +121,45 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
   },
   nfe: {
-    when: 'Você tem uma chave de acesso, ou quer ver uma nota sem abrir outro programa.',
+    when: 'Você tem uma chave de acesso, quer ver uma nota sem abrir outro programa, ou entender um cStat.',
     steps: [
       'Analisador de chave: cole a chave para ver UF, data, emitente, série e número.',
       'Formatador de chave: cole um texto com várias chaves para receber uma por linha.',
       'Visualizador DANFe: mostra na tela a nota do XML.',
+      'Rejeições: escreva o cStat ou cole a mensagem da SEFAZ para ver o texto oficial.',
     ],
     tips: [
       'O XML é o mesmo de Validar XML: não precisa colar de novo.',
       'A visualização não é um DANFE e não tem validade fiscal.',
+      'Um mesmo cStat pode ter outro texto em outro serviço, como eventos. Confira qual serviço devolveu.',
+    ],
+  },
+  taxes: {
+    when: 'Você quer conferir os impostos de um item, ou ver o que muda na nota quando um valor muda.',
+    steps: [
+      'Um item: escolha o ano, preencha os valores como estão no XML e compare cada campo calculado.',
+      'Recalcular a nota: mude a quantidade, o preço, o desconto ou a alíquota de um item do XML de Validar XML.',
+      'Veja o antes e o depois de cada imposto, dos totais e do pagamento, e confira o XML novo em Validar XML.',
+    ],
+    tips: [
+      'A SEFAZ aceita diferença de até R$ 0,01 em cada valor.',
+      'A tabela 2026 × 2027 mostra o mesmo item nos dois anos: em 2027, PIS e COFINS acabam e a CBS sobe.',
+      'O recálculo usa a conta que o próprio XML já fazia, como o PIS com ou sem o ICMS na base.',
+      'Mudar o XML invalida a assinatura: o sistema precisa gerar a nota de novo com os valores certos.',
+    ],
+  },
+  ncm: {
+    when: 'Você precisa achar o NCM de um produto, ou conferir os NCMs de um cadastro antes de emitir notas.',
+    steps: [
+      'Procurar: escreva o começo do código ou palavras da descrição.',
+      'Conferir lista: cole a coluna de NCM da planilha.',
+      'Copie o resultado: o NCM, a situação e a descrição completa.',
+    ],
+    tips: [
+      'A tabela é a vigente do Siscomex, com a data no alto. Ela é atualizada a cada nova versão do site.',
+      'Um "Outros" só faz sentido com o caminho: a descrição mostra a posição e os níveis acima.',
+      'NCM com 7 números perdeu o zero no Excel e é completado, com aviso.',
+      'A tributação de cada NCM não é conferida aqui.',
     ],
   },
   cnpj: {
@@ -123,9 +171,9 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
     ],
   },
   documents: {
-    when: 'Você vai importar clientes, ou quer achar um cadastro com CPF ou CNPJ errado.',
+    when: 'Você vai importar um cadastro, ou quer achar CPF, CNPJ, Inscrição Estadual ou código de barras errado.',
     steps: [
-      'Cole a coluna de documentos, ou várias colunas da planilha.',
+      'Escolha o tipo de documento e cole a coluna, ou várias colunas da planilha.',
       'Veja a situação de cada um. Os inválidos mostram o motivo.',
       'Em Mostrar, escolha Só os inválidos para copiar o que precisa de correção.',
     ],
@@ -133,6 +181,8 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Só os dígitos são conferidos. Para saber se a empresa está ativa, use Consultar CNPJ.',
       'Os zeros à esquerda que o Excel apagou são completados, com um aviso.',
       'O CNPJ com letras também é aceito.',
+      'Na Inscrição Estadual, a UF pode vir em outra coluna da mesma linha. Sem ela, use o campo Estado.',
+      'No código de barras, o prefixo 2 é de uso interno da loja: na NF-e vai SEM GTIN.',
     ],
   },
   testdata: {
@@ -146,6 +196,7 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Use só em base de teste. Um número sorteado pode coincidir com um documento real.',
       'A cidade é sempre a capital do estado, com o código do IBGE. O CEP pode não existir nos Correios.',
       'Os produtos são inventados, mas os NCMs existem na tabela oficial. Nenhum se repete até a lista acabar.',
+      'O EAN e a Inscrição Estadual passam na conferência de dígitos. No INSERT, eles começam desmarcados.',
       'No INSERT, escreva a tabela e as colunas do seu sistema. Os nomes ficam salvos neste navegador.',
     ],
   },
@@ -216,13 +267,20 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Montar um UPDATE, INSERT ou DELETE', mode: 'select' },
   { need: 'Consultar vários códigos no banco', mode: 'in' },
   { need: 'Gravar no banco o que está na planilha', mode: 'update' },
+  { need: 'Trocar um NCM ou copiar a tributação de um produto', mode: 'templates' },
   { need: 'Entender um SQL bagunçado', mode: 'format' },
+  { need: 'Ver o que mudou entre dois SQLs', mode: 'sqldiff' },
   { need: 'Gerar comandos SQL dentro do Excel', mode: 'excel' },
   { need: 'Entender por que a nota foi rejeitada', mode: 'xml' },
+  { need: 'Saber o que quer dizer um cStat da SEFAZ', mode: 'nfe' },
   { need: 'Saber o que falta entre duas listas', mode: 'compare' },
   { need: 'Achar NCM com mais de um cClassTrib', mode: 'compare' },
+  { need: 'Achar ou conferir um NCM', mode: 'ncm' },
+  { need: 'Conferir o ICMS, a ST ou o IBS e a CBS de um item', mode: 'taxes' },
+  { need: 'Ver o efeito de mudar o valor de um produto na nota', mode: 'taxes' },
   { need: 'Preencher o cadastro de uma empresa', mode: 'cnpj' },
   { need: 'Achar CPF ou CNPJ errado', mode: 'documents' },
+  { need: 'Conferir Inscrição Estadual ou código de barras', mode: 'documents' },
   { need: 'Criar clientes para testar', mode: 'testdata' },
   { need: 'Levar um JSON para o Excel', mode: 'json' },
   { need: 'Abrir um conteúdo em Base64', mode: 'text' },

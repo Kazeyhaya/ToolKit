@@ -1,0 +1,70 @@
+/* O formulário à esquerda e o script à direita, como em "Gerar SQL". */
+.panels {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@container workspace (max-width: 700px) {
+  .panels {
+    grid-template: auto 420px / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .panels {
+    flex: none;
+    grid-template: auto 420px / minmax(0, 1fr);
+  }
+}
+
+.form {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.description {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 12px;
+}
+
+.codes {
+  min-height: 120px;
+  resize: vertical;
+  font-family: var(--mono);
+}
+
+/* Com o banco ligado, o script fica em cima e as linhas que ele atinge, embaixo. */
+.output {
+  display: grid;
+  grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .output {
+    grid-template-rows: 360px 460px;
+  }
+
+  .panels:has(.output) {
+    grid-template-rows: auto auto;
+  }
+}

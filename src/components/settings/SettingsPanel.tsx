@@ -20,6 +20,7 @@ import { XmlCheckGroup, XmlFormatGroup } from './XmlSettingsGroups'
 
 const DATABASE_USAGE: Partial<Record<Mode, DatabaseUsage>> = {
   select: 'select',
+  templates: 'select',
   format: 'format',
   excel: 'convert',
 }
@@ -105,7 +106,7 @@ export function SettingsPanel({
       <GroupStateContext value={groupState}>
         {/* A chave recria as seções ao trocar de ferramenta, para cada uma abrir do seu jeito. */}
         <div key={mode} className={styles.groups}>
-          {mode === 'select' && (
+          {(mode === 'select' || mode === 'templates') && (
             <>
               {database}
               {codes}

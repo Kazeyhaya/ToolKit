@@ -1,0 +1,114 @@
+.search {
+  padding: 4px 16px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.results {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 4px 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Número à esquerda, texto no meio e as ações à direita. */
+.result {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px 12px;
+  padding: 10px 16px;
+}
+
+.result + .result {
+  border-top: 1px solid var(--line);
+}
+
+.code {
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 32px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 5px;
+  min-width: 0;
+}
+
+.text {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.kind {
+  padding: 1px 6px;
+  border-radius: var(--radius-small);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.kind[data-kind='autorizacao'] {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.kind[data-kind='outro'] {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+.source {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.note {
+  color: var(--warning);
+  font-size: 0.88rem;
+}
+
+.alternatives summary {
+  width: fit-content;
+  color: var(--accent);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.alternatives ul {
+  display: flex;
+  font-weight: 400;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 1023px) {
+  .results {
+    max-height: 640px;
+  }
+}
+
+@media (max-width: 520px) {
+  .result {
+    grid-template-columns: 48px minmax(0, 1fr);
+  }
+
+  .actions {
+    grid-column: 2;
+  }
+}

@@ -35,3 +35,20 @@ export interface DatabaseStatus {
   maxRows: number
   timeoutSeconds: number
 }
+
+/** Tabelas e colunas do banco, para sugerir nomes e avisar de erros de digitação. */
+export interface DatabaseSchema {
+  tables: SchemaTable[]
+}
+
+export interface SchemaTable {
+  /** Com o esquema na frente quando não é o public, como "fiscal.a_tabncm". */
+  name: string
+  columns: SchemaColumn[]
+}
+
+export interface SchemaColumn {
+  name: string
+  /** Como o banco chama, com o tamanho: varchar(5), numeric(15,2), int4, date. */
+  type: string
+}

@@ -41,10 +41,22 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         description: 'Transforma duas colunas do Excel em um UPDATE por linha.',
       },
       {
+        value: 'templates',
+        label: 'Modelos de script',
+        icon: 'template',
+        description: 'Scripts que a equipe repete, como trocar um NCM ou copiar a tributação de um produto modelo.',
+      },
+      {
         value: 'format',
         label: 'Formatar SQL',
         icon: 'code',
         description: 'Organiza um SQL bagunçado sem mudar o que ele faz.',
+      },
+      {
+        value: 'sqldiff',
+        label: 'Comparar SQL',
+        icon: 'diff',
+        description: 'Mostra o que mudou de um SQL para o outro, sem contar espaços e maiúsculas.',
       },
       {
         value: 'excel',
@@ -73,7 +85,19 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'nfe',
         label: 'NF-e Toolkit',
         icon: 'receipt',
-        description: 'Explica e formata chaves de acesso e mostra a nota do XML na tela.',
+        description: 'Explica e formata chaves de acesso, mostra a nota do XML na tela e o texto de cada rejeição.',
+      },
+      {
+        value: 'ncm',
+        label: 'Consultar NCM',
+        icon: 'tag',
+        description: 'Procura na tabela vigente pelo código ou pela descrição, e confere listas de NCM.',
+      },
+      {
+        value: 'taxes',
+        label: 'Calcular impostos',
+        icon: 'calculator',
+        description: 'Calcula os impostos de um item em 2026 e 2027, e recalcula a nota do XML quando um valor muda.',
       },
     ],
   },
@@ -90,7 +114,7 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         value: 'documents',
         label: 'Validar documentos',
         icon: 'idCheck',
-        description: 'Confere uma lista de CPF e CNPJ e mostra o motivo de cada erro.',
+        description: 'Confere uma lista de CPF, CNPJ, Inscrição Estadual ou código de barras e mostra o motivo de cada erro.',
       },
       {
         value: 'testdata',

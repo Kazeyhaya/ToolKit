@@ -51,6 +51,10 @@ const PATHS = {
   stop: 'M6 6h12v12H6z',
   database: 'M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3',
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8v.01',
+  tag: 'M3 12V4h8l10 10-8 8zM7.5 7.5v.01',
+  calculator: 'M6 3h12v18H6zM9 7h6M9 11v.01M12 11v.01M15 11v.01M9 14.5v.01M12 14.5v.01M9 18v.01M12 18v.01M15 14.5V18',
+  diff: 'M5 3h8v12H5zM11 9h8v12h-8M7.5 7h3M14 15h3M15.5 13.5v3',
+  template: 'M4 4h16v5H4zM4 13h7v7H4zM15 13h5M15 17h5M15 20h3',
 } as const
 
 export type IconName = keyof typeof PATHS

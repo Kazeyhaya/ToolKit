@@ -20,6 +20,10 @@ import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
 import { ReleasesTool } from './components/releases/ReleasesTool'
 import { SelectTool } from './components/select/SelectTool'
+import { NcmTool } from './components/ncm/NcmTool'
+import { SqlDiffTool } from './components/diff/SqlDiffTool'
+import { TaxTool } from './components/taxes/TaxTool'
+import { TemplatesTool } from './components/templates/TemplatesTool'
 import { NfeTool } from './components/nfe/NfeTool'
 import { TextTool } from './components/texts/TextTool'
 import { XmlTool } from './components/xml/XmlTool'
@@ -35,7 +39,7 @@ import { useUtilityTools } from './hooks/useUtilityTools'
 import { useWorkspace } from './hooks/useWorkspace'
 
 /** As outras têm poucas opções, no alto da própria tela, e usam a largura toda. */
-const MODES_WITH_SETTINGS: readonly Mode[] = ['select', 'in', 'update', 'format', 'excel', 'compare', 'xml']
+const MODES_WITH_SETTINGS: readonly Mode[] = ['select', 'templates', 'in', 'update', 'format', 'excel', 'compare', 'xml']
 
 export default function App() {
   const { settings, setMode, updateSection, resetAll } = useWorkspace()
@@ -82,12 +86,7 @@ export default function App() {
 
   return (
     <div className={styles.app} data-menu={layout.isMenuCollapsed ? 'collapsed' : 'full'}>
-      <SideMenu
-        mode={mode}
-        isCollapsed={layout.isMenuCollapsed}
-        onModeChange={setMode}
-        onCollapse={setMenuCollapsed}
-      />
+      <SideMenu mode={mode} isCollapsed={layout.isMenuCollapsed} onModeChange={setMode} onCollapse={setMenuCollapsed} />
       <div className={styles.page}>
         <PageHeader
           mode={mode}
@@ -138,6 +137,20 @@ export default function App() {
                 {...toolProps}
                 {...outputProps}
               />
+            ) : mode === 'templates' ? (
+              <TemplatesTool {...utilities.templates} settings={settings} {...toolProps} {...outputProps} />
+            ) : mode === 'sqldiff' ? (
+              <SqlDiffTool {...utilities.sqlDiff} settings={settings} {...toolProps} {...outputProps} />
+            ) : mode === 'taxes' ? (
+              <TaxTool
+                {...utilities.taxes}
+                xml={xml}
+                onXmlChange={changeXml}
+                onOpenXmlTool={() => setMode('xml')}
+                summary={toolProps.summary}
+              />
+            ) : mode === 'ncm' ? (
+              <NcmTool {...utilities.ncm} {...toolProps} {...outputProps} />
             ) : mode === 'cnpj' ? (
               <CnpjTool {...cnpj} />
             ) : mode === 'documents' ? (
@@ -213,17 +226,7 @@ interface SqlToolProps extends ToolProps {
 }
 
 /** Ferramentas que transformam um texto em SQL. */
-function SqlTool({
-  mode,
-  settings,
-  summary,
-  input,
-  onChange,
-  view,
-  onViewChange,
-  outputView,
-  onOutputViewChange,
-}: SqlToolProps) {
+function SqlTool({ mode, settings, summary, input, onChange, view, onViewChange, outputView, onOutputViewChange }: SqlToolProps) {
   const inputRef = useRef<CodeEditorHandle>(null)
 
   // Com listas grandes, a digitação continua fluida enquanto o SQL é recalculado.
@@ -247,17 +250,9 @@ function SqlTool({
           view={view}
           onViewChange={onViewChange}
         />
-        <SqlOutputPanel
-          result={result}
-          fileName={FILE_NAMES[mode]}
-          view={outputView}
-          onViewChange={onOutputViewChange}
-        />
+        <SqlOutputPanel result={result} fileName={FILE_NAMES[mode]} view={outputView} onViewChange={onOutputViewChange} />
       </div>
-      <ResultSummary
-        {...summary}
-        sources={[{ issues: result.issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]}
-      />
+      <ResultSummary {...summary} sources={[{ issues: result.issues, onSelectLine: (line) => inputRef.current?.goToLine(line) }]} />
     </>
   )
 }

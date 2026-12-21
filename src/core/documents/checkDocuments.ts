@@ -3,14 +3,17 @@ import { formatCpf } from '../nfe/accessKey'
 import { cleanInvisible, plural, splitLines } from '../text'
 import type { InputSummary, Issue } from '../types'
 import { isCnpj, isCpf } from '../xml/documents'
+import { checkCodes } from './checkCodes'
 
-/** Confere listas de CPF e CNPJ coladas do Excel ou de um texto. */
+/** Confere listas de CPF, CNPJ, código de barras e Inscrição Estadual coladas do Excel ou de um texto. */
 
 export type DocumentKind = 'cpf' | 'cnpj'
 
 export interface DocumentOptions {
-  /** "auto" descobre pelo tamanho. */
-  kind: 'auto' | DocumentKind
+  /** "auto" descobre CPF ou CNPJ pelo tamanho. Código de barras e IE são escolhidos. */
+  kind: 'auto' | DocumentKind | 'gtin' | 'ie'
+  /** Estado das inscrições, quando a linha não traz a sigla. "" aceita qualquer um. */
+  uf: string
   show: 'all' | 'valid' | 'invalid'
   punctuation: boolean
   dedupe: boolean
@@ -18,6 +21,7 @@ export interface DocumentOptions {
 
 export const DEFAULT_DOCUMENT_OPTIONS: DocumentOptions = {
   kind: 'auto',
+  uf: '',
   show: 'all',
   punctuation: true,
   dedupe: false,
@@ -50,7 +54,7 @@ export type DocumentReading =
   | { ok: false; code: string; reason: string }
 
 /** @param code Sem pontuação, em maiúsculas. */
-export function readDocument(code: string, expected: DocumentOptions['kind']): DocumentReading {
+export function readDocument(code: string, expected: 'auto' | DocumentKind): DocumentReading {
   const kinds: DocumentKind[] = expected === 'auto' ? ['cpf', 'cnpj'] : [expected]
   const isValid = (kind: DocumentKind, text: string) => (kind === 'cpf' ? isCpf(text) : isCnpj(text))
 
@@ -96,6 +100,8 @@ interface Row {
 
 export function checkDocuments(pasted: string, options: DocumentOptions): DocumentList {
   if (!pasted.trim()) return { text: '', stats: [], issues: [], summary: undefined, invalidLines: [] }
+  if (options.kind === 'gtin' || options.kind === 'ie') return checkCodes(pasted, options.kind, options)
+  const kind = options.kind
 
   const rows: Row[] = []
   const withoutDocument: number[] = []
@@ -104,7 +110,7 @@ export function checkDocuments(pasted: string, options: DocumentOptions): Docume
     if (!content.trim()) return
     const line = index + 1
     const codes = content.split(/[\t;,|]/).flatMap(findInCell).filter(Boolean)
-    const readings = codes.map((code) => readDocument(code, options.kind))
+    const readings = codes.map((code) => readDocument(code, kind))
     const hasValid = readings.some(({ ok }) => ok)
     // Ao lado de um documento válido, um número de outro tamanho é telefone, CEP, código...
     const kept = readings.filter(

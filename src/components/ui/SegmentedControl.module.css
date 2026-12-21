@@ -31,6 +31,12 @@
   color: var(--muted);
 }
 
+.option span[data-text] {
+  padding-inline: 14px;
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+
 .option:hover span {
   color: var(--ink);
 }

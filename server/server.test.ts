@@ -1,8 +1,9 @@
 import { createServer, get, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { afterEach, describe, expect, it } from 'vitest'
-import type { QueryResponse } from '../src/core/database/types'
+import type { DatabaseSchema, QueryResponse } from '../src/core/database/types'
 import { createApi } from './api'
+import { cacheSchema, readSchema } from './schema'
 import { MessageReader, readColumns, readRow, startup } from './protocol'
 import { ScramClient } from './scram'
 
@@ -74,6 +75,7 @@ describe('protocolo', () => {
 describe('rotas do serviço', () => {
   let server: Server
   const logs: string[] = []
+  let schemaAnswer: DatabaseSchema | null = null
 
   afterEach(() => {
     server?.close()
@@ -85,6 +87,7 @@ describe('rotas do serviço', () => {
       status: { database: 'teste', maxRows: 1000, timeoutSeconds: 15 },
       hosts: ['toolkit.local'],
       run,
+      schema: async () => schemaAnswer,
       log: (line) => logs.push(line),
     })
     server = createServer((request, response) => void api(request, response))
@@ -165,5 +168,63 @@ describe('rotas do serviço', () => {
     const response = await post(url, { sql: 'SELECT 1' })
     expect(response.status).toBe(502)
     expect(await response.json()).toEqual({ ok: false, message: 'O serviço do banco falhou' })
+  })
+
+  it('lista as tabelas e as colunas', async () => {
+    schemaAnswer = { tables: [{ name: 'a_produt', columns: [{ name: 'c_codigo', type: 'varchar(5)' }] }] }
+    const url = await start(async () => ({ ok: false, message: '' }))
+    expect(await (await fetch(`${url}/api/schema`)).json()).toEqual(schemaAnswer)
+    schemaAnswer = null
+    expect((await fetch(`${url}/api/schema`)).status).toBe(502)
+    expect((await fetch(`${url}/api/schema`, { method: 'POST' })).status).toBe(405)
+  })
+})
+
+describe('tabelas do banco', () => {
+  it('lê uma linha por tabela, com as colunas em ordem', () => {
+    const schema = readSchema({
+      ok: true,
+      columns: [],
+      rows: [
+        ['a_produt', 'c_codigo\tvarchar(5)\nn_preco\tnumeric(15,2)'],
+        ['fiscal.a_tabncm', 'c_codigo\tbpchar(8)'],
+        [null, null],
+      ],
+      truncated: false,
+      command: 'SELECT 2',
+      ms: 1,
+    })
+    expect(schema).toEqual({
+      tables: [
+        {
+          name: 'a_produt',
+          columns: [
+            { name: 'c_codigo', type: 'varchar(5)' },
+            { name: 'n_preco', type: 'numeric(15,2)' },
+          ],
+        },
+        { name: 'fiscal.a_tabncm', columns: [{ name: 'c_codigo', type: 'bpchar(8)' }] },
+      ],
+    })
+    expect(readSchema({ ok: false, message: 'erro' })).toBeNull()
+  })
+
+  it('guarda a lista por um tempo e não guarda a falha', async () => {
+    let calls = 0
+    let time = 0
+    let answer: DatabaseSchema | null = null
+    const get = cacheSchema(
+      async () => (calls++, answer),
+      1000,
+      () => time,
+    )
+    expect(await get()).toBeNull()
+    answer = { tables: [] }
+    expect(await get()).toEqual({ tables: [] })
+    expect(await get()).toEqual({ tables: [] })
+    expect(calls).toBe(2)
+    time = 2000
+    await get()
+    expect(calls).toBe(3)
   })
 })

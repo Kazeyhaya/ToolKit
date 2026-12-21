@@ -3,7 +3,7 @@
 Passo a passo para instalar o ToolKit em um servidor Linux com nginx. São três partes:
 
 1. O site, que é só um conjunto de arquivos.
-2. O serviço do banco, que faz o botão **Executar** do **Gerar SQL** funcionar.
+2. O serviço do banco, que faz o botão **Executar** do **Gerar SQL** e dos **Modelos de script** funcionar, e as sugestões de tabelas e colunas.
 3. O link da planilha de **Versões**.
 
 O serviço é um arquivo só, `toolkit-api.mjs`, sem dependências. Ele precisa do Node.js 18 ou mais recente no servidor. Para conferir a versão, rode `node -v`.
@@ -144,6 +144,7 @@ O `proxy_set_header Host $host` é necessário. O serviço só aceita pedidos fe
 - **A senha fica só no servidor**, em `/etc/toolkit/api.env`. Ela não vai para o site, para o navegador nem para o GitHub.
 - **O serviço só escuta dentro do servidor** (`127.0.0.1`). Quem vem da rede passa pelo nginx.
 - **Pedidos de outros sites são recusados.** O serviço exige JSON e confere o nome do servidor. Isso impede que uma página de fora use o navegador de alguém da empresa para consultar o banco.
+- **A lista de tabelas e colunas** (`/api/schema`) só traz o que o usuário do banco pode ler, sem nenhum dado. Ela alimenta as sugestões do **Gerar SQL** e fica guardada por 10 minutos; uma tabela nova aparece depois desse tempo, ou ao reiniciar o serviço.
 - **Qualquer pessoa da rede que abre o ToolKit pode consultar.** Por isso, use o banco de teste e libere só as tabelas necessárias.
 
 ## Registro e problemas

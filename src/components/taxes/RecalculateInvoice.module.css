@@ -1,0 +1,144 @@
+/* Os itens à esquerda e o que muda à direita. */
+.panels {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@container workspace (max-width: 900px) {
+  .panels {
+    grid-template: auto auto / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .panels {
+    flex: none;
+    grid-template: auto auto / minmax(0, 1fr);
+  }
+}
+
+.invoice {
+  max-width: 320px;
+  padding: 0 16px 10px;
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.items,
+.changes {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.items th,
+.items td,
+.changes th,
+.changes td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.items thead th,
+.changes thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.items tbody th {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 170px;
+  max-width: 260px;
+  font-weight: 400;
+}
+
+.number {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.input {
+  width: 100%;
+  min-width: 76px;
+  min-height: 30px;
+  padding: 3px 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--field);
+  font-family: var(--mono);
+  font-size: 0.88rem;
+  text-align: right;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.input:focus-visible {
+  outline-offset: -1px;
+}
+
+.none {
+  display: block;
+  color: var(--muted);
+  text-align: center;
+}
+
+.place th {
+  padding-top: 10px;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.changes tbody th code {
+  font-family: var(--mono);
+}
+
+.before,
+.after {
+  font-family: var(--mono);
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.before {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.after {
+  font-weight: 700;
+}
+
+.changes tr[data-total] td {
+  background: var(--accent-soft);
+}
+
+.changes thead th:not(:first-child) {
+  text-align: right;
+}

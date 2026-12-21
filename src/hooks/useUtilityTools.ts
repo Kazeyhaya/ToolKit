@@ -4,12 +4,28 @@ import { addToDate, parseDate, toIso, today, type DateUnit } from '../core/dates
 import { DEFAULT_DOCUMENT_OPTIONS, type DocumentOptions } from '../core/documents/checkDocuments'
 import { parseInsertTargets } from '../core/documents/insertTargets'
 import { DEFAULT_TEST_DATA_OPTIONS, type TestDataOptions } from '../core/documents/testData'
+import { DEFAULT_SQL_DIFF_OPTIONS, type SqlDiffOptions } from '../core/diff/compareSql'
 import { DEFAULT_JSON_OPTIONS, type JsonOptions } from '../core/json/processJson'
 import { createSelect } from '../core/select/options'
+import { DEFAULT_TAX_INPUT } from '../core/taxes/calculate'
+import type { RecalcState } from '../components/taxes/TaxTool'
+import { DEFAULT_TEMPLATE_OPTIONS } from '../core/templates/templates'
 import { DEFAULT_CLEAN_OPTIONS, type CleanOptions } from '../core/texts/cleanText'
 import type { Conversion } from '../core/texts/convertText'
 import { useStored } from './useStored'
 import { useToolState } from './useToolState'
+
+export interface SqlDiffState extends SqlDiffOptions {
+  a: string
+  b: string
+}
+
+export interface NcmState {
+  tab: 'search' | 'list'
+  query: string
+  text: string
+  onlyInvalid: boolean
+}
 
 export interface DocumentsState extends DocumentOptions {
   text: string
@@ -55,6 +71,8 @@ export interface DatesState {
 /** Cada semente gera uma lista diferente de dados de teste. */
 export const newSeed = () => Math.floor(Math.random() * 2 ** 32)
 
+const INITIAL_SQL_DIFF: SqlDiffState = { ...DEFAULT_SQL_DIFF_OPTIONS, a: '', b: '' }
+const INITIAL_NCM: NcmState = { tab: 'search', query: '', text: '', onlyInvalid: false }
 const INITIAL_DOCUMENTS: DocumentsState = { ...DEFAULT_DOCUMENT_OPTIONS, text: '' }
 const createTestData = (): TestDataOptions => ({ ...DEFAULT_TEST_DATA_OPTIONS, seed: newSeed() })
 const INITIAL_JSON: JsonState = { ...DEFAULT_JSON_OPTIONS, text: '' }
@@ -80,6 +98,11 @@ const createDates = (): DatesState => ({
 /** Estado de "Gerar SQL", "Comparar listas" (colunas), "Validar documentos", "Dados de teste", "Formatar JSON", "Formatar CSV", "Textos e códigos" e "Calcular datas". */
 export function useUtilityTools() {
   const [select, updateSelect] = useToolState(createSelect)
+  const [sqlDiff, updateSqlDiff] = useToolState(INITIAL_SQL_DIFF)
+  const [templates, updateTemplates] = useToolState(DEFAULT_TEMPLATE_OPTIONS)
+  const [ncm, updateNcm] = useToolState(INITIAL_NCM)
+  const [taxes, updateTaxes] = useToolState(DEFAULT_TAX_INPUT)
+  const [recalc, updateRecalc] = useToolState<RecalcState>({ tab: 'item', edits: {}, invoice: 0 })
   const [documents, updateDocuments] = useToolState(INITIAL_DOCUMENTS)
   const [testData, updateTestData] = useToolState(createTestData)
   // A tabela e as colunas são sempre as mesmas para quem usa: ficam salvas no navegador.
@@ -91,6 +114,10 @@ export function useUtilityTools() {
   const [dates, updateDates] = useToolState(createDates)
   return {
     select: { state: select, onChange: updateSelect },
+    sqlDiff: { state: sqlDiff, onChange: updateSqlDiff },
+    templates: { state: templates, onChange: updateTemplates },
+    ncm: { state: ncm, onChange: updateNcm },
+    taxes: { state: taxes, onChange: updateTaxes, recalc, onRecalcChange: updateRecalc },
     documents: { state: documents, onChange: updateDocuments },
     testData: {
       state: { ...testData, targets },

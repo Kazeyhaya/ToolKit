@@ -1,6 +1,7 @@
 import { createServer } from 'node:http'
 import { createApi } from './api'
 import { runQuery, type DatabaseConfig } from './postgres'
+import { cacheSchema, MAX_SCHEMA_TABLES, readSchema, SCHEMA_SQL } from './schema'
 
 /**
  * Serviço do banco do ToolKit. Roda no servidor, atrás do nginx, e é o único que conhece
@@ -41,6 +42,11 @@ const api = createApi({
     .map((host) => host.trim().toLowerCase())
     .filter(Boolean),
   run: (sql) => runQuery(config, sql),
+  // O catálogo pode ser grande: limite e tempo próprios, sem mudar os das consultas.
+  schema: cacheSchema(
+    async () => readSchema(await runQuery({ ...config, maxRows: MAX_SCHEMA_TABLES, timeoutSeconds: Math.max(config.timeoutSeconds, 30) }, SCHEMA_SQL)),
+    10 * 60 * 1000,
+  ),
   log: (line) => console.log(`${new Date().toISOString()} ${line}`),
 })
 

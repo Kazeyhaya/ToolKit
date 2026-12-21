@@ -1,0 +1,220 @@
+/* As abas em cima e a aba aberta embaixo. */
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (max-width: 1023px) {
+  .content {
+    flex: none;
+  }
+}
+
+/* Os campos à esquerda e as contas à direita. */
+.panels {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--gap);
+  min-height: 0;
+}
+
+@container workspace (max-width: 700px) {
+  .panels {
+    grid-template: auto auto / minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1023px) {
+  .panels {
+    flex: none;
+    grid-template: auto auto / minmax(0, 1fr);
+  }
+}
+
+.form,
+.results {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 14px;
+  border-top: 1px solid var(--line);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.heading h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.heading p {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px 12px;
+}
+
+.fields:empty {
+  display: none;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 16px 16px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.table caption {
+  padding-bottom: 6px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.tag {
+  margin-left: 6px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.note {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.table thead th {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-align: left;
+}
+
+.table thead th:not(:first-child, :last-child),
+.table thead th:nth-child(4) {
+  text-align: right;
+}
+
+.table td,
+.table tbody th {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table tbody th {
+  display: flex;
+  flex-direction: column;
+  font-weight: 400;
+  text-align: left;
+}
+
+.table tbody th code {
+  font-family: var(--mono);
+  font-weight: 700;
+}
+
+.table tbody th span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.value {
+  font-family: var(--mono);
+  font-weight: 700;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.value > * {
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.table tr[data-rate] .value {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.formula {
+  width: 55%;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 520px) {
+  .formula {
+    display: none;
+  }
+
+  .table thead th:last-child {
+    display: none;
+  }
+}
+
+/* Comparação dos anos: o ano escolhido em destaque, e a diferença com cor. */
+.compareLabel {
+  color: var(--ink) !important;
+  font-size: 0.93rem !important;
+}
+
+.value[data-current] {
+  background: var(--accent-soft);
+}
+
+.difference {
+  font-family: var(--mono);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.difference[data-sign='1'] {
+  color: var(--danger);
+}
+
+.difference[data-sign='-1'] {
+  color: var(--success);
+}
+
+.difference[data-sign='0'] {
+  color: var(--muted);
+}

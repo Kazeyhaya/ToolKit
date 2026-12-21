@@ -44,6 +44,7 @@ export function ConditionRows({ conditions, focusedId, onChange }: ConditionRows
                 label={`${name}: coluna`}
                 className={styles.name}
                 placeholder="coluna"
+                isColumn
                 value={condition.column}
                 focused={condition.id === focusedId}
                 onChange={(column) => change({ column })}

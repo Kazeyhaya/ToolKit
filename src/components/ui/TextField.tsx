@@ -8,10 +8,12 @@ interface TextFieldProps extends FieldProps {
   invalid?: boolean
   onChange: (value: string) => void
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void
+  /** Id de um <datalist> com sugestões. */
+  list?: string
   ref?: Ref<HTMLInputElement>
 }
 
-export function TextField({ value, placeholder, invalid, onChange, onKeyDown, ref, ...field }: TextFieldProps) {
+export function TextField({ value, placeholder, invalid, onChange, onKeyDown, list, ref, ...field }: TextFieldProps) {
   return (
     <Field {...field}>
       {(control) => (
@@ -21,6 +23,7 @@ export function TextField({ value, placeholder, invalid, onChange, onKeyDown, re
           type="text"
           value={value}
           placeholder={placeholder}
+          list={list}
           aria-invalid={invalid || undefined}
           spellCheck={false}
           autoComplete="off"

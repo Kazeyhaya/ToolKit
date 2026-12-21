@@ -5,6 +5,8 @@ import { Decoration, EditorView, GutterMarker, gutterLineClass, WidgetType } fro
 export interface LineMarks {
   invalid: number[]
   warning: number[]
+  /** Linhas incluídas, como no "Comparar SQL". */
+  added?: number[]
   /** Mensagens escritas logo abaixo da linha, como no modo de análise do XML. */
   notes?: LineNote[]
   /** Trechos achados pela busca, como posições no texto. */
@@ -57,10 +59,12 @@ class LineClass extends GutterMarker {
 const STYLES = {
   invalid: { line: Decoration.line({ class: 'cm-invalidLine' }), gutter: new LineClass('cm-invalidLine') },
   warning: { line: Decoration.line({ class: 'cm-warningLine' }), gutter: new LineClass('cm-warningLine') },
+  added: { line: Decoration.line({ class: 'cm-addedLine' }), gutter: new LineClass('cm-addedLine') },
 }
 
-function buildMarks(state: EditorState, { invalid, warning, notes = [], found = [], current }: LineMarks) {
+function buildMarks(state: EditorState, { invalid, warning, added = [], notes = [], found = [], current }: LineMarks) {
   const kinds = new Map<number, keyof typeof STYLES>()
+  for (const line of added) kinds.set(line, 'added')
   for (const line of warning) kinds.set(line, 'warning')
   for (const line of invalid) kinds.set(line, 'invalid')
 

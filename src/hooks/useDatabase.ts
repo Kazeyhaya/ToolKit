@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import type { DatabaseStatus, QueryFailure, QueryResponse, QuerySuccess } from '../core/database/types'
+import type { DatabaseSchema, DatabaseStatus, QueryFailure, QueryResponse, QuerySuccess } from '../core/database/types'
 
 /**
  * O banco só existe quando o ToolKit está no servidor da empresa, com o serviço em /api.
@@ -38,6 +38,36 @@ export function useDatabaseStatus(): DatabaseStatus | null {
     }
   }, [])
   return status
+}
+
+const isSchema = (value: unknown): value is DatabaseSchema =>
+  Array.isArray((value as Partial<DatabaseSchema> | null)?.tables) &&
+  (value as DatabaseSchema).tables.every((table) => typeof table?.name === 'string' && Array.isArray(table.columns))
+
+let schemaAsked: Promise<DatabaseSchema | null> | null = null
+
+/** Tabelas e colunas do banco de teste, para sugerir nomes. Só pergunta quando o serviço existe. */
+export function useDatabaseSchema(database: DatabaseStatus | null): DatabaseSchema | null {
+  const [schema, setSchema] = useState<DatabaseSchema | null>(null)
+  useEffect(() => {
+    if (!database) return
+    let isCurrent = true
+    schemaAsked ??= fetch(apiUrl('schema'), { cache: 'no-store' })
+      .then(async (response) => {
+        const answer: unknown = response.ok ? await response.json() : null
+        return isSchema(answer) ? answer : null
+      })
+      .catch(() => null)
+    void schemaAsked.then((answer) => {
+      // Uma falha não fica guardada: ao voltar para a ferramenta, pergunta de novo.
+      if (!answer) schemaAsked = null
+      if (isCurrent) setSchema(answer)
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [database])
+  return schema
 }
 
 export type QueryState =
