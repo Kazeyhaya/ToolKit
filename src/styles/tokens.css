@@ -40,7 +40,8 @@
   --warning: light-dark(#8a5300, #f2bd6b);
   --warning-soft: light-dark(#fff0d6, #3d2e15);
   --success-soft: light-dark(#dcf3e2, #17361f);
-  --info: var(--accent);
+  /* Azul próprio: separa "informação" do teal das ações, como o verde/âmbar/vermelho já fazem. */
+  --info: light-dark(#1659c7, #78b2f5);
   --success: light-dark(#14713a, #7bd58f);
 
   /* Sintaxe */

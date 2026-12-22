@@ -23,6 +23,17 @@
   line-height: 32px;
 }
 
+/* Expandir e esconder o painel: alvos maiores, para lerem como controles. */
+.sizeButton {
+  width: 34px;
+  min-height: 34px;
+}
+
+/* Um vão separa a dupla do botão "Restaurar padrão". */
+.sizeButton:first-of-type {
+  margin-left: 8px;
+}
+
 .groups {
   position: relative; /* segura os textos .sr-only, que esticariam a página */
   flex: 1;
