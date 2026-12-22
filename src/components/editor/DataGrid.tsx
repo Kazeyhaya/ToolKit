@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { columnName } from '../../core/excel/references'
 import { measureGrid, textWidth, type Grid } from '../../core/grid'
+import { watchScrollShadows } from '../../utils/scrollShadows'
 import styles from './DataGrid.module.css'
 
 interface DataGridProps {
@@ -25,6 +26,7 @@ const EXTRA_ROWS = 10
 /** Uma tabela como no Excel: letras nas colunas, números nas linhas e cabeçalho fixo. Só desenha as linhas visíveis. */
 export function DataGrid({ label, grid, found, invalid, isSheet, onSearch }: DataGridProps) {
   const { columns, rows, hasHeader } = grid
+  const frameRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
   const [visible, setVisible] = useState({ first: 0, count: 40 })
   const widths = useMemo(() => measureGrid(grid), [grid])
@@ -50,11 +52,19 @@ export function DataGrid({ label, grid, found, invalid, isSheet, onSearch }: Dat
     return () => observer.disconnect()
   }, [])
 
+  // Degradê na borda quando há coluna ou linha escondida. Observa a tabela, que muda de tamanho com os dados.
+  useLayoutEffect(() => watchScrollShadows(frameRef.current!, scrollerRef.current!, scrollerRef.current!.querySelector('table')), [])
+
   const body = []
   for (let position = start; position < end; position++) {
     const index = found ? found[position] : position
     body.push(
-      <tr key={index} aria-rowindex={index + firstRow} data-odd={position % 2 === 0 || undefined} data-invalid={marked.has(index + 1) || undefined}>
+      <tr
+        key={index}
+        aria-rowindex={index + firstRow}
+        data-odd={position % 2 === 0 || undefined}
+        data-invalid={marked.has(index + 1) || undefined}
+      >
         <th scope="row">{index + firstRow}</th>
         {columns.map(({ kind, show }, column) => {
           const cell = rows[index][column] ?? ''
@@ -70,57 +80,59 @@ export function DataGrid({ label, grid, found, invalid, isSheet, onSearch }: Dat
   }
 
   return (
-    <div
-      ref={scrollerRef}
-      className={styles.scroller}
-      data-sheet={isSheet || undefined}
-      role="region"
-      aria-label={label}
-      tabIndex={0}
-      onScroll={measure}
-      onKeyDown={(event) => {
-        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
-          event.preventDefault()
-          onSearch()
-        }
-      }}
-    >
-      <table
-        className={styles.table}
-        style={{ '--chars': chars, '--columns': widths.length + 1 } as CSSProperties}
-        aria-rowcount={rows.length + firstRow - 1}
+    <div ref={frameRef} className={styles.frame}>
+      <div
+        ref={scrollerRef}
+        className={styles.scroller}
+        data-sheet={isSheet || undefined}
+        role="region"
+        aria-label={label}
+        tabIndex={0}
+        onScroll={measure}
+        onKeyDown={(event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+            event.preventDefault()
+            onSearch()
+          }
+        }}
       >
-        <colgroup>
-          <col style={{ '--chars': digits } as CSSProperties} />
-          {widths.map((width, index) => (
-            <col key={index} style={{ '--chars': width } as CSSProperties} />
-          ))}
-        </colgroup>
-        <thead>
-          <tr className={styles.letters} aria-hidden="true">
-            <th />
-            {columns.map((_, index) => (
-              <th key={index}>{columnName(index)}</th>
+        <table
+          className={styles.table}
+          style={{ '--chars': chars, '--columns': widths.length + 1 } as CSSProperties}
+          aria-rowcount={rows.length + firstRow - 1}
+        >
+          <colgroup>
+            <col style={{ '--chars': digits } as CSSProperties} />
+            {widths.map((width, index) => (
+              <col key={index} style={{ '--chars': width } as CSSProperties} />
             ))}
-          </tr>
-          {hasHeader && (
-            <tr className={styles.names} aria-rowindex={1}>
-              <th>1</th>
-              {columns.map(({ name }, index) => (
-                <th key={index} scope="col" title={textWidth(name) > widths[index] ? name : undefined}>
-                  {name}
-                </th>
+          </colgroup>
+          <thead>
+            <tr className={styles.letters} aria-hidden="true">
+              <th />
+              {columns.map((_, index) => (
+                <th key={index}>{columnName(index)}</th>
               ))}
             </tr>
-          )}
-        </thead>
-        <tbody>
-          {start > 0 && <tr style={{ height: start * ROW_HEIGHT }} />}
-          {body}
-          {end < total && <tr style={{ height: (total - end) * ROW_HEIGHT }} />}
-        </tbody>
-      </table>
-      {!total && <p className={styles.nothing}>{found ? 'Nenhuma linha com esse texto.' : 'Só o cabeçalho, sem linhas.'}</p>}
+            {hasHeader && (
+              <tr className={styles.names} aria-rowindex={1}>
+                <th>1</th>
+                {columns.map(({ name }, index) => (
+                  <th key={index} scope="col" title={textWidth(name) > widths[index] ? name : undefined}>
+                    {name}
+                  </th>
+                ))}
+              </tr>
+            )}
+          </thead>
+          <tbody>
+            {start > 0 && <tr style={{ height: start * ROW_HEIGHT }} />}
+            {body}
+            {end < total && <tr style={{ height: (total - end) * ROW_HEIGHT }} />}
+          </tbody>
+        </table>
+        {!total && <p className={styles.nothing}>{found ? 'Nenhuma linha com esse texto.' : 'Só o cabeçalho, sem linhas.'}</p>}
+      </div>
     </div>
   )
 }

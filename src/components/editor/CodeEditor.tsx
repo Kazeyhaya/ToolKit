@@ -2,6 +2,7 @@ import { indentUnit } from '@codemirror/language'
 import { Annotation, Compartment, EditorState, type Extension } from '@codemirror/state'
 import { EditorView, placeholder as placeholderExtension } from '@codemirror/view'
 import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { watchScrollShadows } from '../../utils/scrollShadows'
 import styles from './CodeEditor.module.css'
 import { languageExtension, type EditorLanguage } from './codemirror/language'
 import { setLineMarks, type LineMarks } from './codemirror/lineMarks'
@@ -87,7 +88,10 @@ export function CodeEditor({
       }),
     })
     viewRef.current = view
+    // Degradê na borda direita quando uma linha passa da largura (só sem quebra de linha).
+    const stopShadows = watchScrollShadows(hostRef.current!, view.scrollDOM, view.contentDOM)
     return () => {
+      stopShadows()
       view.destroy()
       viewRef.current = null
     }
@@ -140,12 +144,7 @@ export function CodeEditor({
 }
 
 /** Mantém uma parte da configuração do editor igual à propriedade do componente. */
-function useSlot<T>(
-  viewRef: { current: EditorView | null },
-  slot: Compartment,
-  value: T,
-  build: (value: T) => Extension,
-) {
+function useSlot<T>(viewRef: { current: EditorView | null }, slot: Compartment, value: T, build: (value: T) => Extension) {
   useEffect(() => {
     viewRef.current?.dispatch({ effects: slot.reconfigure(build(value)) })
   }, [viewRef, slot, value, build])

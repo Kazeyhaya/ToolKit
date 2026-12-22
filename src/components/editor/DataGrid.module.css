@@ -1,5 +1,45 @@
 /* Grade como a do Excel. As linhas têm altura fixa: ROW_HEIGHT, em DataGrid.tsx. */
 
+/* Moldura que não rola: segura o degradê da borda, que indica coluna ou linha escondida. */
+.frame {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.frame::after,
+.frame::before {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s var(--ease);
+}
+
+/* À direita: mais colunas. Embaixo: mais linhas. Deixa a esquerda e o topo livres (números e cabeçalho fixos). */
+.frame::after {
+  inset: 1px 0 0 auto;
+  width: 36px;
+  background: linear-gradient(to left, var(--panel), transparent);
+}
+
+.frame::before {
+  inset: auto 0 0 0;
+  height: 28px;
+  background: linear-gradient(to top, var(--panel), transparent);
+}
+
+.frame[data-over-right]::after {
+  opacity: 1;
+}
+
+.frame[data-over-bottom]::before {
+  opacity: 1;
+}
+
 .scroller {
   --grid-head: var(--side);
   --grid-head-ink: var(--ink);
