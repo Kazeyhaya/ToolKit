@@ -55,6 +55,8 @@ const PATHS = {
   calculator: 'M6 3h12v18H6zM9 7h6M9 11v.01M12 11v.01M15 11v.01M9 14.5v.01M12 14.5v.01M9 18v.01M12 18v.01M15 14.5V18',
   diff: 'M5 3h8v12H5zM11 9h8v12h-8M7.5 7h3M14 15h3M15.5 13.5v3',
   template: 'M4 4h16v5H4zM4 13h7v7H4zM15 13h5M15 17h5M15 20h3',
+  home: 'M4 11l8-7 8 7M6 10v9h12v-9M10 19v-5h4v5',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
 } as const
 
 export type IconName = keyof typeof PATHS

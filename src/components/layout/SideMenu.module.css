@@ -54,6 +54,13 @@
   list-style: none;
 }
 
+/* "Início" no topo, um pouco separado do primeiro grupo. */
+.home {
+  padding-bottom: 6px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
 /* Sempre à vista, mesmo quando a lista de ferramentas rola. */
 .help {
   flex: none;

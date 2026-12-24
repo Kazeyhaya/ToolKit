@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Mode } from '../../core/types'
 import { Icon } from '../ui/Icon'
 import styles from './SideMenu.module.css'
-import { HELP_OPTION, TOOL_GROUPS, type ToolOption } from './tools'
+import { HELP_OPTION, HOME_OPTION, TOOL_GROUPS, type ToolOption } from './tools'
 
 export const MENU_ID = 'menu'
 
@@ -36,6 +36,9 @@ export function SideMenu({ mode, isCollapsed, openGroups, onModeChange, onCollap
         <span>ToolKit</span>
       </p>
       <div className={styles.groups}>
+        <div className={styles.home}>
+          <MenuItem option={HOME_OPTION} isCurrent={mode === 'home'} onChoose={choose} />
+        </div>
         {TOOL_GROUPS.map(({ title, tools }, index) => {
           // Recolhido só com ícones, não há cabeçalho para fechar: a lista fica sempre à vista.
           const isOpen = openGroups[groupKey(title)] !== false

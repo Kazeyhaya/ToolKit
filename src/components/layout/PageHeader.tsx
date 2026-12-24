@@ -25,7 +25,7 @@ export function PageHeader({ mode, onShowSettings, onOpenHelp }: PageHeaderProps
       </button>
       <div className={styles.name}>
         <h1>{label}</h1>
-        {mode !== 'help' && <HelpButton mode={mode} onOpenHelp={onOpenHelp} />}
+        {mode !== 'help' && mode !== 'home' && <HelpButton mode={mode} onOpenHelp={onOpenHelp} />}
       </div>
       <p className={styles.description}>{description}</p>
       <div className={styles.tools}>

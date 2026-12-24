@@ -22,8 +22,8 @@ export type ToolMode =
   | 'dates'
   | 'releases'
 
-/** O que pode estar aberto: uma ferramenta ou a página de ajuda. */
-export type Mode = ToolMode | 'help'
+/** O que pode estar aberto: uma ferramenta, a tela inicial ou a página de ajuda. */
+export type Mode = ToolMode | 'help' | 'home'
 
 /** Modos que geram SQL a partir do texto colado. */
 export type SqlMode = Extract<Mode, 'in' | 'update' | 'format'>

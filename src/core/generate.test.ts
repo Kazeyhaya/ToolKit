@@ -387,7 +387,7 @@ describe('Parâmetros por ferramenta', () => {
     expect(merged.tools.in.codes.size).toBe(8)
     expect(merged.tools.update.codes.size).toBe(5)
     expect(merged.tools.in.database.dialect).toBe('postgres')
-    expect(mergeWorkspace(null).mode).toBe('in')
+    expect(mergeWorkspace(null).mode).toBe('home')
   })
 
   it('troca uma única vez o banco que era o padrão', () => {

@@ -162,6 +162,14 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
   },
 ]
 
+/** Fica no topo do menu, antes dos grupos. */
+export const HOME_OPTION: ToolOption<'home'> = {
+  value: 'home',
+  label: 'Início',
+  icon: 'home',
+  description: 'Diga o que precisa fazer e o ToolKit indica a ferramenta certa.',
+}
+
 /** Fica separada, no fim do menu. */
 export const HELP_OPTION: ToolOption<'help'> = {
   value: 'help',
@@ -171,4 +179,4 @@ export const HELP_OPTION: ToolOption<'help'> = {
 }
 
 export const findTool = (mode: Mode): ToolOption<Mode> =>
-  [...TOOL_GROUPS.flatMap(({ tools }) => tools), RELEASES_OPTION, HELP_OPTION].find(({ value }) => value === mode)!
+  [HOME_OPTION, ...TOOL_GROUPS.flatMap(({ tools }) => tools), RELEASES_OPTION, HELP_OPTION].find(({ value }) => value === mode)!

@@ -14,6 +14,7 @@ import type { TabBehavior } from './components/editor/codemirror/setup'
 import { InputPanel } from './components/editor/InputPanel'
 import { SqlOutputPanel } from './components/editor/SqlOutputPanel'
 import { HelpPage } from './components/help/HelpPage'
+import { HomePage } from './components/home/HomePage'
 import { PageHeader } from './components/layout/PageHeader'
 import { SideMenu } from './components/layout/SideMenu'
 import { SettingsPanel } from './components/settings/SettingsPanel'
@@ -102,7 +103,9 @@ export default function App() {
         />
         <main className={styles.main} data-panel={showsPanel ? layout.panel : 'none'}>
           <div className={styles.workspace}>
-            {mode === 'select' ? (
+            {mode === 'home' ? (
+              <HomePage onOpenTool={setMode} />
+            ) : mode === 'select' ? (
               <SelectTool {...utilities.select} settings={settings} {...toolProps} {...outputProps} />
             ) : mode === 'compare' ? (
               <CompareTool

@@ -160,7 +160,7 @@ export interface Settings {
 export type SettingsSection = Exclude<keyof Settings, 'mode'>
 
 export const DEFAULT_SETTINGS: Settings = {
-  mode: 'in',
+  mode: 'home',
   codes: { quote: true, zeros: 'pad', addedZeros: 5, size: 5, dedupe: true },
   database: { dialect: 'postgres', quoteIdentifiers: false },
   naming: { tablePrefix: '', tableSuffix: '', columnPrefix: '', columnSuffix: '' },
@@ -246,7 +246,7 @@ const SECTIONS = (Object.keys(DEFAULT_SETTINGS) as (keyof Settings)[]).filter(
 )
 
 const MODES: readonly Mode[] = [
-  'select', 'in', 'update', 'templates', 'format', 'sqldiff', 'excel', 'compare', 'xml', 'nfe', 'ncm', 'taxes', 'cnpj', 'documents', 'testdata', 'json', 'csv', 'text',
+  'home', 'select', 'in', 'update', 'templates', 'format', 'sqldiff', 'excel', 'compare', 'xml', 'nfe', 'ncm', 'taxes', 'cnpj', 'documents', 'testdata', 'json', 'csv', 'text',
   'dates', 'releases', 'help',
 ]
 

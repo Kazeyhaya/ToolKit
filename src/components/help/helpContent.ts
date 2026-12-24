@@ -289,6 +289,33 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Arrumar um CSV que não importa', mode: 'csv' },
 ]
 
+/**
+ * Termos que a pessoa pode digitar na busca da tela inicial e que nem sempre
+ * aparecem no nome ou na descrição da ferramenta. Ajudam o recomendador a acertar.
+ */
+export const TOOL_KEYWORDS: Partial<Record<ToolMode, string[]>> = {
+  select: ['consulta', 'consultar', 'query', 'buscar no banco', 'select', 'where', 'tabela', 'insert', 'delete'],
+  in: ['lista de codigos', 'varios codigos', 'clausula in', 'consultar codigos'],
+  update: ['atualizar', 'gravar no banco', 'alterar precos', 'update por codigo', 'planilha para update'],
+  templates: ['script pronto', 'modelo de script', 'trocar ncm', 'copiar tributacao', 'produto modelo'],
+  format: ['formatar sql', 'organizar sql', 'indentar', 'sql baguncado', 'deixar legivel'],
+  sqldiff: ['comparar sql', 'diferenca entre sql', 'diff', 'antes e depois', 'o que mudou no sql'],
+  excel: ['formula do excel', 'excel', 'celula', 'arrastar formula', 'sql no excel'],
+  compare: ['comparar listas', 'o que falta', 'diferenca entre listas', 'bater listas', 'conferir colunas', 'ncm com cclasstrib'],
+  xml: ['xml da nota', 'nota rejeitada', 'rejeicao', 'sefaz', 'esquema', 'validar nota', 'erro na nota'],
+  nfe: ['chave de acesso', 'danfe', 'cstat', 'rejeicao', 'visualizar nota', 'nfe'],
+  ncm: ['ncm', 'classificacao fiscal', 'siscomex', 'codigo ncm', 'achar ncm'],
+  taxes: ['imposto', 'icms', 'st', 'ibs', 'cbs', 'pis', 'cofins', 'calcular imposto', 'reforma tributaria', '2026', '2027', 'recalcular nota'],
+  cnpj: ['cnpj', 'empresa', 'razao social', 'dados da empresa', 'receita', 'cadastro de empresa'],
+  documents: ['cpf', 'cnpj', 'inscricao estadual', 'codigo de barras', 'ean', 'gtin', 'validar documento', 'digito verificador'],
+  testdata: ['dados de teste', 'massa de dados', 'ficticio', 'gerar clientes', 'gerar produtos', 'fake'],
+  json: ['json', 'api', 'log', 'formatar json', 'json para tabela'],
+  csv: ['csv', 'planilha', 'xlsx', 'dbeaver', 'importar csv', 'separador', 'virgula ou ponto e virgula'],
+  text: ['texto', 'base64', 'limpar texto', 'acentos', 'hash', 'md5', 'sha', 'url', 'maiusculas', 'minusculas', 'codificar'],
+  dates: ['data', 'prazo', 'vencimento', 'dias uteis', 'calcular data', 'diferenca de dias', 'somar dias'],
+  releases: ['versao', 'versoes', 'instalador', 'baixar sistema', 'atualizacao', 'ultima versao'],
+}
+
 /** O que funciona do mesmo jeito em várias ferramentas. */
 export const GENERAL_HELP: { title: string; text: string }[] = [
   {
