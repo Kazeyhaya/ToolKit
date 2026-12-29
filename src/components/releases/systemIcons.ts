@@ -2,6 +2,9 @@ import dosprinter from './icons/dosprinter.png'
 import icompany from './icons/icompany.png'
 import icompanyfl from './icons/icompanyfl.png'
 import nfemonitor from './icons/nfemonitor.png'
+import wcompany from './icons/wcompany.png'
+import wponto from './icons/wponto.png'
+import wreges from './icons/wreges.png'
 import xpdv from './icons/xpdv.png'
 import xport from './icons/xport.png'
 
@@ -16,6 +19,11 @@ const ICONS: Record<string, string> = {
   icompanyflipdv: icompanyfl,
   ipdv: icompanyfl,
   nfemonitor,
+  wcompany,
+  // wCompany e wCompany 3G usam o mesmo logo.
+  wcompany3g: wcompany,
+  wponto,
+  wreges,
   xpdv,
   xport,
 }
