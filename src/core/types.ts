@@ -13,6 +13,7 @@ export type ToolMode =
   | 'nfe'
   | 'ncm'
   | 'taxes'
+  | 'rtc'
   | 'cnpj'
   | 'documents'
   | 'testdata'

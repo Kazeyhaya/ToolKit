@@ -151,6 +151,23 @@ export const TOOL_HELP: Record<ToolMode, ToolHelp> = {
       'Mudar o XML invalida a assinatura: o sistema precisa gerar a nota de novo com os valores certos.',
     ],
   },
+  rtc: {
+    when: 'Você tem a planilha de tributação do cliente e precisa dela no modelo de importação de IBS/CBS do iCompany.',
+    steps: [
+      'Abra a planilha do cliente (.xlsx, .ods ou .csv).',
+      'Confira o de-para das colunas: o ToolKit já liga as que reconhece pelo nome.',
+      'Marque ×100 nas alíquotas que vêm em fração (0,009 em vez de 0,9).',
+      'Veja a prévia das abas IBS_CBS e Produtos e clique em Baixar modelo.',
+    ],
+    tips: [
+      'A primeira linha é tratada como cabeçalho. Desmarque quando a planilha não tiver.',
+      'Cada combinação de tributação vira uma regra; cada NCM recebe a regra da maioria dos seus produtos.',
+      'Um produto que foge da regra do NCM é apontado na coluna Conferência da aba Produtos.',
+      'NCM, CST e cClassTrib saem como texto, com os zeros à esquerda. As alíquotas saem como fração em célula de porcentagem.',
+      'Os campos de exceção do art. 146 e a Tabela de ICMS ficam em branco: não vêm dos dados do cliente.',
+      'Nada da planilha é salvo nem sai do computador.',
+    ],
+  },
   ncm: {
     when: 'Você precisa achar o NCM de um produto, ou conferir os NCMs de um cadastro antes de emitir notas.',
     steps: [
@@ -279,6 +296,8 @@ export const NEEDS: { need: string; mode: ToolMode }[] = [
   { need: 'Achar ou conferir um NCM', mode: 'ncm' },
   { need: 'Conferir o ICMS, a ST ou o IBS e a CBS de um item', mode: 'taxes' },
   { need: 'Ver o efeito de mudar o valor de um produto na nota', mode: 'taxes' },
+  { need: 'Gerar a planilha de importação de IBS/CBS do iCompany', mode: 'rtc' },
+  { need: 'Converter a tributação do cliente para o modelo do iCompany', mode: 'rtc' },
   { need: 'Preencher o cadastro de uma empresa', mode: 'cnpj' },
   { need: 'Achar CPF ou CNPJ errado', mode: 'documents' },
   { need: 'Conferir Inscrição Estadual ou código de barras', mode: 'documents' },
@@ -306,6 +325,7 @@ export const TOOL_KEYWORDS: Partial<Record<ToolMode, string[]>> = {
   nfe: ['chave de acesso', 'danfe', 'cstat', 'rejeicao', 'visualizar nota', 'nfe'],
   ncm: ['ncm', 'classificacao fiscal', 'siscomex', 'codigo ncm', 'achar ncm'],
   taxes: ['imposto', 'icms', 'st', 'ibs', 'cbs', 'pis', 'cofins', 'calcular imposto', 'reforma tributaria', '2026', '2027', 'recalcular nota'],
+  rtc: ['rtc', 'normalizador', 'ibs', 'cbs', 'reforma tributaria', 'importar tributacao', 'modelo de tributacao', 'planilha do cliente', 'cclasstrib', 'icompany', 'de para de colunas'],
   cnpj: ['cnpj', 'empresa', 'razao social', 'dados da empresa', 'receita', 'cadastro de empresa'],
   documents: ['cpf', 'cnpj', 'inscricao estadual', 'codigo de barras', 'ean', 'gtin', 'validar documento', 'digito verificador'],
   testdata: ['dados de teste', 'massa de dados', 'ficticio', 'gerar clientes', 'gerar produtos', 'fake'],

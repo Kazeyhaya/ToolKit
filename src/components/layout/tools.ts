@@ -116,6 +116,12 @@ export const TOOL_GROUPS: { title: string; tools: ToolOption[] }[] = [
         icon: 'calculator',
         description: 'Calcula os impostos de um item em 2026 e 2027, e recalcula a nota do XML quando um valor muda.',
       },
+      {
+        value: 'rtc',
+        label: 'Normalizador RTC',
+        icon: 'wand',
+        description: 'Transforma a planilha de tributação do cliente no modelo de importação de IBS/CBS do iCompany.',
+      },
     ],
   },
   {

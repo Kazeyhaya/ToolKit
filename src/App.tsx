@@ -20,6 +20,7 @@ import { SideMenu } from './components/layout/SideMenu'
 import { SettingsPanel } from './components/settings/SettingsPanel'
 import { ResultSummary, type SummaryState } from './components/summary/ResultSummary'
 import { ReleasesTool } from './components/releases/ReleasesTool'
+import { RtcTool } from './components/rtc/RtcTool'
 import { SelectTool } from './components/select/SelectTool'
 import { NcmTool } from './components/ncm/NcmTool'
 import { SqlDiffTool } from './components/diff/SqlDiffTool'
@@ -36,6 +37,7 @@ import { useCnpjLookup } from './hooks/useCnpjLookup'
 import { useExcelTool } from './hooks/useExcelTool'
 import { useLayout, type EditorView } from './hooks/useLayout'
 import { useNfeToolkit } from './hooks/useNfeToolkit'
+import { useRtcNormalizer } from './hooks/useRtcNormalizer'
 import { useUtilityTools } from './hooks/useUtilityTools'
 import { useWorkspace } from './hooks/useWorkspace'
 
@@ -53,6 +55,7 @@ export default function App() {
   const excel = useExcelTool()
   const cnpj = useCnpjLookup()
   const nfe = useNfeToolkit()
+  const rtc = useRtcNormalizer()
   const [lists, setLists] = useState<ListPair>({ a: '', b: '' })
   const utilities = useUtilityTools()
 
@@ -161,6 +164,8 @@ export default function App() {
               />
             ) : mode === 'ncm' ? (
               <NcmTool {...utilities.ncm} {...toolProps} {...outputProps} />
+            ) : mode === 'rtc' ? (
+              <RtcTool {...rtc} />
             ) : mode === 'cnpj' ? (
               <CnpjTool {...cnpj} />
             ) : mode === 'documents' ? (

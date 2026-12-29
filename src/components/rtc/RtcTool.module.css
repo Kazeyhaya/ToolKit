@@ -1,0 +1,207 @@
+.tool {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.file {
+  display: none;
+}
+
+/* Sem planilha: o cartão vazio ocupa a página e aceita arrastar e soltar. */
+.drop {
+  composes: card from '../ui/Card.module.css';
+  display: flex;
+  flex: 1;
+}
+
+/* Com planilha: as seções rolam juntas até a borda da página. */
+.workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--gap);
+  min-height: 0;
+  margin: calc(var(--gap) * -0.5) calc(var(--gap) * -1) calc(var(--gap) * -1);
+  padding: calc(var(--gap) * 0.5) var(--gap) var(--gap);
+  overflow-y: auto;
+}
+
+.source,
+.mapping,
+.result {
+  composes: card from '../ui/Card.module.css';
+  flex: none;
+  padding: 16px 20px;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fileName {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.sourceOptions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+  margin-top: 12px;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sectionHint {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.group {
+  margin: 0 0 14px;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.group:last-child {
+  margin-bottom: 0;
+}
+
+.group legend {
+  padding: 0 6px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.fieldRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+  padding: 6px 0;
+}
+
+.fieldRow + .fieldRow {
+  border-top: 1px solid var(--line);
+}
+
+/* Cada campo de seleção/texto ocupa uma largura confortável. */
+.fieldRow > div {
+  flex: 1 1 260px;
+  min-width: 220px;
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 0.92rem;
+}
+
+.warning svg {
+  flex: none;
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat strong {
+  font-size: 1.4rem;
+  line-height: 1.1;
+}
+
+.stat span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.previewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.table th,
+.table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--hover);
+  font-weight: 600;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table td[data-kind='percent'] {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.more {
+  margin: 8px 2px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.empty {
+  margin: 0;
+  color: var(--muted);
+}

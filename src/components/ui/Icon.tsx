@@ -57,6 +57,7 @@ const PATHS = {
   template: 'M4 4h16v5H4zM4 13h7v7H4zM15 13h5M15 17h5M15 20h3',
   home: 'M4 11l8-7 8 7M6 10v9h12v-9M10 19v-5h4v5',
   arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  wand: 'M3 21l9-9M14 4l1.1 2.4 2.4 1.1-2.4 1.1L14 12l-1.1-2.4L10.5 7.5l2.4-1.1z',
 } as const
 
 export type IconName = keyof typeof PATHS
