@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isDownload,
   sheetCsvUrl,
+  sheetViewUrl,
   describeAge,
   filterReleases,
   isNew,
@@ -92,5 +93,18 @@ describe('Versões', () => {
     const published = 'https://docs.google.com/spreadsheets/d/e/2PACX-1v/pub?output=csv'
     expect(sheetCsvUrl(published)).toBe(published)
     expect(sheetCsvUrl('')).toBe('')
+  })
+
+  it('o endereço de visualização abre a planilha no navegador', () => {
+    expect(sheetViewUrl('https://docs.google.com/spreadsheets/d/abc123_x-Z/export?format=csv')).toBe(
+      'https://docs.google.com/spreadsheets/d/abc123_x-Z/edit',
+    )
+    expect(sheetViewUrl('https://docs.google.com/spreadsheets/d/abc/edit#gid=42')).toBe(
+      'https://docs.google.com/spreadsheets/d/abc/edit#gid=42',
+    )
+    expect(sheetViewUrl('https://docs.google.com/spreadsheets/d/e/2PACX-1v/pub?output=csv&gid=7')).toBe(
+      'https://docs.google.com/spreadsheets/d/e/2PACX-1v/pubhtml#gid=7',
+    )
+    expect(sheetViewUrl('')).toBe('')
   })
 })

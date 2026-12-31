@@ -1,4 +1,4 @@
-import { readReleases, ReleasesError, sheetCsvUrl, type Release } from './releases'
+import { readReleases, ReleasesError, sheetCsvUrl, sheetViewUrl, type Release } from './releases'
 
 /**
  * Planilha do Google com as versões: o link de compartilhar, com "Qualquer pessoa com o link
@@ -6,6 +6,9 @@ import { readReleases, ReleasesError, sheetCsvUrl, type Release } from './releas
  * servidor da empresa: sem ela, a ferramenta Versões não aparece no menu.
  */
 export const SHEET_URL: string = sheetCsvUrl(import.meta.env.VITE_RELEASES_URL ?? '')
+
+/** O mesmo link, no formato de abrir a planilha no navegador. Vazio quando não dá para montar. */
+export const SHEET_VIEW_URL: string = sheetViewUrl(import.meta.env.VITE_RELEASES_URL ?? '')
 
 const TIMEOUT_MS = 20_000
 

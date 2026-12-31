@@ -84,6 +84,22 @@ export function sheetCsvUrl(link: string): string {
   return `https://docs.google.com/spreadsheets/d/${id}/export?format=csv${gid ? `&gid=${gid}` : ''}`
 }
 
+/**
+ * O endereço para abrir a planilha no navegador, a partir do mesmo link configurado.
+ * O link de "Publicar na web" (/d/e/TOKEN/pub) vira a página publicada; o de compartilhar
+ * (/d/ID), a planilha em si. Vazio quando o link não é de uma planilha do Google.
+ */
+export function sheetViewUrl(link: string): string {
+  const text = link.trim()
+  const gid = /[#&?]gid=(\d+)/.exec(text)?.[1]
+  const anchor = gid ? `#gid=${gid}` : ''
+  const published = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/([\w-]+)/.exec(text)?.[1]
+  if (published) return `https://docs.google.com/spreadsheets/d/e/${published}/pubhtml${anchor}`
+  const id = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(text)?.[1]
+  if (id && id !== 'e') return `https://docs.google.com/spreadsheets/d/${id}/edit${anchor}`
+  return ''
+}
+
 /** 03/11/2026 ou 2026-11-03. */
 function readDate(text: string): string {
   const brazilian = /^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(text)

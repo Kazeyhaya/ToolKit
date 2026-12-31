@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { filterReleases, listReleases } from '../../core/releases/releases'
-import { SHEET_URL } from '../../core/releases/source'
+import { SHEET_URL, SHEET_VIEW_URL } from '../../core/releases/source'
 import { useCopy } from '../../hooks/useCopy'
 import { useReleases } from '../../hooks/useReleases'
 import { CopyButton } from '../editor/CopyButton'
 import { Button } from '../ui/Button'
+import { ButtonLink } from '../ui/ButtonLink'
 import { EmptyState } from '../ui/EmptyState'
 import { Icon } from '../ui/Icon'
 import { TextField } from '../ui/TextField'
@@ -72,6 +73,11 @@ function ReleaseList() {
             `Lido da planilha em ${formatTime(saved.readAt)}`
           )}
         </p>
+        {SHEET_VIEW_URL && (
+          <ButtonLink href={SHEET_VIEW_URL} icon="external" label="Abrir a planilha de versões em outra aba">
+            Ver a planilha
+          </ButtonLink>
+        )}
         <Button variant="outline" icon="reset" disabled={isLoading} onClick={reload}>
           Atualizar
         </Button>
