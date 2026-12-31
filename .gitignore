@@ -16,6 +16,7 @@ dist-server
 # Saidas do build do desktop (Electron). O codigo e o icone sao versionados.
 desktop/app
 desktop/release
+desktop/release-base
 
 # Editor directories and files
 .vscode/*

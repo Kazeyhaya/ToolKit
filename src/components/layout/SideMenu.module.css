@@ -40,6 +40,17 @@
   letter-spacing: -0.01em;
 }
 
+/* Versão do app, discreta ao lado do nome. */
+.brand .version {
+  align-self: flex-end;
+  padding-bottom: 4px;
+  background: none;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 .groups {
   flex: 1;
   min-height: 0;

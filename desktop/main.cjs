@@ -6,6 +6,7 @@ const path = require('node:path')
 
 const INDEX = path.join(__dirname, 'app', 'index.html')
 const ICON = path.join(__dirname, 'build', 'icon.ico')
+const PRELOAD = path.join(__dirname, 'preload.cjs')
 
 function createWindow() {
   const win = new BrowserWindow({
@@ -21,6 +22,8 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      preload: PRELOAD,
+      additionalArguments: [`--toolkit-version=${app.getVersion()}`],
     },
   })
 

@@ -13,7 +13,7 @@ module.exports = {
     output: 'release',
     buildResources: 'build',
   },
-  files: ['main.cjs', 'app/**/*'],
+  files: ['main.cjs', 'preload.cjs', 'app/**/*'],
   // Gera o app-update.yml (lido pelo electron-updater) e o latest.yml (publicado no servidor).
   publish: [{ provider: 'generic', url: updateUrl, channel: 'latest' }],
   win: {

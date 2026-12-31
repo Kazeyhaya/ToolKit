@@ -1,7 +1,7 @@
 {
   "name": "toolkit-desktop",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "ToolKit como aplicativo de desktop (Electron). As dependencias do Electron ficam so aqui, para nao pesar no deploy web.",
   "author": "ToolKit",
   "main": "main.cjs",

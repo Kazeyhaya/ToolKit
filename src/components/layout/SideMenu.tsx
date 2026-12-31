@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { APP_VERSION } from '../../appVersion'
 import type { Mode } from '../../core/types'
 import { Icon } from '../ui/Icon'
 import styles from './SideMenu.module.css'
@@ -34,6 +35,7 @@ export function SideMenu({ mode, isCollapsed, openGroups, onModeChange, onCollap
       <p className={styles.brand}>
         <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={32} height={32} />
         <span>ToolKit</span>
+        <span className={styles.version}>v{APP_VERSION}</span>
       </p>
       <div className={styles.groups}>
         <div className={styles.home}>
