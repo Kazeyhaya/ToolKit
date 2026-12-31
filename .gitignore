@@ -13,6 +13,10 @@ dist-ssr
 dist-server
 *.local
 
+# Saidas do build do desktop (Electron). O codigo e o icone sao versionados.
+desktop/app
+desktop/release
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
