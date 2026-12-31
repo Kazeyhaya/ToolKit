@@ -11,36 +11,8 @@
     "dist": "npm run copy && electron-builder",
     "dist:dir": "npm run copy && electron-builder --dir"
   },
-  "build": {
-    "appId": "app.toolkit.desktop",
-    "productName": "ToolKit",
-    "copyright": "ToolKit",
-    "directories": {
-      "output": "release",
-      "buildResources": "build"
-    },
-    "files": [
-      "main.cjs",
-      "app/**/*"
-    ],
-    "win": {
-      "target": [
-        "nsis",
-        "portable"
-      ],
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "ToolKit"
-    },
-    "portable": {
-      "artifactName": "ToolKit-${version}-portatil.exe"
-    }
+  "dependencies": {
+    "electron-updater": "^6.3.9"
   },
   "devDependencies": {
     "electron": "^45.8.3",

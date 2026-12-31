@@ -42,6 +42,31 @@ npm start          # abre o app apontando para o dist atual
 npm run dist:dir   # só descompactado, em release/win-unpacked (build mais rápido)
 ```
 
+## Atualização automática (auto-update)
+
+O app procura novas versões num servidor interno (electron-updater, provider
+`generic`). A URL **não fica no Git**: vem da variável `TOOLKIT_UPDATE_URL` no
+momento do build (lida em `electron-builder.cjs`).
+
+No servidor/máquina que gera o instalador:
+
+```
+set TOOLKIT_UPDATE_URL=http://servidor-interno/toolkit/   (PowerShell: $env:TOOLKIT_UPDATE_URL="...")
+npm run dist
+```
+
+Para publicar uma versão nova:
+
+1. Suba o número em `desktop/package.json` (ex.: 1.0.1).
+2. `npm run dist` com a `TOOLKIT_UPDATE_URL` definida.
+3. Copie para a pasta do servidor (a mesma URL) **três arquivos** de `release/`:
+   `latest.yml`, `ToolKit Setup <versão>.exe` e `ToolKit Setup <versão>.exe.blockmap`.
+
+Os apps instalados checam no início; quando há versão nova, baixam em segundo
+plano e perguntam se querem reiniciar para instalar (também instala ao fechar).
+Vale para o **instalador** (NSIS); o portátil roda, mas não se atualiza sozinho.
+Sem a `TOOLKIT_UPDATE_URL` no build, o app só não encontra atualização.
+
 ## Observações
 
 - O ícone fica em `build/icon.ico` (gerado a partir do `public/favicon.svg`).
